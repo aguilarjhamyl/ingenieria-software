@@ -1,0 +1,423 @@
+{% extends 'base-dashboard.html' %}
+{% load static %}
+
+{% block title %}{{ titulo }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ========== PALETA 60-30-10 (misma que en CRUD) ========== */
+    :root {
+        --bg-primary: #0b0f13;   /* 60% fondo principal */
+        --bg-surface: #1f2937;   /* 30% estructuras y superficies */
+        --accent: #00b294;        /* 10% toques y acentos */
+        --text-light: #e2e8f0;
+        --text-muted: #94a3b8;
+        --border-light: #374151;
+    }
+
+    body {
+        background-color: var(--bg-primary);
+        color: var(--text-light);
+    }
+
+    .alertas-container {
+        background-color: var(--bg-primary);
+        padding: 1rem;
+    }
+
+    /* Botones de filtro (Ver historial / Ver no leídas) – estilo igual al botón "Nuevo" del CRUD */
+    .contenedor-filtros {
+        text-align: right;
+        margin-bottom: 10px;
+    }
+    .button-filtro {
+        background-color: transparent;
+        color: LimeGreen;
+        border: 2px solid LimeGreen;
+        padding: 10px 18px;
+        border-radius: 8px;
+        font-size: 15px;
+        cursor: pointer;
+        transition: 0.4s;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+        margin-left: 10px;
+    }
+    .button-filtro:hover {
+        background-color: LimeGreen;
+        color: white;
+        text-decoration: none;
+    }
+
+    /* Tabla con bordes blancos y fondo superficie */
+    .alertas-table {
+        width: 100%;
+        border-collapse: collapse;
+        background-color: var(--bg-surface);
+    }
+    .alertas-table th, .alertas-table td {
+        border: 1px solid var(--border-light);
+        padding: 10px 12px;
+        text-align: left;
+        vertical-align: middle;
+    }
+    .alertas-table th {
+        background-color: #111827;
+        color: var(--text-light);
+        font-weight: 600;
+    }
+    .alertas-table td {
+        color: var(--text-light);
+        background-color: var(--bg-surface);
+    }
+    /* Columna de acciones */
+    th.accion-col,
+    td.accion-col {
+        width: 1%;
+        white-space: nowrap;
+        text-align: center;
+    }
+
+    /* Botones circulares de acción (mismos que en CRUD) */
+    .btn-circle {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 15px;
+        margin: 2px;
+        transition-duration: 0.4s;
+        cursor: pointer;
+        background-color: transparent;
+        border: 2px solid;
+        text-decoration: none;
+    }
+    .btn-leer {
+        border-color: #10b981;   /* verde */
+        color: #10b981;
+    }
+    .btn-leer:hover {
+        background-color: #10b981;
+        color: white;
+    }
+    .btn-gestionar {
+        border-color: gold;
+        color: gold;
+    }
+    .btn-gestionar:hover {
+        background-color: gold;
+        color: black;
+    }
+    .btn-ver {
+        border-color: DodgerBlue;
+        color: DodgerBlue;
+    }
+    .btn-ver:hover {
+        background-color: DodgerBlue;
+        color: white;
+    }
+
+    /* Badges de nivel de riesgo (adaptados a la paleta) */
+    .badge-riesgo {
+        display: inline-block;
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 500;
+    }
+    .badge-bajo {
+        background-color: #2ecc71;
+        color: #0b0f13;
+    }
+    .badge-moderado {
+        background-color: #f1c40f;
+        color: #0b0f13;
+    }
+    .badge-medio-alto {
+        background-color: #f39c12;
+        color: #0b0f13;
+    }
+    .badge-alto {
+        background-color: #e67e22;
+        color: white;
+    }
+    .badge-critico {
+        background-color: #e74c3c;
+        color: white;
+    }
+    .badge-estado {
+        background-color: var(--bg-primary);
+        border: 1px solid var(--border-light);
+    }
+    .badge-leida {
+        background-color: #10b981;
+        color: white;
+    }
+    .badge-no-leida {
+        background-color: #e74c3c;
+        color: white;
+    }
+
+    /* Modal (mismo estilo que en CRUD, con fondo superficie) */
+    .modal-content-custom {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--accent);
+        border-radius: 8px;
+        color: var(--text-light);
+    }
+    .modal-header-custom {
+        border-bottom: 1px solid var(--accent);
+        padding: 1rem;
+    }
+    .modal-body-custom {
+        padding: 1rem;
+    }
+    .modal-footer-custom {
+        border-top: 1px solid var(--border-light);
+        padding: 1rem;
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.5rem;
+    }
+    .form-control-custom, .form-select-custom {
+        background-color: #111827;
+        border: 1px solid var(--border-light);
+        color: var(--text-light);
+        padding: 8px 12px;
+        border-radius: 6px;
+        width: 100%;
+    }
+    .form-control-custom:focus, .form-select-custom:focus {
+        border-color: var(--accent);
+        outline: none;
+        box-shadow: 0 0 0 2px rgba(0, 178, 148, 0.25);
+    }
+    .btn-modal-cancelar {
+        background-color: transparent;
+        border: 1px solid var(--border-light);
+        color: var(--text-light);
+        padding: 6px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+    .btn-modal-cancelar:hover {
+        background-color: #374151;
+    }
+    .btn-modal-guardar {
+        background-color: var(--accent);
+        border: none;
+        color: #0b0f13;
+        padding: 6px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 500;
+    }
+    .btn-modal-guardar:hover {
+        background-color: #009e82;
+    }
+
+    /* Paginación (igual que en CRUD) */
+    .pagination-crud {
+        margin-top: 1.5rem;
+        display: flex;
+        justify-content: center;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+    .pagination-crud a,
+    .pagination-crud span {
+        display: inline-block;
+        padding: 6px 12px;
+        border: 1px solid var(--border-light);
+        background-color: var(--bg-surface);
+        color: var(--text-light);
+        text-decoration: none;
+        border-radius: 4px;
+        transition: 0.2s;
+    }
+    .pagination-crud a:hover {
+        background-color: var(--accent);
+        color: var(--bg-primary);
+        border-color: var(--accent);
+    }
+    .pagination-crud .current-page {
+        background-color: var(--accent);
+        color: var(--bg-primary);
+        border-color: var(--accent);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .alertas-table th, .alertas-table td {
+            padding: 6px 8px;
+            font-size: 0.8rem;
+        }
+        .btn-circle {
+            width: 28px;
+            height: 28px;
+            font-size: 0.8rem;
+        }
+        .button-filtro {
+            padding: 6px 12px;
+            font-size: 0.8rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="alertas-container">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <h2>{{ titulo }}</h2>
+        <div class="contenedor-filtros">
+            {% if solo_no_leidas %}
+                <a href="{% url 'alertas:historial_alertas' %}" class="button-filtro">
+                    <i class="fas fa-history"></i> Ver historial completo
+                </a>
+            {% else %}
+                <a href="{% url 'alertas:alertas_no_leidas' %}" class="button-filtro">
+                    <i class="fas fa-envelope-open"></i> Ver no leídas
+                </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="alertas-table">
+            <thead>
+                <tr>
+                    <th>Fecha/Hora</th>
+                    <th>Origen</th>
+                    <th>Mensaje</th>
+                    <th>Nivel Riesgo</th>
+                    <th>Prioridad</th>
+                    <th>Estado</th>
+                    <th class="accion-col">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for alerta in alertas %}
+                <tr>
+                    <td>{{ alerta.fecha_alerta|date:"d/m/Y H:i" }}</td>
+                    <td>
+                        {% if alerta.id_reporte %}
+                            <i class="fas fa-file-alt"></i> Reporte #{{ alerta.id_reporte.id_reporte }}
+                        {% elif alerta.id_analisis %}
+                            <i class="fas fa-face-smile"></i> Análisis facial #{{ alerta.id_analisis.id_analisis }}
+                        {% else %}
+                            <i class="fas fa-bell"></i> Sistema
+                        {% endif %}
+                    </td>
+                    <td>{{ alerta.mensaje_alerta|truncatechars:80 }}</td>
+                    <td>
+                        {% with riesgo=alerta.nivel_riesgo %}
+                            {% if riesgo == 4 %}
+                                <span class="badge-riesgo badge-alto">Alto</span>
+                            {% elif riesgo == 5 %}
+                                <span class="badge-riesgo badge-critico">Crítico</span>
+                            {% elif riesgo == 3 %}
+                                <span class="badge-riesgo badge-medio-alto">Medio-Alto</span>
+                            {% elif riesgo == 2 %}
+                                <span class="badge-riesgo badge-moderado">Moderado</span>
+                            {% elif riesgo == 1 %}
+                                <span class="badge-riesgo badge-bajo">Bajo</span>
+                            {% else %}
+                                <span class="badge-riesgo">Nivel {{ riesgo }}</span>
+                            {% endif %}
+                        {% endwith %}
+                    </td>
+                    <td>{{ alerta.prioridad }}</td>
+                    <td>
+                        {% if alerta.leida %}
+                            <span class="badge-riesgo badge-leida">Leída</span>
+                        {% else %}
+                            <span class="badge-riesgo badge-no-leida">No leída</span>
+                        {% endif %}
+                    </td>
+                    <td class="accion-col">
+                        {% if not alerta.leida %}
+                            <a href="{% url 'alertas:marcar_leida' alerta.pk %}" class="btn-circle btn-leer" title="Marcar como leída">
+                                <i class="fas fa-check"></i>
+                            </a>
+                        {% endif %}
+                        {% if alerta.id_reporte %}
+                            <a href="{% url 'reportes:reporte_detail' alerta.id_reporte.pk %}" class="btn-circle btn-ver" title="Ver detalles del reporte">
+                                <i class="fas fa-file-alt"></i>
+                            </a>
+                            <button type="button" class="btn-circle btn-gestionar" data-bs-toggle="modal" data-bs-target="#modalEstado{{ alerta.id_reporte.pk }}" title="Gestionar caso">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                        {% else %}
+                            <button class="btn-circle" disabled style="opacity:0.5; cursor:not-allowed;" title="Sin reporte asociado">
+                                <i class="fas fa-file-alt"></i>
+                            </button>
+                        {% endif %}
+                    </td>
+                </tr>
+
+                <!-- Modal para cambiar estado del caso (solo si tiene reporte) -->
+                {% if alerta.id_reporte %}
+                <div class="modal fade" id="modalEstado{{ alerta.id_reporte.pk }}" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content-custom">
+                            <div class="modal-header-custom">
+                                <h5 class="modal-title">Gestionar caso - Reporte #{{ alerta.id_reporte.id_reporte }}</h5>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                            </div>
+                            <form method="post" action="{% url 'alertas:cambiar_estado_caso' alerta.id_reporte.pk %}">
+                                {% csrf_token %}
+                                <div class="modal-body-custom">
+                                    <div class="mb-3">
+                                        <label class="form-label">Nuevo estado</label>
+                                        <select name="estado_id" class="form-select-custom" required>
+                                            <option value="">Seleccionar...</option>
+                                            {% for estado in estados %}
+                                                <option value="{{ estado.id_estado }}">{{ estado.nombre }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Comentario (opcional)</label>
+                                        <textarea name="comentario" class="form-control-custom" rows="3" placeholder="Escribe aquí cualquier observación..."></textarea>
+                                    </div>
+                                </div>
+                                <div class="modal-footer-custom">
+                                    <button type="button" class="btn-modal-cancelar" data-bs-dismiss="modal">Cancelar</button>
+                                    <button type="submit" class="btn-modal-guardar">Actualizar caso</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center py-4">
+                        <i class="fas fa-bell-slash fa-2x mb-2 d-block text-muted"></i>
+                        No hay alertas registradas.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if is_paginated %}
+    <div class="pagination-crud">
+        {% if page_obj.has_previous %}
+            <a href="?page=1">&laquo; Primera</a>
+            <a href="?page={{ page_obj.previous_page_number }}">Anterior</a>
+        {% endif %}
+        <span class="current-page">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}">Siguiente</a>
+            <a href="?page={{ page_obj.paginator.num_pages }}">Última &raquo;</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

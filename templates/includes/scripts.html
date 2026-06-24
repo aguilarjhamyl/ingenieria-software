@@ -1,0 +1,47 @@
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const accordions = document.querySelectorAll('.accordion');
+        accordions.forEach(btn => {
+            btn.addEventListener('click', function() {
+                this.classList.toggle('active');
+                const panel = this.nextElementSibling;
+                if (!panel) return;
+                if (panel.style.display === 'block') {
+                    panel.style.display = 'none';
+                } else {
+                    panel.style.display = 'block';
+                }
+            });
+        });
+
+        const sidebar = document.getElementById('sidebar');
+        const hamburger = document.getElementById('hamburgerBtn');
+        const closeBtn = document.getElementById('closeSidebarBtn');
+
+        function openSidebar() {
+            sidebar?.classList.add('open');
+        }
+        function closeSidebar() {
+            sidebar?.classList.remove('open');
+        }
+
+        hamburger?.addEventListener('click', openSidebar);
+        closeBtn?.addEventListener('click', closeSidebar);
+
+        document.addEventListener('click', function(event) {
+            const isMobile = window.innerWidth <= 992;
+            if (!isMobile || !sidebar) return;
+            const isClickInsideSidebar = sidebar.contains(event.target);
+            const isHamburger = hamburger && hamburger.contains(event.target);
+            if (!isClickInsideSidebar && !isHamburger && sidebar.classList.contains('open')) {
+                closeSidebar();
+            }
+        });
+
+        window.addEventListener('resize', function() {
+            if (window.innerWidth > 992 && sidebar) {
+                sidebar.classList.remove('open');
+            }
+        });
+    });
+</script>

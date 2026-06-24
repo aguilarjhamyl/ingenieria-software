@@ -1,0 +1,35 @@
+﻿{% extends 'base-dashboard.html' %}
+{% load static %}
+{% block title %}Lista de Niveles Educativos{% endblock %}
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Niveles Educativos</h2>
+        <a href="{% url 'reportes:nivel_create' %}" class="btn btn-success">
+            <i class="fas fa-plus"></i> Nuevo nivel
+        </a>
+    </div>
+    <div class="card shadow">
+        <div class="card-body">
+            <table class="table table-striped table-hover">
+                <thead><tr><th>ID</th><th>Nombre</th><th>Descripción / Detalle</th><th>Acciones</th></tr></thead>
+                <tbody>
+                    {% for obj in nivels %}
+                    <tr>
+                        <td>{{ obj.id_nivel }}</td>
+                        <td>{{ obj }}</td>
+                        <td>{% if obj.descripcion %}{{ obj.descripcion|truncatechars:60 }}{% else %}—{% endif %}</td>
+                        <td>
+                            <a href="{% url 'reportes:nivel_update' obj.pk %}" class="btn btn-sm btn-warning"><i class="fas fa-edit"></i></a>
+                            <a href="{% url 'reportes:nivel_delete' obj.pk %}" class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" class="text-center">No hay registros de Niveles Educativos.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

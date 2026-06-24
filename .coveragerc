@@ -1,0 +1,11 @@
+[run]
+omit = 
+    */migrations/*
+    manage.py
+    */tests/*
+    */venv/*
+    fix_*.py
+    diagnose_trigger.py
+    recreate_trigger.py
+    backend/settings_test.py
+    models_from_db.py

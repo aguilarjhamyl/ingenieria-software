@@ -1,0 +1,298 @@
+{% extends 'base-dashboard.html' %}
+{% load static %}
+{% load risk_filters %}  {# ← Cargar el filtro personalizado #}
+
+{% block title %}Lista de {{ model_name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ========== PALETA 60-30-10 ========== */
+    :root {
+        --bg-primary: #0b0f13;
+        --bg-surface: #1f2937;
+        --accent: #00b294;
+        --text-light: #e2e8f0;
+        --text-muted: #94a3b8;
+        --border-light: #374151;
+    }
+
+    body {
+        background-color: var(--bg-primary);
+        color: var(--text-light);
+    }
+
+    .crud-container {
+        background-color: var(--bg-primary);
+        padding: 1rem;
+    }
+
+    /* Botón Nuevo */
+    .contenedor-boton {
+        text-align: right;
+        margin-bottom: 10px;
+    }
+
+    .button-nuevo {
+        background-color: transparent;
+        color: LimeGreen;
+        border: 2px solid LimeGreen;
+        padding: 10px 18px;
+        border-radius: 8px;
+        font-size: 15px;
+        cursor: pointer;
+        transition: 0.4s;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+    }
+
+    .button-nuevo:hover {
+        background-color: LimeGreen;
+        color: white;
+        text-decoration: none;
+    }
+
+    /* Tabla */
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        background-color: var(--bg-surface);
+    }
+
+    th, td {
+        border: 1px solid var(--border-light);
+        padding: 10px 12px;
+        text-align: left;
+        vertical-align: middle;
+    }
+
+    th {
+        background-color: #111827;
+        color: #00b294;
+        font-weight: 600;
+    }
+
+    td {
+        color: var(--text-light);
+        background-color: var(--bg-surface);
+    }
+
+    /* Columna de acciones */
+    th.accion,
+    td.accion {
+        width: 1%;
+        white-space: nowrap;
+        text-align: center;
+    }
+
+    /* Botones circulares */
+    .button {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 15px;
+        margin: 2px;
+        transition-duration: 0.4s;
+        cursor: pointer;
+        background-color: transparent;
+        border: 2px solid;
+        text-decoration: none;
+    }
+
+    .button-ver {
+        border-color: DodgerBlue;
+        color: DodgerBlue;
+    }
+    .button-ver:hover {
+        background-color: DodgerBlue;
+        color: white;
+    }
+
+    .button-editar {
+        border-color: gold;
+        color: gold;
+    }
+    .button-editar:hover {
+        background-color: gold;
+        color: black;
+    }
+
+    .button-eliminar {
+        border-color: red;
+        color: red;
+    }
+    .button-eliminar:hover {
+        background-color: red;
+        color: white;
+    }
+
+    /* ===== BADGES DE RIESGO (colores) ===== */
+    .badge-riesgo {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        text-align: center;
+        white-space: nowrap;
+    }
+    .badge-bajo {
+        background-color: #2ecc71;
+        color: #0b0f13;
+    }
+    .badge-moderado {
+        background-color: #f1c40f;
+        color: #0b0f13;
+    }
+    .badge-medio-alto {
+        background-color: #f39c12;
+        color: #0b0f13;
+    }
+    .badge-alto {
+        background-color: #e67e22;
+        color: white;
+    }
+    .badge-critico {
+        background-color: #e74c3c;
+        color: white;
+    }
+    .badge-otros {
+        background-color: #6c757d;
+        color: white;
+    }
+
+    /* Paginación */
+    .pagination-crud {
+        margin-top: 1.5rem;
+        display: flex;
+        justify-content: center;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+
+    .pagination-crud a,
+    .pagination-crud span {
+        display: inline-block;
+        padding: 6px 12px;
+        border: 1px solid var(--border-light);
+        background-color: var(--bg-surface);
+        color: var(--text-light);
+        text-decoration: none;
+        border-radius: 4px;
+        transition: 0.2s;
+    }
+
+    .pagination-crud a:hover {
+        background-color: var(--accent);
+        color: var(--bg-primary);
+        border-color: var(--accent);
+    }
+
+    .pagination-crud .current-page {
+        background-color: var(--accent);
+        color: var(--bg-primary);
+        border-color: var(--accent);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        th, td {
+            padding: 6px 8px;
+            font-size: 0.8rem;
+        }
+        .button {
+            width: 28px;
+            height: 28px;
+            font-size: 0.8rem;
+        }
+        .button-nuevo {
+            padding: 6px 12px;
+            font-size: 0.8rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="crud-container">
+    <div class="contenedor-boton">
+        {% if url_create %}
+        <a href="{{ url_create }}" class="button-nuevo">
+            <i class="fa fa-plus-square"></i> Nuevo
+        </a>
+        {% endif %}
+    </div>
+
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    {% for field in fields_display %}
+                        <th>{{ field }}</th>
+                    {% endfor %}
+                    <th class="accion">Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for obj in objects_with_fields %}
+                <tr>
+                    {% for field, value in obj.items %}
+                        {% if field != 'pk' %}
+                        <td>
+                            {# Si el campo es "Riesgo", aplicar el filtro de badge #}
+                            {% if field == 'Riesgo' %}
+                                {{ value|risk_badge }}
+                            {% else %}
+                                {{ value|default:"—" }}
+                            {% endif %}
+                        </td>
+                        {% endif %}
+                    {% endfor %}
+                    <td class="accion">
+                        {% if view_url_detail %}
+                        <a href="{% url view_url_detail obj.pk %}" class="button button-ver" title="Ver">
+                            <i class="fas fa-file-alt"></i>
+                        </a>
+                        {% endif %}
+                        {% if view_url_update %}
+                        <a href="{% url view_url_update obj.pk %}" class="button button-editar" title="Editar">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        {% endif %}
+                        {% if view_url_delete %}
+                        <a href="{% url view_url_delete obj.pk %}" class="button button-eliminar" title="Eliminar">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="{{ fields_display|length|add:1 }}" class="text-center">
+                        No hay registros.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if is_paginated %}
+    <div class="pagination-crud">
+        {% if page_obj.has_previous %}
+            <a href="?page=1">&laquo; Primera</a>
+            <a href="?page={{ page_obj.previous_page_number }}">Anterior</a>
+        {% endif %}
+        <span class="current-page">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}">Siguiente</a>
+            <a href="?page={{ page_obj.paginator.num_pages }}">Última &raquo;</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

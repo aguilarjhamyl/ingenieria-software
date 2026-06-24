@@ -1,0 +1,849 @@
+{% extends 'base-public.html' %}
+{% load static %}
+{% block title %}Detalle del Incidente | U.E. Patacamaya de Convenio{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Reset y base */
+    body {
+        background-color: #f8fafc;
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    /* Tarjeta principal */
+    .card-modern {
+        background: #ffffff;
+        border: none;
+        border-radius: 1rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.03);
+        transition: box-shadow 0.2s ease;
+    }
+
+    .card-modern:hover {
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    /* Línea decorativa simple */
+    .header-simple {
+        border-bottom: 2px solid #00b294;
+        padding-bottom: 0.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    /* Etiquetas de formulario */
+    .form-label {
+        font-weight: 600;
+        color: #1e293b;
+        margin-bottom: 0.5rem;
+        font-size: 0.85rem;
+        display: block;
+    }
+
+    .required-asterisk {
+        color: #dc2626;
+        margin-left: 2px;
+    }
+
+    /* Campos de entrada */
+    .form-control {
+        border: 1px solid #e2e8f0;
+        border-radius: 0.5rem;
+        padding: 0.6rem 0.75rem;
+        font-size: 0.9rem;
+        transition: all 0.2s ease;
+        background-color: #ffffff;
+        width: 100%;
+    }
+
+    .form-control:focus {
+        border-color: #00b294;
+        box-shadow: 0 0 0 3px rgba(0, 178, 148, 0.08);
+        outline: none;
+    }
+
+    textarea.form-control {
+        resize: vertical;
+        min-height: 120px;
+    }
+
+    /* Botones */
+    .btn {
+        border-radius: 0.5rem;
+        padding: 0.6rem 1.8rem;
+        font-weight: 500;
+        font-size: 0.9rem;
+        transition: all 0.2s ease;
+        cursor: pointer;
+        border: none;
+    }
+
+    .btn-primary {
+        background-color: #00b294;
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background-color: #009a7d;
+        transform: translateY(-1px);
+    }
+
+    .btn-primary:disabled {
+        background-color: #94a3b8;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .btn-secondary {
+        background-color: #f1f5f9;
+        border: 1px solid #e2e8f0;
+        color: #334155;
+    }
+
+    .btn-secondary:hover {
+        background-color: #e2e8f0;
+        transform: translateY(-1px);
+    }
+
+    /* Botón de micrófono */
+    .btn-microphone {
+        background-color: #f1f5f9;
+        border: 1px solid #e2e8f0;
+        color: #334155;
+        padding: 0.6rem 1rem;
+        margin-left: 0.5rem;
+        transition: all 0.2s;
+    }
+
+    .btn-microphone:hover {
+        background-color: #e2e8f0;
+    }
+
+    .btn-microphone.listening {
+        background-color: #ef4444;
+        color: white;
+        border-color: #ef4444;
+        animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+        0% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.8; transform: scale(1.02); }
+        100% { opacity: 1; transform: scale(1); }
+    }
+
+    /* CUADRO UNIFICADO DE ADVERTENCIAS */
+    .warnings-box {
+        background-color: #fffaf0;
+        border: 2px solid #f59e0b;
+        border-radius: 1rem;
+        padding: 1.25rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .warnings-title {
+        font-size: 0.9rem;
+        font-weight: 800;
+        color: #b45309;
+        text-align: center;
+        margin-bottom: 1rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid #fde68a;
+    }
+
+    .warning-item {
+        margin-bottom: 0.75rem;
+        padding: 0.5rem;
+        border-radius: 0.5rem;
+        font-size: 0.8rem;
+        line-height: 1.4;
+        color: #78350f;
+    }
+
+    .warning-item strong {
+        color: #b45309;
+        font-weight: 700;
+    }
+
+    .warnings-footer {
+        font-size: 0.7rem;
+        text-align: center;
+        margin-top: 0.75rem;
+        padding-top: 0.75rem;
+        border-top: 1px solid #fde68a;
+        color: #92400e;
+        font-weight: 600;
+    }
+
+    /* Insignia de compromiso */
+    .badge-commitment {
+        background-color: #f1f5f9;
+        color: #475569;
+        border-radius: 2rem;
+        padding: 0.25rem 1rem;
+        font-size: 0.7rem;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+
+    /* Tarjeta de resumen del incidente */
+    .incident-summary {
+        background-color: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        border-radius: 0.75rem;
+        padding: 1rem 1.25rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .summary-title {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #166534;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 0.5rem;
+    }
+
+    .summary-content {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        row-gap: 0.5rem;
+    }
+
+    .summary-item {
+        background-color: #ffffff;
+        padding: 0.35rem 0.75rem;
+        border-radius: 0.5rem;
+        font-size: 0.8rem;
+        color: #14532d;
+        border: 1px solid #dcfce7;
+    }
+
+    .summary-label {
+        font-weight: 600;
+        color: #166534;
+    }
+
+    .summary-value {
+        color: #14532d;
+        margin-left: 0.25rem;
+    }
+
+    /* Área de evidencia */
+    .evidence-box {
+        background-color: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 0.75rem;
+        padding: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .evidence-box .form-label {
+        margin-bottom: 0.25rem;
+    }
+
+    .file-hint {
+        font-size: 0.7rem;
+        color: #64748b;
+        margin-top: 0.5rem;
+        display: block;
+    }
+
+    /* Checkbox de honor */
+    .honor-box {
+        background-color: #fefdf7;
+        border: 2px solid #e2e8f0;
+        border-radius: 0.75rem;
+        padding: 1rem 1.25rem;
+        margin-bottom: 1.5rem;
+        transition: all 0.2s ease;
+    }
+
+    .honor-box:hover {
+        border-color: #00b294;
+        background-color: #fefef8;
+    }
+
+    .checkbox-wrapper {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+        cursor: pointer;
+    }
+
+    .checkbox-wrapper input {
+        width: 1.2rem;
+        height: 1.2rem;
+        margin-top: 0.1rem;
+        cursor: pointer;
+        accent-color: #00b294;
+    }
+
+    .checkbox-wrapper label {
+        font-size: 0.85rem;
+        line-height: 1.4;
+        color: #1e293b;
+        cursor: pointer;
+    }
+
+    .checkbox-wrapper strong {
+        color: #00b294;
+    }
+
+    .reflexive-message {
+        background-color: #e0f2fe;
+        border-radius: 0.5rem;
+        padding: 0.75rem;
+        margin-top: 0.75rem;
+        font-size: 0.8rem;
+        color: #0369a1;
+        border-left: 3px solid #00b294;
+    }
+
+    .reflexive-message i {
+        font-style: normal;
+        font-weight: 600;
+    }
+
+    /* Mensaje de error en rojo */
+    .error-message {
+        color: #dc2626;
+        background-color: #fee2e2;
+        border-left: 4px solid #dc2626;
+        border-radius: 0.5rem;
+        padding: 0.75rem 1rem;
+        margin-bottom: 1rem;
+        font-size: 0.85rem;
+        display: none;
+    }
+
+    .error-message i {
+        margin-right: 0.5rem;
+    }
+
+    /* MODAL DE ÉXITO */
+    .success-modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.85);
+        backdrop-filter: blur(8px);
+        z-index: 2000;
+        justify-content: center;
+        align-items: center;
+        animation: fadeIn 0.3s ease;
+    }
+
+    .success-modal-content {
+        background: white;
+        border-radius: 1.5rem;
+        max-width: 450px;
+        width: 90%;
+        padding: 2rem;
+        text-align: center;
+        box-shadow: 0 20px 30px -10px rgba(0, 0, 0, 0.3);
+    }
+
+    .success-icon {
+        font-size: 4rem;
+        color: #22c55e;
+        margin-bottom: 1rem;
+    }
+
+    .countdown {
+        font-size: 1.2rem;
+        font-weight: bold;
+        color: #00b294;
+    }
+
+    /* MODAL DE ERROR DEL SERVIDOR */
+    .error-server-modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        backdrop-filter: blur(5px);
+        z-index: 2000;
+        justify-content: center;
+        align-items: center;
+        animation: fadeIn 0.3s ease;
+    }
+
+    .error-server-content {
+        background: #1f2937;
+        border-radius: 1.5rem;
+        max-width: 450px;
+        width: 90%;
+        padding: 2rem;
+        text-align: center;
+        border-top: 4px solid #ef4444;
+    }
+
+    .error-server-content p {
+        color: white;
+    }
+
+    .btn-error-close {
+        background: #4b5563;
+        color: white;
+        border: none;
+        padding: 0.6rem 1.5rem;
+        border-radius: 2rem;
+        cursor: pointer;
+        margin-top: 1rem;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    /* Espaciado */
+    .mb-2 { margin-bottom: 0.5rem; }
+    .mb-3 { margin-bottom: 1rem; }
+    .mb-4 { margin-bottom: 1.5rem; }
+    .mt-2 { margin-top: 0.5rem; }
+    .mt-3 { margin-top: 1rem; }
+    .p-4 { padding: 1.5rem; }
+    .p-md-5 { padding: 2rem; }
+    .gap-3 { gap: 1rem; }
+    .d-flex { display: flex; }
+    .flex-wrap { flex-wrap: wrap; }
+    .align-items-center { align-items: center; }
+    .justify-content-between { justify-content: space-between; }
+    .justify-content-end { justify-content: flex-end; }
+    .justify-content-center { justify-content: center; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 1rem; }
+    .row { display: flex; flex-wrap: wrap; }
+    .justify-content-center { justify-content: center; }
+    .col-lg-10 { width: 83.333%; }
+    @media (max-width: 992px) {
+        .col-lg-10 { width: 100%; }
+        .p-md-5 { padding: 1.25rem; }
+    }
+    .divider-light { height: 1px; background: linear-gradient(to right, transparent, #e2e8f0, transparent); margin: 1rem 0; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-md-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card-modern p-4 p-md-5">
+                <!-- Encabezado -->
+                <div class="d-flex flex-wrap align-items-center justify-content-between mb-4">
+                    <div>
+                        <h1 class="h3 fw-bold text-dark mb-1" style="font-weight: 700; font-size: 1.5rem;">Detalle del Incidente</h1>
+                        <p class="text-muted small mb-0" style="color: #64748b; font-size: 0.8rem;">Paso 2 de 2</p>
+                    </div>
+                </div>
+                <div class="header-simple"></div>
+
+                <!-- Mensaje de error (rojo) -->
+                <div id="errorMensaje" class="error-message">
+                    <i class="fas fa-exclamation-triangle"></i> <span id="errorTexto"></span>
+                </div>
+
+                <!-- Resumen del incidente -->
+                <div class="incident-summary">
+                    <div class="summary-title"><i class="fas fa-file-alt"></i> INCIDENTE A DECLARAR</div>
+                    <div class="summary-content">
+                        <div class="summary-item"><span class="summary-label"><i class="fas fa-user"></i> Estudiante:</span>
+                            <span class="summary-value">{{ datos_paso1.nombre_estudiante|default:"-" }}</span>
+                        </div>
+                        <div class="summary-item"><span class="summary-label"><i class="fas fa-graduation-cap"></i> Curso:</span>
+                            <span class="summary-value">{{ curso_nombre|default:datos_paso1.curso|default:"-" }}</span>
+                        </div>
+                        <div class="summary-item"><span class="summary-label"><i class="fas fa-exclamation-triangle"></i> Tipo de incidente:</span>
+                            <span class="summary-value">{{ tipo_nombre|default:datos_paso1.tipo_incidente|default:"-" }}</span>
+                        </div>
+                        <div class="summary-item"><span class="summary-label"><i class="fas fa-clock"></i> Frecuencia:</span>
+                            <span class="summary-value">{{ datos_paso1.frecuencia|default:"-" }}</span>
+                        </div>
+                        {% if datos_paso1.lugar %}
+                        <div class="summary-item"><span class="summary-label"><i class="fas fa-map-marker-alt"></i> Lugar:</span>
+                            <span class="summary-value">{{ datos_paso1.lugar }}</span>
+                        </div>
+                        {% endif %}
+                        {% if datos_paso1.fecha_hora %}
+                        <div class="summary-item"><span class="summary-label"><i class="fas fa-calendar-alt"></i> Fecha/Hora:</span>
+                            <span class="summary-value">{{ datos_paso1.fecha_hora|date:"d/m/Y H:i" }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <form id="declaracionForm">
+                    {% csrf_token %}
+                    <input type="hidden" name="nombre_estudiante" value="{{ datos_paso1.nombre_estudiante|default:'' }}">
+                    <input type="hidden" name="curso" value="{{ datos_paso1.curso|default:'' }}">
+                    <input type="hidden" name="tipo_incidente" value="{{ datos_paso1.tipo_incidente|default:'' }}">
+                    <input type="hidden" name="frecuencia" value="{{ datos_paso1.frecuencia|default:'' }}">
+                    <input type="hidden" name="lugar" value="{{ datos_paso1.lugar|default:'' }}">
+                    <input type="hidden" name="fecha_hora" value="{{ datos_paso1.fecha_hora|default:'' }}">
+                    <input type="hidden" name="titulo_reporte" value="{{ datos_paso1.titulo|default:'' }}">
+                    <input type="hidden" name="descripcion_previa" value="{{ datos_paso1.descripcion|default:'' }}">
+
+                    <!-- Razón principal -->
+                    <div class="mb-3">
+                        <label class="form-label"><i class="fas fa-question-circle"></i> Razón principal de tu declaración <span class="required-asterisk">*</span></label>
+                        <input type="text" class="form-control" name="razon" id="razonPrincipal" required placeholder="Ej: Me amenazaron directamente, recibo burlas constantes...">
+                    </div>
+
+                    <!-- Descripción detallada con micrófono -->
+                    <div class="mb-3">
+                        <label class="form-label"><i class="fas fa-edit"></i> Descripción detallada <span class="required-asterisk">*</span></label>
+                        <div class="d-flex align-items-start gap-2">
+                            <textarea class="form-control" name="descripcion_detalle" id="descripcionDetalle" rows="5" required placeholder="Describe con tus palabras..."></textarea>
+                            <button type="button" id="microphoneBtn" class="btn-microphone" title="Dictar descripción">
+                                <i class="fas fa-microphone"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Evidencia opcional -->
+                    <div class="evidence-box">
+                        <label class="form-label"><i class="fas fa-paperclip"></i> Evidencia opcional (foto, video, audio, PDF)</label>
+                        <input type="file" class="form-control" name="archivo_evidencia" id="archivoEvidencia" accept="image/*,video/*,audio/*,.pdf,.zip">
+                        <span class="file-hint">Formatos permitidos: JPG, PNG, MP4, MP3, PDF, ZIP - Máx. 25MB</span>
+                    </div>
+
+                    <!-- CUADRO DE ADVERTENCIAS (completo) -->
+                    <div class="warnings-box">
+                        <div class="warnings-title"><i class="fas fa-exclamation-triangle"></i> ¡ANTES DE FIRMAR, LÉE CON ATENCIÓN!</div>
+                        <div class="warning-item">
+                            <strong>⚠️ ¿NO ERES ESTUDIANTE DE LA UNIDAD EDUCATIVA?</strong> ¡Alto! Este sistema está diseñado <strong>EXCLUSIVAMENTE</strong> para estudiantes de nuestra institución. Si no perteneces al plantel, no debes continuar. Si eres padre, docente o personal, utiliza los canales oficiales de comunicación. El uso indebido de esta plataforma será reportado a las autoridades.
+                        </div>
+                        <div class="warning-item">
+                            <strong>1. ¿Denuncias falsas o inventadas?</strong> ¡Es ilegal y va contra el reglamento escolar! Inventar información sobre alguien a propósito, decir que un compañero o profesor hizo algo malo cuando en realidad no pasó, o aumentar la gravedad de lo que realmente ocurrió para perjudicarlo, ¡es considerado una falta grave!
+                        </div>
+                        <div class="warning-item">
+                            <strong>2. ¿Acusar falsamente a un profesor solo porque es estricto?</strong> ¡Detente y piensa! Un profesor puede ser exigente o llamarte la atención porque esa es su labor de enseñanza. Acusarlo injustamente de algo grave (como maltrato, abuso o acoso) solo porque no te gusta su forma de enseñar, porque te puso mala nota o porque te llamó la atención, ¡es una falta muy seria que será investigada!
+                        </div>
+                        <div class="warning-item">
+                            <strong>3. ¿Acusar falsamente a un compañero solo porque no te cae bien?</strong> ¡No es motivo válido! No llevarte bien con alguien no justifica una denuncia. Las diferencias personales, peleas en redes sociales, celos, envidia o simplemente tener personalidades diferentes no son razón para acusar. Inventar un incidente para meter en problemas a alguien que no te agrada, ¿realmente crees que es correcto? ¡Es un acto de mala fe!
+                        </div>
+                        <div class="warning-item">
+                            <strong>4. ¿Acusar a un compañero por malinterpretar una situación?</strong> ¡Piénsalo dos veces! A veces podemos sentirnos ofendidos por algo que alguien dijo o hizo, pero ¿y si fue una mala interpretación? Antes de denunciar, pregúntate: ¿realmente quiso hacerme daño o solo fue un malentendido, un chiste, un comentario sin mala intención? Denunciar sin estar seguro, ¿no crees que podría causar daño a una persona inocente?
+                        </div>
+                        <div class="warning-item">
+                            <strong>5. ¿Atacar injustamente a un compañero por venganza?</strong> ¡La venganza no es el camino! Si tuviste un problema con alguien, denunciarlo falsamente para vengarte o para que lo castiguen, ¿realmente soluciona algo? ¡La venganza a través de denuncias falsas genera más conflicto y daña la convivencia escolar!
+                        </div>
+                        <div class="warning-item">
+                            <strong>6. ¿Ocultar información o mentir en tu declaración?</strong> ¡No lo hagas! No decir toda la verdad, omitir hechos importantes o mentir en tu declaración también es considerado falso testimonio. ¿Acaso crees que no se darán cuenta? La comisión de ética investigará todos los hechos y contrastará tu versión con la de otras personas. ¡Decir la verdad siempre es mejor!
+                        </div>
+                        <div class="warnings-footer">
+                            <i class="fas fa-gavel"></i> ¡Recuerda! Denunciar es un acto serio que ayuda a mantener un ambiente seguro para todos. Este sistema existe para proteger a quienes realmente sufren situaciones de acoso, violencia o discriminación. ¿Estás actuando con honestidad? ¿Realmente pasó lo que estás denunciando? ¡Usa esta herramienta con responsabilidad!
+                        </div>
+                    </div>
+
+                    <!-- Checkbox de honor -->
+                    <div class="honor-box">
+                        <div class="checkbox-wrapper">
+                            <input type="checkbox" name="confirmacion" id="confirmaVerdad" required>
+                            <label for="confirmaVerdad">
+                                <strong><i class="fas fa-handshake"></i> COMPROMISO DE HONOR</strong><br>
+                                Declaro que toda la información que he proporcionado en este formulario es <strong>verdadera y exacta</strong>.
+                                He leído y comprendido las 6 advertencias sobre denuncias falsas, acusaciones injustas y falsedad, así como la advertencia para no estudiantes.
+                                Entiendo que una denuncia falsa será investigada por el Comité de Ética y tendrá consecuencias disciplinarias.
+                            </label>
+                        </div>
+                        <div class="reflexive-message">
+                            <i class="fas fa-brain"></i> <strong>¡PIÉNSALO BIEN ANTES DE MARCAR!</strong><br>
+                            ¿Estás seguro de que lo que vas a denunciar es realmente cierto?<br>
+                            ¿No te estás dejando llevar por el enojo, la tristeza o la presión de tus amigos?<br>
+                            ¿Has hablado con un adulto de confianza sobre lo que te pasó?<br>
+                            <strong><i class="fas fa-comment-dots"></i> ¡No te quedes callado si realmente te pasó algo malo!</strong> Pero también, <strong><i class="fas fa-ban"></i> no lastimes a otros con una denuncia falsa</strong>.<br>
+                            Si tienes dudas, habla con un profesor, tus padres o el orientador antes de continuar. <i class="fas fa-users"></i> ¡Ellos pueden ayudarte!
+                        </div>
+                    </div>
+
+                    <!-- Botones -->
+                    <div class="d-flex justify-content-end gap-3 flex-wrap">
+                        <a href="{% url 'reporte_incidente_escolar' %}" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Volver atrás</a>
+                        <button type="submit" class="btn btn-primary" id="btnEnviar" disabled><i class="fas fa-paper-plane"></i> Enviar a la dirección</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL DE ÉXITO -->
+<div id="exitoModal" class="success-modal">
+    <div class="success-modal-content">
+        <div class="success-icon"><i class="fas fa-check-circle"></i></div>
+        <h3 class="fw-bold">¡Reporte enviado exitosamente!</h3>
+        <p>Tu declaración ha sido registrada. Será revisada por el Comité de Ética.</p>
+        <p id="countdownTexto" class="countdown">Redirigiendo al chatbot en <span id="contador">5</span> segundos...</p>
+        <div class="d-flex justify-content-center gap-3 mt-3">
+            <button id="skipChatbotBtn" class="btn btn-secondary">Ir al inicio</button>
+            <button id="goToChatbotBtn" class="btn btn-primary">Hablar ahora con el chatbot</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL DE ERROR DEL SERVIDOR -->
+<div id="errorServerModal" class="error-server-modal">
+    <div class="error-server-content">
+        <h3 class="text-2xl font-bold text-white">Error</h3>
+        <p id="errorServerMsg" class="mt-3">Ha ocurrido un problema. Intente nuevamente.</p>
+        <button id="closeErrorModal" class="btn-error-close">Cerrar</button>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // ========== FUNCIONES DE VALIDACIÓN ==========
+    function containsSQL(text) {
+        if (!text) return false;
+        const sqlKeywords = [
+            'select', 'insert', 'update', 'delete', 'drop', 'create', 'alter', 'truncate', 'rename',
+            'replace', 'merge', 'call', 'explain', 'analyze', 'grant', 'revoke', 'lock', 'unlock',
+            'table', 'tables', 'database', 'schema', 'index', 'trigger', 'procedure', 'function',
+            'view', 'materialized', 'sequence', 'synonym', 'package', 'body', 'cursor', 'declare',
+            'set', 'begin', 'commit', 'rollback', 'savepoint', 'execute', 'exec', 'prepare', 'deallocate',
+            'log', 'logs', 'event', 'condition', 'handler', 'union', 'join', 'inner', 'outer', 'left',
+            'right', 'full', 'cross', 'natural', 'using', 'where', 'having', 'group by', 'order by',
+            'limit', 'offset', 'fetch', 'for update', 'case', 'when', 'then', 'else', 'end', 'exists',
+            'in', 'between', 'like', 'is null', 'is not null', 'and', 'or', 'not', 'xor', 'any', 'all',
+            'some', 'distinct', 'count', 'sum', 'avg', 'min', 'max', 'group_concat', 'concat', 'substring',
+            'trim', 'cast', 'convert', 'coalesce', 'nullif', 'if', 'ifnull', 'default', 'constraint',
+            'primary key', 'foreign key', 'references', 'check', 'not null', 'unique'
+        ];
+        const lowerText = text.toLowerCase();
+        for (let kw of sqlKeywords) {
+            const regex = new RegExp('\\b' + kw.replace(/ /g, '\\s+') + '\\b', 'i');
+            if (regex.test(lowerText)) return true;
+        }
+        if (text.includes('--') || text.includes('/*') || text.includes('*/') || text.includes(';')) return true;
+        return false;
+    }
+
+    function containsProfanity(text) {
+        if (!text) return false;
+        const profanityList = [
+            'puta', 'puto', 'coño', 'cojones', 'carajo', 'mierda', 'pendejo', 'pendeja',
+            'cabrón', 'cabrona', 'hijueputa', 'malparido', 'gonorrea', 'marica', 'maricón',
+            'joder', 'chingar', 'chingada', 'verga', 'culo', 'tetas', 'polla', 'gilipollas',
+            'imbécil', 'idiota', 'estúpido', 'tonto', 'bruto', 'subnormal', 'retrasado',
+            'tarado', 'mongolo', 'zorra', 'perra', 'cerdo', 'fuck', 'fucking', 'shit',
+            'asshole', 'bastard', 'bitch', 'whore', 'slut', 'cunt', 'dick', 'cock', 'pussy',
+            'motherfucker', 'damn', 'hell', 'crap', 'prick', 'twat', 'wanker', 'bollocks'
+        ];
+        const lowerText = text.toLowerCase();
+        for (let word of profanityList) {
+            const regex = new RegExp('\\b' + word + '\\b', 'i');
+            if (regex.test(lowerText)) return true;
+        }
+        return false;
+    }
+
+    // ========== UI ==========
+    function mostrarError(mensaje) {
+        const errorDiv = document.getElementById('errorMensaje');
+        const errorSpan = document.getElementById('errorTexto');
+        if (errorDiv && errorSpan) {
+            errorSpan.innerText = mensaje;
+            errorDiv.style.display = 'block';
+            setTimeout(() => { errorDiv.style.display = 'none'; }, 6000);
+        }
+    }
+
+    function limpiarError() {
+        const div = document.getElementById('errorMensaje');
+        if (div) div.style.display = 'none';
+    }
+
+    // ========== DOM ==========
+    const form = document.getElementById('declaracionForm');
+    const razonInput = document.getElementById('razonPrincipal');
+    const descripcionInput = document.getElementById('descripcionDetalle');
+    const checkbox = document.getElementById('confirmaVerdad');
+    const btnEnviar = document.getElementById('btnEnviar');
+    const microBtn = document.getElementById('microphoneBtn');
+
+    function toggleEnviarButton() {
+        btnEnviar.disabled = !checkbox.checked;
+    }
+    checkbox.addEventListener('change', toggleEnviarButton);
+
+    // ========== MICRÓFONO ==========
+    let recognition = null;
+    let isListening = false;
+    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        recognition = new SpeechRecognition();
+        recognition.lang = 'es-ES';
+        recognition.continuous = false;
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 1;
+
+        recognition.onstart = () => {
+            isListening = true;
+            microBtn.classList.add('listening');
+            microBtn.innerHTML = '<i class="fas fa-microphone-slash"></i>';
+        };
+        recognition.onend = () => {
+            isListening = false;
+            microBtn.classList.remove('listening');
+            microBtn.innerHTML = '<i class="fas fa-microphone"></i>';
+        };
+        recognition.onresult = (event) => {
+            const transcript = event.results[0][0].transcript;
+            const currentText = descripcionInput.value;
+            descripcionInput.value = currentText ? currentText + ' ' + transcript : transcript;
+            descripcionInput.dispatchEvent(new Event('input'));
+        };
+        recognition.onerror = (event) => {
+            console.error('Speech error', event.error);
+            let errorMsg = '';
+            if (event.error === 'not-allowed') errorMsg = 'Permiso denegado para usar el micrófono. Habilítalo en la configuración del navegador.';
+            else if (event.error === 'no-speech') errorMsg = 'No se detectó voz. Inténtalo de nuevo.';
+            else errorMsg = 'Error al dictar. Inténtalo de nuevo.';
+            mostrarError(errorMsg);
+            microBtn.classList.remove('listening');
+            microBtn.innerHTML = '<i class="fas fa-microphone"></i>';
+            isListening = false;
+        };
+    } else {
+        microBtn.disabled = true;
+        microBtn.title = 'Tu navegador no soporta reconocimiento de voz';
+        microBtn.style.opacity = '0.5';
+    }
+
+    if (microBtn) {
+        microBtn.addEventListener('click', () => {
+            if (!recognition) {
+                mostrarError('Reconocimiento de voz no soportado en este navegador.');
+                return;
+            }
+            if (isListening) recognition.stop();
+            else recognition.start();
+        });
+    }
+
+    // ========== MODAL DE ÉXITO Y REDIRECCIÓN ==========
+    function mostrarExitoYRedirigir() {
+        const modal = document.getElementById('exitoModal');
+        modal.style.display = 'flex';
+        let segundos = 5;
+        const contadorSpan = document.getElementById('contador');
+        const countdownInterval = setInterval(() => {
+            segundos--;
+            if (segundos >= 0) contadorSpan.innerText = segundos;
+            if (segundos < 0) {
+                clearInterval(countdownInterval);
+                window.location.href = '/chatbot/';
+            }
+        }, 1000);
+        document.getElementById('goToChatbotBtn').onclick = () => {
+            clearInterval(countdownInterval);
+            window.location.href = '/chatbot/';
+        };
+        document.getElementById('skipChatbotBtn').onclick = () => {
+            clearInterval(countdownInterval);
+            window.location.href = '/';
+        };
+    }
+
+    // ========== MODAL DE ERROR SERVIDOR ==========
+    function mostrarErrorServidor(mensaje) {
+        const modal = document.getElementById('errorServerModal');
+        const msgSpan = document.getElementById('errorServerMsg');
+        msgSpan.innerText = mensaje;
+        modal.style.display = 'flex';
+        document.getElementById('closeErrorModal').onclick = () => {
+            modal.style.display = 'none';
+            btnEnviar.disabled = false;
+            btnEnviar.innerHTML = '<i class="fas fa-paper-plane"></i> Enviar a la dirección';
+        };
+    }
+
+    // ========== ENVÍO ASÍNCRONO ==========
+    form.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        limpiarError();
+
+        let errorMsg = '';
+        const razon = razonInput.value.trim();
+        const descripcion = descripcionInput.value.trim();
+
+        if (containsSQL(razon)) errorMsg = 'La razón principal contiene palabras SQL no permitidas.';
+        else if (containsProfanity(razon)) errorMsg = 'La razón principal contiene palabras ofensivas.';
+        else if (containsSQL(descripcion)) errorMsg = 'La descripción contiene palabras SQL no permitidas.';
+        else if (containsProfanity(descripcion)) errorMsg = 'La descripción contiene palabras ofensivas.';
+        else if (!razon) errorMsg = 'Escribe la razón principal.';
+        else if (razon.length < 5) errorMsg = 'La razón principal debe tener al menos 5 caracteres.';
+        else if (!descripcion) errorMsg = 'Escribe la descripción detallada.';
+        else if (descripcion.length < 30) errorMsg = 'La descripción es muy corta (mínimo 30 caracteres).';
+        else if (!checkbox.checked) errorMsg = 'Debes aceptar el compromiso de honor.';
+
+        if (errorMsg) {
+            mostrarError(errorMsg);
+            return;
+        }
+
+        btnEnviar.disabled = true;
+        btnEnviar.innerHTML = '<i class="fas fa-spinner fa-pulse"></i> Enviando...';
+
+        const formData = new FormData(form);
+        try {
+            const response = await fetch("{% url 'guardar_reporte_completo' %}", {
+                method: 'POST',
+                body: formData,
+                headers: { 'X-CSRFToken': getCookie('csrftoken') }
+            });
+
+            let data;
+            const contentType = response.headers.get('content-type');
+            if (contentType && contentType.includes('application/json')) {
+                data = await response.json();
+            } else {
+                // Si no es JSON, intentar leer texto para depuración
+                const text = await response.text();
+                console.error('Respuesta no JSON:', text);
+                throw new Error('El servidor no devolvió una respuesta JSON válida.');
+            }
+
+            if (response.ok && data.success) {
+                mostrarExitoYRedirigir();
+            } else {
+                const mensajeError = data.error || 'Error desconocido. Intente de nuevo.';
+                mostrarErrorServidor(mensajeError);
+                btnEnviar.disabled = false;
+                btnEnviar.innerHTML = '<i class="fas fa-paper-plane"></i> Enviar a la dirección';
+            }
+        } catch (error) {
+            console.error('Error al enviar:', error);
+            mostrarErrorServidor('Error de conexión o respuesta inválida. Verifique su internet y recargue la página.');
+            btnEnviar.disabled = false;
+            btnEnviar.innerHTML = '<i class="fas fa-paper-plane"></i> Enviar a la dirección';
+        }
+    });
+
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+</script>
+{% endblock %}

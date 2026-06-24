@@ -1,0 +1,40 @@
+{% extends 'base-dashboard.html' %}
+{% block title %}Panel Principal{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h3>Bienvenido, {{ user.nombres }}</h3>
+    </div>
+    <div class="card-body">
+        <p>Rol: <strong>{{ user.id_rol.nombre }}</strong></p>
+        <p>Último acceso: {{ user.last_login|date:"d/m/Y H:i" }}</p>
+        <hr>
+        <div class="row">
+            <div class="col-md-4">
+                <div class="card text-white bg-primary mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title">Estudiantes</h5>
+                        <p class="card-text">Gestión de estudiantes y cursos</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-white bg-success mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title">Reportes</h5>
+                        <p class="card-text">Ver y gestionar reportes</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-white bg-warning mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title">Análisis IA</h5>
+                        <p class="card-text">Resultados de análisis facial</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

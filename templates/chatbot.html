@@ -1,0 +1,283 @@
+{% extends 'base-public.html' %}
+{% load static %}
+
+{% block title %}Chatbot de Apoyo | U.E. Patacamaya de Convenio{% endblock %}
+
+{% block extra_css %}
+<style>
+    .chat-container {
+        max-width: 800px;
+        margin: 2rem auto;
+        background: white;
+        border-radius: 1.5rem;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        height: 70vh;
+        min-height: 500px;
+    }
+
+    .chat-header {
+        background: #1f2937;
+        padding: 1rem 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    .chat-header-icon {
+        width: 40px;
+        height: 40px;
+        background: rgba(0, 178, 148, 0.2);
+        border-radius: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.3rem;
+    }
+    .chat-header h2 {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: white;
+        margin: 0;
+    }
+    .chat-header p {
+        font-size: 0.7rem;
+        color: #94a3b8;
+        margin: 0;
+    }
+
+    .chat-messages {
+        flex: 1;
+        overflow-y: auto;
+        padding: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        background: #f9fafb;
+    }
+
+    .message {
+        display: flex;
+        flex-direction: column;
+        max-width: 75%;
+        animation: fadeIn 0.2s ease;
+    }
+    .user-message { align-self: flex-end; }
+    .bot-message { align-self: flex-start; }
+
+    .message-bubble {
+        padding: 10px 16px;
+        border-radius: 24px;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        word-wrap: break-word;
+    }
+    .user-message .message-bubble {
+        background: #00b294;
+        color: white;
+        border-bottom-right-radius: 4px;
+    }
+    .bot-message .message-bubble {
+        background: white;
+        color: #1f2937;
+        border: 1px solid #e2e8f0;
+        border-bottom-left-radius: 4px;
+    }
+    .message-time {
+        font-size: 0.65rem;
+        color: #94a3b8;
+        margin-top: 4px;
+        margin-left: 12px;
+        margin-right: 12px;
+    }
+
+    .typing {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        padding: 8px 16px;
+        background: white;
+        border-radius: 24px;
+        border: 1px solid #e2e8f0;
+        width: fit-content;
+    }
+    .typing span {
+        width: 8px;
+        height: 8px;
+        background: #cbd5e1;
+        border-radius: 50%;
+        display: inline-block;
+        animation: typing 1.4s infinite;
+    }
+    .typing span:nth-child(2) { animation-delay: 0.2s; }
+    .typing span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes typing {
+        0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+        30% { transform: translateY(-6px); opacity: 1; }
+    }
+
+    .chat-input-area {
+        background: white;
+        border-top: 1px solid #eef2f6;
+        padding: 1rem 1.5rem;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+    }
+    .chat-input {
+        flex: 1;
+        border: 1px solid #e2e8f0;
+        border-radius: 48px;
+        padding: 12px 20px;
+        font-size: 0.9rem;
+        transition: border 0.2s;
+        font-family: 'Inter', sans-serif;
+    }
+    .chat-input:focus {
+        outline: none;
+        border-color: #00b294;
+        box-shadow: 0 0 0 2px rgba(0,178,148,0.1);
+    }
+    .send-btn {
+        background: #00b294;
+        border: none;
+        border-radius: 48px;
+        width: 48px;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+    .send-btn:hover { background: #009a7d; }
+    .send-btn i { color: white; font-size: 1.2rem; }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(8px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .chat-messages::-webkit-scrollbar { width: 6px; }
+    .chat-messages::-webkit-scrollbar-track { background: #f1f5f9; }
+    .chat-messages::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+
+    @media (max-width: 640px) {
+        .chat-container { margin: 0; height: 100vh; border-radius: 0; }
+        .message { max-width: 85%; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="chat-container">
+    <div class="chat-header">
+        <div class="chat-header-icon">
+            <i class="fas fa-comment-dots text-accent-teal"></i>
+        </div>
+        <div>
+            <h2>Chatbot de Apoyo Emocional</h2>
+            <p>Puedes escribir cuando te sientas triste, ansioso o necesites orientación</p>
+        </div>
+    </div>
+
+    <div class="chat-messages" id="chatMessages">
+        <div class="message bot-message">
+            <div class="message-bubble">
+                👋 ¡Hola! Soy tu asistente emocional. Cuéntame, ¿cómo te sientes hoy?
+            </div>
+            <div class="message-time">Justo ahora</div>
+        </div>
+    </div>
+
+    <div class="chat-input-area">
+        <input type="text" id="chatInput" class="chat-input" placeholder="Escribe tu mensaje aquí..." autocomplete="off">
+        <button id="sendBtn" class="send-btn">
+            <i class="fas fa-paper-plane"></i>
+        </button>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const BOT_RESPONSES = {
+        saludo: "¡Hola! Me alegra que estés aquí. ¿Qué te gustaría compartir hoy?",
+        triste: "Lamento que te sientas así. No estás solo/a. ¿Quieres contarme más?",
+        ansiedad: "La ansiedad puede ser abrumadora. Respira profundo. ¿Hay algo que te preocupa?",
+        enojo: "Entiendo que te sientas enojado. ¿Podrías decirme qué pasó?",
+        bullying: "Lo que estás viviendo no es tu culpa. Has dado un paso importante al hablarlo.",
+        ayuda: "Gracias por buscar ayuda. Recuerda que también puedes hablar con un psicólogo.",
+        despedida: "Cuídate mucho. ¡Hasta pronto!",
+        default: "Gracias por compartir. ¿Puedes darme más detalles para ayudarte mejor?"
+    };
+
+    function detectIntent(message) {
+        const lowerMsg = message.toLowerCase();
+        if (lowerMsg.match(/(hola|buenos días|buenas tardes|hey)/)) return "saludo";
+        if (lowerMsg.match(/(triste|deprimido|llorar|sin ganas|vacío)/)) return "triste";
+        if (lowerMsg.match(/(ansiedad|nervioso|preocupado|miedo|pánico)/)) return "ansiedad";
+        if (lowerMsg.match(/(enojado|furioso|rabia|molesto|odio)/)) return "enojo";
+        if (lowerMsg.match(/(bullying|acoso|molestan|golpean|insultan|excluyen)/)) return "bullying";
+        if (lowerMsg.match(/(ayuda|necesito ayuda|emergencia|urgente)/)) return "ayuda";
+        if (lowerMsg.match(/(adiós|chao|hasta luego|gracias|terminar)/)) return "despedida";
+        return "default";
+    }
+
+    const messagesContainer = document.getElementById('chatMessages');
+    const chatInput = document.getElementById('chatInput');
+    const sendBtn = document.getElementById('sendBtn');
+    let isWaitingResponse = false;
+
+    function addMessage(text, isUser, timestamp = null) {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `message ${isUser ? 'user-message' : 'bot-message'}`;
+        const bubble = document.createElement('div');
+        bubble.className = 'message-bubble';
+        bubble.innerText = text;
+        messageDiv.appendChild(bubble);
+        const timeSpan = document.createElement('div');
+        timeSpan.className = 'message-time';
+        const now = timestamp || new Date();
+        timeSpan.innerText = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        messageDiv.appendChild(timeSpan);
+        messagesContainer.appendChild(messageDiv);
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+
+    function showTyping() {
+        const typingDiv = document.createElement('div');
+        typingDiv.className = 'message bot-message';
+        typingDiv.id = 'typingIndicator';
+        typingDiv.innerHTML = `<div class="typing"><span></span><span></span><span></span></div>`;
+        messagesContainer.appendChild(typingDiv);
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+
+    function removeTyping() {
+        const typing = document.getElementById('typingIndicator');
+        if (typing) typing.remove();
+    }
+
+    async function sendMessage() {
+        const message = chatInput.value.trim();
+        if (message === "" || isWaitingResponse) return;
+        addMessage(message, true);
+        chatInput.value = "";
+        isWaitingResponse = true;
+        showTyping();
+
+        setTimeout(() => {
+            removeTyping();
+            const intent = detectIntent(message);
+            const botResponse = BOT_RESPONSES[intent] || BOT_RESPONSES.default;
+            addMessage(botResponse, false);
+            isWaitingResponse = false;
+        }, 800);
+    }
+
+    sendBtn.addEventListener('click', sendMessage);
+    chatInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') sendMessage(); });
+    chatInput.focus();
+</script>
+{% endblock %}

@@ -1,0 +1,178 @@
+{% extends 'base-public.html' %}
+{% load static %}
+{% block title %}Inicio | Sistema de Bienestar Estudiantil | U.E. Patacamaya de Convenio{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<div id="inicio" class="hero-section text-white py-12 md:py-16">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+    <h2 class="text-2xl md:text-3xl font-bold mb-3">Sistema de Detección y Gestión Temprana</h2>
+    <p class="text-base md:text-lg text-white/80 max-w-2xl mx-auto">Un espacio seguro para estudiantes. Reporta situaciones de acoso, bullying o malestar emocional de forma anónima y recibe apoyo inmediato.</p>
+    <div class="flex justify-center mt-8">
+      <a href="{% url 'como_comenzar' %}" class="bg-accent-teal px-8 py-3 rounded-xl font-semibold hover:bg-[#009a7d] transition text-base">Comenzar</a>
+    </div>
+  </div>
+</div>
+
+<!-- Cómo funciona (3 columnas) -->
+<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+  <div class="text-center mb-10">
+    <h3 class="text-xl font-bold text-structure-blue">¿Cómo funciona?</h3>
+    <div class="w-16 h-0.5 bg-accent-teal mx-auto mt-2"></div>
+    <p class="text-gray-500 text-sm mt-3">Tres pasos sencillos para pedir ayuda</p>
+  </div>
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+    <div class="card-white p-6 text-center">
+      <div class="w-14 h-14 rounded-full bg-[#00b294]/10 flex items-center justify-center mx-auto mb-4">
+        <i class="fas fa-pen-alt text-accent-teal text-xl"></i>
+      </div>
+      <h4 class="font-semibold text-gray-800 mb-2">1. Escribe tu reporte</h4>
+      <p class="text-sm text-gray-500">Describe lo que está pasando. Puedes hacerlo sin decir quién eres.</p>
+    </div>
+    <div class="card-white p-6 text-center">
+      <div class="w-14 h-14 rounded-full bg-[#00b294]/10 flex items-center justify-center mx-auto mb-4">
+        <i class="fas fa-microchip text-accent-teal text-xl"></i>
+      </div>
+      <h4 class="font-semibold text-gray-800 mb-2">2. Análisis del sistema</h4>
+      <p class="text-sm text-gray-500">La plataforma clasifica el nivel de riesgo y genera alertas.</p>
+    </div>
+    <div class="card-white p-6 text-center">
+      <div class="w-14 h-14 rounded-full bg-[#00b294]/10 flex items-center justify-center mx-auto mb-4">
+        <i class="fas fa-hand-holding-heart text-accent-teal text-xl"></i>
+      </div>
+      <h4 class="font-semibold text-gray-800 mb-2">3. Atención oportuna</h4>
+      <p class="text-sm text-gray-500">Directivos y personal autorizado reciben la alerta y actúan.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Acerca de -->
+<div id="acerca" class="bg-white py-12">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-8">
+      <h3 class="text-xl font-bold text-structure-blue">Acerca del sistema</h3>
+      <div class="w-16 h-0.5 bg-accent-teal mx-auto mt-2"></div>
+    </div>
+    <div class="max-w-3xl mx-auto text-center">
+      <p class="text-gray-600 text-sm leading-relaxed">El Sistema Web Inteligente de Detección y Gestión Temprana de Riesgo Psicoemocional es una plataforma diseñada para identificar y atender de manera oportuna situaciones de acoso escolar, bullying, discriminación y malestar emocional en estudiantes. Utiliza inteligencia artificial para clasificar el nivel de riesgo y generar alertas automáticas al personal directivo, garantizando una intervención rápida y efectiva.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Nosotros -->
+<div id="nosotros" class="py-12">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-8">
+      <h3 class="text-xl font-bold text-structure-blue">Nosotros</h3>
+      <div class="w-16 h-0.5 bg-accent-teal mx-auto mt-2"></div>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+      <div class="card-white p-6">
+        <div class="flex items-center gap-3 mb-3">
+          <i class="fas fa-flag-checkered text-accent-teal text-xl"></i>
+          <h4 class="font-semibold text-gray-800">Misión</h4>
+        </div>
+        <p class="text-sm text-gray-600">Promover un entorno educativo seguro, inclusivo y saludable mediante el uso de tecnología inteligente que permita detectar de forma temprana situaciones de riesgo psicoemocional y facilitar la intervención oportuna de las autoridades educativas.</p>
+      </div>
+      <div class="card-white p-6">
+        <div class="flex items-center gap-3 mb-3">
+          <i class="fas fa-eye text-accent-teal text-xl"></i>
+          <h4 class="font-semibold text-gray-800">Visión</h4>
+        </div>
+        <p class="text-sm text-gray-600">Ser una plataforma de referencia en la detección temprana de riesgos psicoemocionales en entornos educativos, contribuyendo al bienestar integral de los estudiantes y fortaleciendo la convivencia escolar.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Servicios -->
+<div id="servicios" class="bg-white py-12">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-8">
+      <h3 class="text-xl font-bold text-structure-blue">Servicios</h3>
+      <div class="w-16 h-0.5 bg-accent-teal mx-auto mt-2"></div>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="card-white p-5 text-center">
+        <div class="w-12 h-12 rounded-full bg-[#00b294]/10 flex items-center justify-center mx-auto mb-3">
+          <i class="fas fa-file-alt text-accent-teal"></i>
+        </div>
+        <h4 class="font-semibold text-gray-800 text-sm mb-2">Reporte anónimo</h4>
+        <p class="text-xs text-gray-500">Denuncias confidenciales sin identificación</p>
+      </div>
+      <div class="card-white p-5 text-center">
+        <div class="w-12 h-12 rounded-full bg-[#00b294]/10 flex items-center justify-center mx-auto mb-3">
+          <i class="fas fa-robot text-accent-teal"></i>
+        </div>
+        <h4 class="font-semibold text-gray-800 text-sm mb-2">Chatbot de apoyo</h4>
+        <p class="text-xs text-gray-500">Orientación emocional automática 24/7</p>
+      </div>
+      <div class="card-white p-5 text-center">
+        <div class="w-12 h-12 rounded-full bg-[#00b294]/10 flex items-center justify-center mx-auto mb-3">
+          <i class="fas fa-chart-line text-accent-teal"></i>
+        </div>
+        <h4 class="font-semibold text-gray-800 text-sm mb-2">Clasificación de riesgo</h4>
+        <p class="text-xs text-gray-500">Niveles: bajo, medio, alto y crítico</p>
+      </div>
+      <div class="card-white p-5 text-center">
+        <div class="w-12 h-12 rounded-full bg-[#00b294]/10 flex items-center justify-center mx-auto mb-3">
+          <i class="fas fa-bell text-accent-teal"></i>
+        </div>
+        <h4 class="font-semibold text-gray-800 text-sm mb-2">Alertas tempranas</h4>
+        <p class="text-xs text-gray-500">Notificaciones a personal autorizado</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Qué puedes reportar -->
+<div class="py-12">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-8">
+      <h3 class="text-xl font-bold text-structure-blue">¿Qué puedes reportar?</h3>
+      <div class="w-16 h-0.5 bg-accent-teal mx-auto mt-2"></div>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="flex items-center gap-3 p-3 rounded-lg bg-gray-50"><i class="fas fa-comment-slash text-accent-teal w-5"></i><span class="text-sm text-gray-700">Acoso verbal o burlas</span></div>
+      <div class="flex items-center gap-3 p-3 rounded-lg bg-gray-50"><i class="fas fa-fist-raised text-accent-teal w-5"></i><span class="text-sm text-gray-700">Acoso físico o violencia</span></div>
+      <div class="flex items-center gap-3 p-3 rounded-lg bg-gray-50"><i class="fas fa-users-slash text-accent-teal w-5"></i><span class="text-sm text-gray-700">Exclusión o aislamiento</span></div>
+      <div class="flex items-center gap-3 p-3 rounded-lg bg-gray-50"><i class="fas fa-laptop text-accent-teal w-5"></i><span class="text-sm text-gray-700">Ciberacoso</span></div>
+      <div class="flex items-center gap-3 p-3 rounded-lg bg-gray-50"><i class="fas fa-heart-broken text-accent-teal w-5"></i><span class="text-sm text-gray-700">Malestar emocional</span></div>
+      <div class="flex items-center gap-3 p-3 rounded-lg bg-gray-50"><i class="fas fa-chalkboard-teacher text-accent-teal w-5"></i><span class="text-sm text-gray-700">Acoso por docentes</span></div>
+      <div class="flex items-center gap-3 p-3 rounded-lg bg-gray-50"><i class="fas fa-rainbow text-accent-teal w-5"></i><span class="text-sm text-gray-700">Discriminación</span></div>
+      <div class="flex items-center gap-3 p-3 rounded-lg bg-gray-50"><i class="fas fa-user-friends text-accent-teal w-5"></i><span class="text-sm text-gray-700">Conflicto entre compañeros</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Información adicional -->
+<div class="bg-white py-12">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+      <div class="card-white p-6">
+        <div class="flex items-center gap-3 mb-4"><i class="fas fa-shield-alt text-accent-teal text-xl"></i><h4 class="font-semibold text-gray-800">Reporte anónimo y seguro</h4></div>
+        <p class="text-sm text-gray-600">Tu identidad está protegida. Puedes reportar situaciones de riesgo sin miedo a represalias. La información es confidencial y solo la ven autoridades autorizadas.</p>
+      </div>
+      <div class="card-white p-6">
+        <div class="flex items-center gap-3 mb-4"><i class="fas fa-headset text-accent-teal text-xl"></i><h4 class="font-semibold text-gray-800">Soporte y contacto</h4></div>
+        <div class="space-y-2 text-sm text-gray-500">
+          <p><i class="fas fa-envelope text-accent-teal w-5"></i> uepatacamayaconvenio@email.com</p>
+          <p><i class="fas fa-phone text-accent-teal w-5"></i> +591 65624545</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Ayuda urgente -->
+<div class="bg-structure-blue-light/5 py-10">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+    <h4 class="font-semibold text-gray-800 mb-3">¿Necesitas ayuda urgente?</h4>
+    <p class="text-sm text-gray-600 mb-4">Si estás en una situación de riesgo inmediato, acude a un adulto de confianza o comunícate con la línea de apoyo institucional.</p>
+    <div class="flex justify-center gap-6">
+      <div class="text-center"><i class="fas fa-phone-alt text-accent-teal text-lg"></i><p class="text-xs font-medium">+591 65624545</p></div>
+      <div class="text-center"><i class="fas fa-envelope text-accent-teal text-lg"></i><p class="text-xs text-gray-500 mt-1">uepatacamayaconvenio@email.com</p></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

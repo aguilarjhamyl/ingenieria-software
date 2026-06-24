@@ -1,0 +1,113 @@
+{% extends 'base-dashboard.html' %}
+{% load static %}
+
+{% block title %}Detalle de {{ model_name|default:"Registro" }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .card-body, .card-body table, .card-body th, .card-body td {
+        color: #e2e8f0 !important;
+    }
+    .card-header h3 {
+        color: #e2e8f0 !important;
+    }
+    .detail-table {
+        width: 100%;
+        border-collapse: collapse;
+        background: transparent;
+    }
+    .detail-table th, .detail-table td {
+        padding: 0.75rem 1rem;
+        border-bottom: 1px solid #2d3748;
+        vertical-align: top;
+    }
+    .detail-table th {
+        width: 30%;
+        background-color: rgba(0, 178, 148, 0.1);
+        font-weight: 600;
+        color: #94a3b8;
+    }
+    .detail-table td {
+        background-color: transparent;
+        color: #f1f5f9;
+    }
+    .detail-table tr:hover td {
+        background-color: rgba(0, 178, 148, 0.05);
+    }
+    .btn-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0.5rem 1.2rem;
+        background: linear-gradient(135deg, #00b294, #008b72);
+        border: none;
+        border-radius: 2rem;
+        font-weight: 500;
+        font-size: 0.85rem;
+        color: #0b0f13;
+        text-decoration: none;
+        transition: all 0.2s ease;
+        box-shadow: 0 2px 8px rgba(0, 178, 148, 0.2);
+    }
+    .btn-back:hover {
+        background: linear-gradient(135deg, #009a7d, #006b56);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 178, 148, 0.4);
+        color: #0b0f13;
+        text-decoration: none;
+    }
+    .form-actions {
+        margin-top: 2rem;
+        text-align: right;
+    }
+    @media (max-width: 768px) {
+        .form-actions { text-align: center; }
+        .detail-table th, .detail-table td { padding: 0.5rem 0.75rem; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="card shadow">
+        <div class="card-header">
+            <h3 class="mb-0">Detalle de {{ model_name|default:"Registro" }}</h3>
+        </div>
+        <div class="card-body">
+            <table class="detail-table">
+                <tbody>
+                    <!-- ID principal -->
+                    <tr>
+                        <th>ID</th>
+                        <td>{{ object.pk }}</td>
+                    </tr>
+
+                    <!-- Recorrer los campos preparados en la vista -->
+                    {% for field_info in fields %}
+                        <tr>
+                            <th>{{ field_info.name|capfirst }}</th>
+                            <td>
+                                {% if field_info.value is None %}
+                                    —
+                                {% elif field_info.value == True %}
+                                    Sí
+                                {% elif field_info.value == False %}
+                                    No
+                                {% else %}
+                                    {{ field_info.value }}
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <div class="form-actions">
+                <a href="{% url 'reportes:reporte_list' %}" class="btn-back">
+                    Volver a la lista
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

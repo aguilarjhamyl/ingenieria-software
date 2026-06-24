@@ -1,0 +1,156 @@
+﻿{% extends 'base-dashboard.html' %}
+{% load static %}
+{% block title %}Dashboard | U.E. Patacamaya de Convenio{% endblock %}
+{% block content %}
+<div class="dashboard-page px-0">
+    <div class="row g-4 mb-4">
+        <div class="col-12">
+            <div class="card-dashboard p-4">
+                <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
+                    <div>
+                        <h4 class="mb-1">Bienvenido {{ user.nombres }}</h4>
+                        <p class="text-muted mb-0">
+                            {% if user.id_rol.nombre_rol == 'Administrador' %}
+                                Aquí puedes revisar alertas críticas, seguir casos activos y administrar el sistema.
+                            {% elif user.id_rol.nombre_rol == 'Director' %}
+                                Revisa los reportes de alto riesgo y coordina el seguimiento con el equipo.
+                            {% elif user.id_rol.nombre_rol == 'Psicologo' %}
+                                Monitorea alertas psicoemocionales y apoya a los estudiantes con datos claros.
+                            {% else %}
+                                Accede a la información clave del sistema desde un panel más sencillo.
+                            {% endif %}
+                        </p>
+                    </div>
+                    <a href="{% url 'reporte_incidente_escolar' %}" class="btn btn-outline-accent btn-sm">Nuevo reporte</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-12 col-xl-3">
+            <div class="card-dashboard stats-card p-4">
+                <p class="text-muted text-uppercase mb-3">Estudiantes</p>
+                <h2 class="display-5 mb-1">{{ total_estudiantes }}</h2>
+                <p class="text-muted small mb-0">reportados</p>
+            </div>
+        </div>
+        <div class="col-12 col-xl-3">
+            <div class="card-dashboard stats-card p-4">
+                <p class="text-muted text-uppercase mb-3">Total reportes</p>
+                <h2 class="display-5 mb-1">{{ total_reportes }}</h2>
+                <p class="text-muted small mb-0">incidentes</p>
+            </div>
+        </div>
+        <div class="col-12 col-xl-3">
+            <div class="card-dashboard stats-card p-4">
+                <p class="text-muted text-uppercase mb-3">Alto / Crítico</p>
+                <h2 class="display-5 mb-1">{{ total_alto_critico }}</h2>
+                <p class="text-muted small mb-0">requieren atención</p>
+            </div>
+        </div>
+        <div class="col-12 col-xl-3">
+            <div class="card-dashboard stats-card p-4">
+                <p class="text-muted text-uppercase mb-3">Alertas no leídas</p>
+                <h2 class="display-5 mb-1">{{ total_alertas }}</h2>
+                <p class="text-muted small mb-0">prioridad</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-12 col-xl-6">
+            <div class="card-dashboard p-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div><h5 class="section-title mb-1">Distribución por tipo de incidente</h5><p class="text-muted small mb-0">Últimos reportes</p></div>
+                    <i class="fas fa-chart-pie text-accent fs-4"></i>
+                </div>
+                <canvas id="incidentesChart" height="240"></canvas>
+            </div>
+        </div>
+        <div class="col-12 col-xl-6">
+            <div class="card-dashboard p-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div><h5 class="section-title mb-1">Evolución de riesgo (últimas semanas)</h5><p class="text-muted small mb-0">Alto/Crítico vs total</p></div>
+                    <i class="fas fa-chart-line text-accent fs-4"></i>
+                </div>
+                <canvas id="riesgoChart" height="240"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-12">
+            <div class="card-dashboard p-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div><h5 class="section-title mb-1">Últimos reportes</h5><p class="text-muted small mb-0">Casos recientes</p></div>
+                    <a href="#" class="btn btn-outline-accent btn-sm">Ver todos</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover">
+                        <thead>
+                            <tr>
+                                <th>Estudiante</th>
+                                <th>Curso</th>
+                                <th>Tipo</th>
+                                <th>Riesgo</th>
+                                <th>Fecha</th>
+                                <th>Estado</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for rep in ultimos_reportes %}
+                            <tr>
+                                <td>{{ rep.estudiante }}</td>
+                                <td>{{ rep.curso }}</td>
+                                <td>{{ rep.tipo }}</td>
+                                <td><span class="badge bg-{% if rep.riesgo_clase == 'critico' %}danger{% elif rep.riesgo_clase == 'alto' %}warning{% elif rep.riesgo_clase == 'medio' %}info{% else %}secondary{% endif %}">{{ rep.riesgo_texto }}</span></td>
+                                <td>{{ rep.fecha }}</td>
+                                <td>{{ rep.estado }}</td>
+                                <td><a href="#" class="btn btn-sm btn-outline-light">Ver detalle</a></td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="7" class="text-center">No hay reportes registrados.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+    // Gráfico de incidentes por tipo
+    const incidentesCtx = document.getElementById('incidentesChart').getContext('2d');
+    new Chart(incidentesCtx, {
+        type: 'bar',
+        data: {
+            labels: {{ incidentes_labels|safe }},
+            datasets: [{
+                label: 'Cantidad de reportes',
+                data: {{ incidentes_data|safe }},
+                backgroundColor: '#00b294',
+                borderRadius: 8
+            }]
+        },
+        options: { responsive: true, maintainAspectRatio: true }
+    });
+
+    // Gráfico de evolución de riesgo
+    const riesgoCtx = document.getElementById('riesgoChart').getContext('2d');
+    new Chart(riesgoCtx, {
+        type: 'line',
+        data: {
+            labels: {{ evolucion_labels|safe }},
+            datasets: [
+                { label: 'Alto / Crítico', data: {{ evolucion_alto|safe }}, borderColor: '#ef4444', tension: 0.2, fill: false },
+                { label: 'Total reportes', data: {{ evolucion_total|safe }}, borderColor: '#00b294', tension: 0.2, fill: false }
+            ]
+        },
+        options: { responsive: true, maintainAspectRatio: true }
+    });
+</script>
+{% endblock %}

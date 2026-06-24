@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Acceso Autorizado | U.E. Patacamaya de Convenio</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    {% load static %}
+    <style>
+        * {
+            font-family: 'Inter', system-ui, sans-serif;
+        }
+        body {
+            background-color: #0B0F19;
+        }
+        .bg-accent-teal {
+            background-color: #00B294;
+        }
+        .text-accent-teal {
+            color: #00B294;
+        }
+        .border-accent-teal {
+            border-color: #00B294;
+        }
+        .ring-accent-teal:focus {
+            --tw-ring-color: #00B294;
+            border-color: #00B294;
+        }
+        .hover-bg-accent-dark:hover {
+            background-color: #009e82;
+        }
+        .glass-card {
+            background: rgba(31, 41, 55, 0.45);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(0, 178, 148, 0.25);
+        }
+        .bg-noise {
+            background-image: radial-gradient(circle at 1px 1px, rgba(0, 178, 148, 0.06) 1px, transparent 1px);
+            background-size: 28px 28px;
+        }
+        .error-text {
+            color: #ef4444;
+        }
+        .success-text {
+            color: #22c55e;
+        }
+        .back-button {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 50;
+            background: rgba(31, 41, 55, 0.7);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(0, 178, 148, 0.3);
+            border-radius: 9999px;
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: white;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .back-button:hover {
+            background: rgba(0, 178, 148, 0.2);
+            border-color: #00B294;
+            transform: translateX(-2px);
+        }
+        @media (max-width: 768px) {
+            .back-button span {
+                display: none;
+            }
+            .back-button {
+                padding: 10px 12px;
+            }
+        }
+        /* Animación para mensajes */
+        .fade-out {
+            animation: fadeOut 5s forwards;
+        }
+        @keyframes fadeOut {
+            0% { opacity: 1; }
+            70% { opacity: 1; }
+            100% { opacity: 0; visibility: hidden; }
+        }
+        /* Estilo personalizado para checkbox */
+        .custom-checkbox {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 1.2rem;
+            height: 1.2rem;
+            background-color: #1f2937;
+            border: 1px solid #4b5563;
+            border-radius: 0.25rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        .custom-checkbox:checked {
+            background-color: #00B294;
+            border-color: #00B294;
+        }
+        .custom-checkbox:checked::after {
+            content: '\f00c';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            font-size: 0.75rem;
+            color: white;
+        }
+        .custom-checkbox:focus {
+            outline: none;
+            ring: 2px solid #00B294;
+        }
+    </style>
+</head>
+<body class="min-h-screen w-full relative flex items-center justify-center p-5 md:p-6">
+
+    <a href="{% url 'index' %}" class="back-button">
+        <i class="fas fa-arrow-left text-accent-teal"></i>
+        <span>Volver al inicio</span>
+    </a>
+
+    <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+        <div class="absolute top-0 -left-40 w-96 h-96 bg-[#00B294] opacity-5 rounded-full blur-3xl"></div>
+        <div class="absolute bottom-0 right-0 w-[550px] h-[550px] bg-[#1E40AF] opacity-10 rounded-full blur-3xl"></div>
+        <div class="bg-noise absolute inset-0 opacity-30"></div>
+    </div>
+
+    <div class="relative z-10 w-full max-w-6xl">
+        <div class="flex flex-col lg:flex-row rounded-3xl shadow-2xl overflow-hidden border border-white/10 glass-card">
+
+            <!-- Lado izquierdo -->
+            <div class="hidden lg:flex lg:w-5/12 bg-gradient-to-br from-[#0B0F19] via-[#111827] to-[#0F172A] flex-col justify-center p-8 xl:p-10 relative">
+                <div class="relative z-2">
+                    <div class="flex justify-center mb-5">
+                        <img src="{% static 'images/patacamayaconvenio.png' %}" alt="Logo" class="h-16 w-auto object-contain"
+                            onerror="this.onerror=null; this.style.display='none'; document.getElementById('fallback-logo').style.display='flex';">
+                        <div id="fallback-logo" class="hidden w-16 h-16 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center">
+                            <i class="fas fa-school text-2xl text-accent-teal"></i>
+                        </div>
+                    </div>
+                    <div class="text-center mb-5">
+                        <h2 class="text-white font-bold text-sm tracking-tight">UNIDAD EDUCATIVA</h2>
+                        <h1 class="text-accent-teal font-extrabold text-xl leading-tight">PATACAMAYA DE CONVENIO</h1>
+                    </div>
+                    <div class="w-12 h-0.5 bg-accent-teal/60 mx-auto mb-6"></div>
+                    <p class="text-white/50 text-[10px] uppercase tracking-wider text-center mb-4">QUE PUEDE HACER</p>
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-3 text-white/80 text-sm"><div class="w-7 h-7 rounded-full bg-[#00B294]/10 flex items-center justify-center flex-shrink-0"><i class="fas fa-eye text-accent-teal text-xs"></i></div><span>Ver reportes de estudiantes en tiempo real</span></div>
+                        <div class="flex items-center gap-3 text-white/80 text-sm"><div class="w-7 h-7 rounded-full bg-[#00B294]/10 flex items-center justify-center flex-shrink-0"><i class="fas fa-bell text-accent-teal text-xs"></i></div><span>Gestionar alertas de riesgo psicoemocional</span></div>
+                        <div class="flex items-center gap-3 text-white/80 text-sm"><div class="w-7 h-7 rounded-full bg-[#00B294]/10 flex items-center justify-center flex-shrink-0"><i class="fas fa-clipboard-list text-accent-teal text-xs"></i></div><span>Dar seguimiento a casos reportados</span></div>
+                        <div class="flex items-center gap-3 text-white/80 text-sm"><div class="w-7 h-7 rounded-full bg-[#00B294]/10 flex items-center justify-center flex-shrink-0"><i class="fas fa-chart-pie text-accent-teal text-xs"></i></div><span>Estadísticas y reportes de gestión</span></div>
+                        <div class="flex items-center gap-3 text-white/80 text-sm"><div class="w-7 h-7 rounded-full bg-[#00B294]/10 flex items-center justify-center flex-shrink-0"><i class="fas fa-shield-alt text-accent-teal text-xs"></i></div><span>Acceso seguro con doble verificación</span></div>
+                    </div>
+                    <div class="mt-8 pt-5 border-t border-white/10 text-center">
+                        <p class="text-white/40 text-[10px] uppercase tracking-wider mb-2">SOPORTE TÉCNICO</p>
+                        <p class="text-white/30 text-[11px]">uepatacamayaconvenio@gmail.com</p>
+                        <p class="text-white/30 text-[11px]">+591 65624545</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lado derecho: formulario -->
+            <div class="w-full lg:w-7/12 p-6 sm:p-8 lg:p-10 xl:p-12 flex flex-col justify-center bg-surface-mid/20 backdrop-blur-sm">
+
+                <div class="lg:hidden text-center mb-5">
+                    <div class="flex justify-center mb-2">
+                        <img src="{% static 'images/patacamayaconvenio.png' %}" alt="Logo" class="h-12 w-auto object-contain"
+                            onerror="this.onerror=null; this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                        <div class="hidden w-12 h-12 rounded-full bg-white/10 border border-white/20 flex items-center justify-center">
+                            <i class="fas fa-school text-xl text-accent-teal"></i>
+                        </div>
+                    </div>
+                    <h2 class="text-md font-bold text-white">U.E. PATACAMAYA DE CONVENIO</h2>
+                    <p class="text-white/40 text-[11px] mt-1">Acceso exclusivo Directivos y Administradores</p>
+                </div>
+
+                <div class="hidden lg:block mb-6 text-center lg:text-left">
+                    <div class="flex items-center justify-center lg:justify-start gap-2 mb-1">
+                        <i class="fas fa-lock text-accent-teal text-sm"></i>
+                        <h2 class="text-xl font-bold text-white">Acceso restringido</h2>
+                    </div>
+                    <div class="w-10 h-0.5 bg-accent-teal rounded-full mt-1 mb-2 mx-auto lg:mx-0"></div>
+                    <p class="text-white/50 text-xs">Ingrese sus credenciales institucionales</p>
+                </div>
+
+                <form method="post" action="{% url 'login' %}" class="space-y-5 max-w-md mx-auto w-full" id="loginForm">
+                    {% csrf_token %}
+
+                    <div class="relative group">
+                        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                            <i class="fas fa-envelope text-white/40 group-focus-within:text-accent-teal transition text-sm"></i>
+                        </div>
+                        <input type="email" name="correo" id="correo"
+                            class="w-full pl-11 pr-4 py-3 bg-black/30 border border-white/10 rounded-xl focus:border-accent-teal focus:ring-1 focus:ring-accent-teal transition-all outline-none text-white placeholder-white/30 text-sm"
+                            placeholder="Correo electrónico" autocomplete="email" required value="{{ correo_ingresado|default:'' }}">
+                    </div>
+
+                    <div class="relative group" x-data="{ show: false }">
+                        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                            <i class="fas fa-key text-white/40 group-focus-within:text-accent-teal transition text-sm"></i>
+                        </div>
+                        <input :type="show ? 'text' : 'password'" name="password" id="password"
+                            class="w-full pl-11 pr-12 py-3 bg-black/30 border border-white/10 rounded-xl focus:border-accent-teal focus:ring-1 focus:ring-accent-teal transition-all outline-none text-white placeholder-white/30 text-sm"
+                            placeholder="Contraseña" required>
+                        <button type="button" @click="show = !show"
+                            class="absolute inset-y-0 right-0 pr-4 flex items-center text-white/40 hover:text-accent-teal transition">
+                            <!-- Ahora: si está visible (show == true) → ojo abierto, si no → ojo tachado -->
+                            <i :class="show ? 'fas fa-eye' : 'fas fa-eye-slash'" class="text-sm"></i>
+                        </button>
+                    </div>
+
+                    <!-- Checkbox Recuérdame estilizado -->
+                    <div class="flex items-center gap-2 pt-2">
+                        <input type="checkbox" id="remember_me" name="remember_me" value="on" class="custom-checkbox">
+                        <label for="remember_me" class="text-white/60 text-sm cursor-pointer hover:text-white/80 transition">
+                            Recuérdame
+                        </label>
+                    </div>
+
+                    <button type="submit"
+                        class="w-full py-3 rounded-xl bg-accent-teal hover:bg-[#009e82] transition-all duration-300 text-white font-semibold text-base shadow-lg shadow-[#00B294]/20 flex items-center justify-center gap-2">
+                        Ingresar al sistema
+                    </button>
+
+                    <div class="text-center pt-1">
+                        <a href="{% url 'forgot_password' %}" class="text-[11px] text-white/40 hover:text-accent-teal transition">
+                            ¿Olvidó su contraseña? Contacte al administrador
+                        </a>
+                    </div>
+                </form>
+
+                {% if messages %}
+                <div class="mt-5 text-center max-w-md mx-auto w-full space-y-2" id="messageContainer">
+                    {% for message in messages %}
+                        {% if message.tags == 'error' %}
+                        <div class="text-xs error-text bg-red-500/10 py-2 px-3 rounded-xl border border-red-400/30 mb-2 fade-out">
+                            {{ message }}
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <div class="mt-5 text-center">
+                    <p class="text-[10px] text-white/30">Acceso autorizado únicamente para personal directivo y administrativo</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center text-white/20 text-[9px] mt-5">
+            UNIDAD EDUCATIVA PATACAMAYA DE CONVENIO · Sistema de Detección y Gestión de Riesgo Psicoemocional
+        </div>
+    </div>
+
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const checkbox = document.getElementById('remember_me');
+            const emailInput = document.getElementById('correo');
+            const savedEmail = localStorage.getItem('rememberedEmail');
+            if (savedEmail && emailInput) {
+                emailInput.value = savedEmail;
+                if (checkbox) checkbox.checked = true;
+            }
+            const form = document.getElementById('loginForm');
+            if (form) {
+                form.addEventListener('submit', function () {
+                    if (checkbox && checkbox.checked && emailInput) {
+                        localStorage.setItem('rememberedEmail', emailInput.value);
+                    } else if (!checkbox.checked && emailInput) {
+                        localStorage.removeItem('rememberedEmail');
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

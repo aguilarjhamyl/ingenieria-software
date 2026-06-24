@@ -1,0 +1,25 @@
+﻿{% extends 'base-dashboard.html' %}
+{% load crispy_forms_tags %}
+{% block title %}{% if form.instance.pk %}Editar Rol{% else %}Nuevo Rol{% endif %}{% endblock %}
+
+{% block content %}
+<div class="container d-flex justify-content-center align-items-center" style="min-height: 80vh;">
+    <div class="col-md-6 col-lg-5">
+        <div class="card shadow-lg border-0">
+            <div class="card-header text-white text-center py-3" style="background-color: #00b294; border-bottom: none;">
+                <h4 class="mb-0">{% if form.instance.pk %}Editar Rol{% else %}Crear Nuevo Rol{% endif %}</h4>
+            </div>
+            <div class="card-body p-4" style="background-color: #1f2937;">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {{ form|crispy }}
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+                        <a href="{% url 'usuarios:rol_list' %}" class="btn btn-secondary px-4">Cancelar</a>
+                        <button type="submit" class="btn btn-primary px-4" style="background-color: #00b294; border-color: #00b294;">Guardar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

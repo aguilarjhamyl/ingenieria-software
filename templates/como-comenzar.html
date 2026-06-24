@@ -1,0 +1,172 @@
+{% extends 'base-public.html' %}
+{% load static %}
+
+{% block title %}¿Cómo comenzar? | U.E. Patacamaya de Convenio{% endblock %}
+{% block extra_css %}
+<style>
+    /* Animaciones y estilos similares a la nueva landing */
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    .animate-fade-up {
+        animation: fadeInUp 0.8s ease forwards;
+    }
+    .delay-100 { animation-delay: 0.1s; }
+    .delay-200 { animation-delay: 0.2s; }
+
+    .card-hover {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .card-hover:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.02);
+    }
+
+    .btn-start, .btn-start-outline {
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .btn-start {
+        background-color: #00b294;
+        border: none;
+        padding: 0.75rem 1.8rem;
+        font-weight: 600;
+        border-radius: 60px;
+        color: white;
+    }
+    .btn-start:hover {
+        background-color: #009a7d;
+        transform: scale(1.02);
+        box-shadow: 0 4px 12px rgba(0, 178, 148, 0.3);
+    }
+    .btn-start-outline {
+        background-color: transparent;
+        border: 2px solid #00b294;
+        color: #00b294;
+        padding: 0.7rem 1.8rem;
+        border-radius: 60px;
+        font-weight: 600;
+    }
+    .btn-start-outline:hover {
+        background-color: #00b294;
+        color: white;
+        transform: scale(1.02);
+    }
+
+    .bg-section-light {
+        background-color: #f8fafc;
+    }
+    .text-structure-blue {
+        color: #1e3a8a;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero simplificado (similar al inicio pero más pequeño) -->
+<section class="bg-gradient-to-r from-[#0f2b4d] to-[#0d4a5a] text-white py-16">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center animate-fade-up">
+        <div class="inline-flex items-center justify-center w-20 h-20 bg-white/10 rounded-full mb-4">
+            <i class="fas fa-question-circle text-4xl text-accent-teal"></i>
+        </div>
+        <h1 class="text-3xl md:text-5xl font-bold mb-3">¿Cómo comenzar?</h1>
+        <p class="text-lg md:text-xl text-white/80 max-w-2xl mx-auto">Te ayudamos a dar el primer paso hacia una convivencia escolar más segura</p>
+    </div>
+</section>
+
+<!-- Contenido principal -->
+<section class="py-16 bg-section-light">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Tarjeta principal con pasos / opciones -->
+        <div class="bg-white rounded-2xl shadow-xl overflow-hidden card-hover animate-fade-up delay-100">
+            <div class="p-8 md:p-12 text-center">
+                <div class="w-16 h-16 bg-accent-teal/10 rounded-full flex items-center justify-center mx-auto mb-5">
+                    <i class="fas fa-rocket text-accent-teal text-2xl"></i>
+                </div>
+                <h2 class="text-2xl md:text-3xl font-bold text-structure-blue">Empieza ahora</h2>
+                <p class="text-gray-600 mt-3 max-w-2xl mx-auto">
+                    Este sistema te permite reportar situaciones de acoso, violencia o malestar emocional de manera <strong>confidencial y anónima</strong>.
+                    Tu voz es importante para construir un entorno respetuoso.
+                </p>
+                <div class="border-t border-gray-100 my-8"></div>
+                <p class="text-gray-700">Elige una de las siguientes opciones para comenzar:</p>
+                <div class="mt-8 flex flex-wrap justify-center gap-5">
+                    <a href="{% url 'reporte_incidente_escolar' %}" class="btn-start text-white">
+                        <i class="fas fa-pen-alt"></i> Reportar incidente
+                    </a>
+                    <a href="{% url 'analisis_facial_ia' %}" class="btn-start-outline">
+                        <i class="fas fa-smile-wink"></i> Análisis facial en vivo
+                    </a>
+                </div>
+                <div class="mt-6 text-sm text-gray-400">
+                    <i class="fas fa-shield-alt mr-1"></i> Tus datos están protegidos
+                </div>
+            </div>
+        </div>
+
+        <!-- Beneficios adicionales en columnas (igual que en index) -->
+        <div class="grid md:grid-cols-3 gap-8 mt-16 animate-fade-up delay-200">
+            <div class="bg-white rounded-xl shadow-md p-6 text-center card-hover">
+                <div class="w-14 h-14 bg-accent-teal/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-user-secret text-accent-teal text-xl"></i>
+                </div>
+                <h3 class="font-bold text-structure-blue text-lg mb-2">Reporte anónimo</h3>
+                <p class="text-gray-500 text-sm">Puedes hacerlo sin revelar tu identidad, total confidencialidad.</p>
+            </div>
+            <div class="bg-white rounded-xl shadow-md p-6 text-center card-hover">
+                <div class="w-14 h-14 bg-accent-teal/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-robot text-accent-teal text-xl"></i>
+                </div>
+                <h3 class="font-bold text-structure-blue text-lg mb-2">Análisis inteligente</h3>
+                <p class="text-gray-500 text-sm">Clasificamos el riesgo para una atención prioritaria y eficaz.</p>
+            </div>
+            <div class="bg-white rounded-xl shadow-md p-6 text-center card-hover">
+                <div class="w-14 h-14 bg-accent-teal/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-bell text-accent-teal text-xl"></i>
+                </div>
+                <h3 class="font-bold text-structure-blue text-lg mb-2">Alertas tempranas</h3>
+                <p class="text-gray-500 text-sm">Notificamos a los responsables para actuar rápidamente.</p>
+            </div>
+        </div>
+
+        <!-- Llamada a la acción adicional (pasos concretos) -->
+        <div class="mt-16 bg-white rounded-2xl shadow-lg p-8 md:p-10 animate-fade-up delay-300">
+            <div class="text-center mb-8">
+                <h3 class="text-2xl font-bold text-structure-blue">Tres pasos simples</h3>
+                <div class="w-20 h-1 bg-accent-teal mx-auto mt-3 rounded-full"></div>
+            </div>
+            <div class="grid md:grid-cols-3 gap-6">
+                <div class="flex flex-col items-center text-center">
+                    <div class="w-12 h-12 rounded-full bg-accent-teal text-white flex items-center justify-center font-bold text-xl mb-3">1</div>
+                    <h4 class="font-semibold text-structure-blue">Escribe tu reporte</h4>
+                    <p class="text-sm text-gray-500 mt-1">Describe lo que sucede. Puedes hacerlo sin identificarte.</p>
+                </div>
+                <div class="flex flex-col items-center text-center">
+                    <div class="w-12 h-12 rounded-full bg-accent-teal text-white flex items-center justify-center font-bold text-xl mb-3">2</div>
+                    <h4 class="font-semibold text-structure-blue">El sistema analiza</h4>
+                    <p class="text-sm text-gray-500 mt-1">Clasificamos el nivel de riesgo y generamos alertas.</p>
+                </div>
+                <div class="flex flex-col items-center text-center">
+                    <div class="w-12 h-12 rounded-full bg-accent-teal text-white flex items-center justify-center font-bold text-xl mb-3">3</div>
+                    <h4 class="font-semibold text-structure-blue">Recibe atención</h4>
+                    <p class="text-sm text-gray-500 mt-1">Los directivos actúan para brindarte apoyo inmediato.</p>
+                </div>
+            </div>
+            <div class="mt-8 text-center">
+                <a href="{% url 'reporte_incidente_escolar' %}" class="inline-flex items-center gap-2 text-accent-teal font-semibold hover:underline">
+                    Comenzar ahora <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

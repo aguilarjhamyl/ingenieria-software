@@ -1,0 +1,22 @@
+{% load static %}
+<nav class="bg-structure-blue text-white shadow-sm">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex justify-between items-center h-16">
+      <div class="flex items-center gap-3">
+        <img src="{% static 'images/patacamayaconvenio.png' %}" alt="Logo" class="h-10 w-auto object-contain" onerror="this.onerror=null; this.style.display='none'; document.getElementById('logo-fallback').style.display='block';">
+        <div id="logo-fallback" class="hidden h-10 w-10 bg-white/20 rounded-lg flex items-center justify-center">
+          <i class="fas fa-school text-white text-xl"></i>
+        </div>
+        <div class="hidden sm:block">
+          <h1 class="text-xs font-bold leading-tight">UNIDAD EDUCATIVA<br><span class="text-accent-teal">PATACAMAYA DE CONVENIO</span></h1>
+        </div>
+      </div>
+      <div class="flex gap-6 items-center">
+        <a href="{% url 'index' %}" class="nav-link text-white/90 hover:text-accent-teal text-sm font-medium">Inicio</a>
+        <a href="#acerca" class="nav-link text-white/90 hover:text-accent-teal text-sm font-medium">Acerca de</a>
+        <a href="#nosotros" class="nav-link text-white/90 hover:text-accent-teal text-sm font-medium">Nosotros</a>
+        <a href="#servicios" class="nav-link text-white/90 hover:text-accent-teal text-sm font-medium">Servicios</a>
+      </div>
+    </div>
+  </div>
+</nav>

@@ -1,0 +1,256 @@
+﻿{% load static %}
+<style>
+    /* === ESTILOS DE LA NAVBAR === */
+    .topbar {
+        background-color: #1f2937;
+        border-bottom: 1px solid #2d3748;
+        border-radius: 0 0 16px 16px;
+        padding: 0.75rem 1.5rem;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        transition: all 0.2s ease;
+    }
+    .page-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #f1f5f9;
+        margin: 0;
+        line-height: 1.2;
+    }
+    .page-subtitle {
+        font-size: 0.7rem;
+        color: #94a3b8;
+        margin: 0;
+    }
+    .btn-outline-accent {
+        border: 1px solid #00b294;
+        color: #00b294;
+        background-color: transparent;
+        transition: all 0.2s;
+    }
+    .btn-outline-accent:hover {
+        background-color: #00b294;
+        color: #0f1724;
+        border-color: #00b294;
+    }
+    .btn-outline-danger {
+        border: 1px solid #ef4444;
+        color: #ef4444;
+        background-color: transparent;
+    }
+    .btn-outline-danger:hover {
+        background-color: #ef4444;
+        color: white;
+        border-color: #ef4444;
+    }
+    .badge-danger {
+        background-color: #ef4444;
+        font-size: 0.6rem;
+        padding: 0.2rem 0.4rem;
+        border-radius: 999px;
+    }
+    /* Dropdown unificado */
+    .dropdown-menu-custom {
+        background-color: #1f2937;
+        border: 1px solid #2d3748;
+        border-radius: 12px;
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+        padding: 0;
+    }
+    .dropdown-header-custom {
+        background-color: #0f1724;
+        color: #00b294;
+        font-weight: 600;
+        padding: 0.75rem 1rem;
+        border-bottom: 1px solid #2d3748;
+        border-radius: 12px 12px 0 0;
+    }
+    .dropdown-item-custom {
+        color: #cbd5e1;
+        padding: 0.75rem 1rem;
+        border-bottom: 1px solid #2d3748;
+        transition: background 0.2s;
+    }
+    .dropdown-item-custom:hover {
+        background-color: #00b29420;
+        color: #00b294;
+    }
+    .dropdown-footer-custom {
+        background-color: #0f1724;
+        border-radius: 0 0 12px 12px;
+        text-align: center;
+        padding: 0.5rem;
+    }
+    .dropdown-footer-custom a {
+        color: #00b294;
+        text-decoration: none;
+        font-size: 0.75rem;
+    }
+    .dropdown-footer-custom a:hover {
+        text-decoration: underline;
+    }
+    /* Estilos específicos para el menú de perfil */
+    .dropdown-menu-custom .dropdown-item {
+        color: #cbd5e1;
+        padding: 0.5rem 1rem;
+        transition: background 0.2s;
+        border-bottom: none;
+    }
+    .dropdown-menu-custom .dropdown-item:hover {
+        background-color: #00b29420;
+        color: #00b294;
+    }
+    .dropdown-divider {
+        border-top: 1px solid #2d3748;
+        margin: 0.25rem 0;
+    }
+    /* Responsive */
+    @media (max-width: 768px) {
+        .topbar {
+            padding: 0.5rem 1rem;
+        }
+        .page-title {
+            font-size: 1rem;
+        }
+        .page-subtitle {
+            font-size: 0.6rem;
+        }
+        .btn-sm {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.7rem;
+        }
+        .d-none-mobile {
+            display: none;
+        }
+    }
+</style>
+
+<div class="topbar d-flex align-items-center justify-content-between flex-wrap">
+    <div>
+        <h1 class="page-title" id="pageTitle">Panel de Control</h1>
+        <p class="page-subtitle">
+            Bienvenido, <strong>{{ user.nombres }}</strong> · 
+            <span class="text-accent-teal">{{ user.id_rol.nombre_rol }}</span>
+        </p>
+    </div>
+
+    <div class="d-flex align-items-center gap-2">
+        <!-- Notificaciones de alto riesgo -->
+        <div class="dropdown">
+            <button class="btn btn-link position-relative text-white" type="button" id="notificacionesDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="fas fa-bell fa-lg"></i>
+                <span id="notificacionesCount" class="position-absolute top-0 start-100 translate-middle badge-danger rounded-pill" style="display: none; font-size: 0.6rem;">0</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-custom dropdown-menu-end" aria-labelledby="notificacionesDropdown" style="width: 320px; max-height: 400px; overflow-y: auto;">
+                <li class="dropdown-header-custom">Notificaciones de Alto Riesgo</li>
+                <li id="listaNotificaciones">
+                    <div class="dropdown-item-custom text-center text-white-50">Sin notificaciones</div>
+                </li>
+                <li class="dropdown-footer-custom">
+                    <a href="#" id="marcarTodasLeidas">Marcar todas como leídas</a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Menú de perfil -->
+        <div class="dropdown">
+            <button class="btn btn-outline-accent btn-sm dropdown-toggle d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="fas fa-user-circle"></i> <span class="d-none d-md-inline">Perfil</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-custom dropdown-menu-end">
+                <li><a class="dropdown-item" href="{% url 'editar_perfil' %}"><i class="fas fa-user-edit me-2"></i> Editar perfil</a></li>
+                <li><a class="dropdown-item" href="{% url 'cambiar_password' %}"><i class="fas fa-key me-2"></i> Cambiar contraseña</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item text-danger" href="{% url 'logout' %}"><i class="fas fa-sign-out-alt me-2"></i> Cerrar sesión</a></li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Función para obtener el token CSRF
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    // Cargar notificaciones desde el API
+    async function cargarNotificaciones() {
+        try {
+            const response = await fetch('/api/notificaciones/');
+            if (!response.ok) throw new Error('Error al cargar notificaciones');
+            const data = await response.json();
+
+            const countSpan = document.getElementById('notificacionesCount');
+            const lista = document.getElementById('listaNotificaciones');
+
+            if (data.count > 0) {
+                countSpan.style.display = 'inline-block';
+                countSpan.textContent = data.count;
+                lista.innerHTML = '';
+                data.notificaciones.forEach(noti => {
+                    const item = document.createElement('li');
+                    item.className = 'dropdown-item-custom';
+                    item.style.whiteSpace = 'normal';
+                    item.innerHTML = `
+                        <div>
+                            <strong>Prioridad ${noti.prioridad}</strong><br>
+                            <small>${noti.fecha}</small><br>
+                            ${noti.mensaje}
+                        </div>
+                    `;
+                    lista.appendChild(item);
+                });
+            } else {
+                countSpan.style.display = 'none';
+                lista.innerHTML = '<div class="dropdown-item-custom text-center text-white-50">Sin notificaciones de alto riesgo</div>';
+            }
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    // Marcar todas las notificaciones como leídas
+    document.getElementById('marcarTodasLeidas')?.addEventListener('click', async (e) => {
+        e.preventDefault();
+        await fetch('/api/marcar-leidas/', { 
+            method: 'POST', 
+            headers: { 'X-CSRFToken': getCookie('csrftoken') } 
+        });
+        cargarNotificaciones();
+    });
+
+    // Cargar notificaciones al inicio y cada 30 segundos
+    document.addEventListener('DOMContentLoaded', () => {
+        cargarNotificaciones();
+        setInterval(cargarNotificaciones, 30000);
+    });
+
+    // Sincronizar título de página con la sección activa
+    document.addEventListener('DOMContentLoaded', function() {
+        const pageTitle = document.getElementById('pageTitle');
+        const currentPath = window.location.pathname;
+        let title = 'Panel de Control';
+
+        if (currentPath.includes('/estudiantes/')) {
+            if (currentPath.includes('/crear')) title = 'Registrar Estudiante';
+            else if (currentPath.includes('/editar')) title = 'Editar Estudiante';
+            else title = 'Gestión de Estudiantes';
+        } else if (currentPath.includes('/cursos/ranking')) title = 'Ranking de Cursos';
+        else if (currentPath.includes('/cursos/')) title = 'Detalle de Curso';
+        else if (currentPath.includes('/reportes/')) title = 'Reportes';
+        else if (currentPath.includes('/casos/')) title = 'Casos';
+        else if (currentPath.includes('/alertas/')) title = 'Alertas';
+
+        if (pageTitle) pageTitle.innerText = title;
+    });
+</script>

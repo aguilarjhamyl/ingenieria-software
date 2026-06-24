@@ -1,0 +1,9 @@
+{% extends 'base-public.html' %}
+{% block title %}Página no encontrada{% endblock %}
+{% block content %}
+<div class="text-center">
+    <h1>404</h1>
+    <p>Lo sentimos, la página que buscas no existe.</p>
+    <a href="{% url 'index' %}" class="btn btn-primary">Volver al inicio</a>
+</div>
+{% endblock %}

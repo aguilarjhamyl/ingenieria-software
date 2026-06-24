@@ -1,0 +1,465 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>{% block title %}Sistema de Bienestar Estudiantil | U.E. Patacamaya de Convenio{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        /* ========== PALETA 60-30-10 ========== */
+        :root {
+            --bg-body: #0b0f13;
+            /* 60% fondo principal */
+            --surface: #1f2937;
+            /* 30% estructuras/superficies */
+            --surface-light: #2d3748;
+            /* hover, filas alternas */
+            --accent: #00b294;
+            /* 10% acentos */
+            --accent-dark: #008b72;
+            --text-primary: #e2e8f0;
+            --text-secondary: #94a3b8;
+            --border: #374151;
+            --danger: #f87171;
+            --danger-dark: #dc2626;
+            --warning: #fbbf24;
+            --info: #3b82f6;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            font-family: 'Inter', system-ui, sans-serif;
+            color: var(--text-primary);
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Contenedor principal flex */
+        .dashboard-container {
+            display: flex;
+            height: 100%;
+            width: 100%;
+        }
+
+        /* ========== SIDEBAR ========== */
+        .sidebar-custom {
+            width: 280px;
+            background-color: var(--surface);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            flex-shrink: 0;
+            transition: transform 0.2s ease;
+        }
+
+        .logo-area {
+            padding: 1.5rem 1rem;
+            text-align: center;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo-area img {
+            max-width: 70px;
+            border-radius: 50%;
+            box-shadow: 0 0 12px rgba(0, 178, 148, 0.2);
+        }
+
+        .logo-title {
+            margin-top: 0.5rem;
+            font-size: 0.7rem;
+            letter-spacing: 2px;
+            color: var(--accent);
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+
+        .nav-menu {
+            flex: 1;
+            padding: 1rem;
+        }
+
+        .nav-link-simple,
+        .accordion-btn-custom {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            color: var(--text-primary);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+            border-radius: 8px;
+            transition: all 0.2s;
+            background: transparent;
+            border: none;
+            width: 100%;
+            text-align: left;
+        }
+
+        .nav-link-simple i,
+        .accordion-btn-custom i:first-child {
+            width: 20px;
+            color: var(--text-secondary);
+        }
+
+        .nav-link-simple:hover,
+        .accordion-btn-custom:hover {
+            background-color: rgba(0, 178, 148, 0.1);
+            color: var(--accent);
+        }
+
+        .accordion-btn-custom .btn-icon {
+            margin-left: auto;
+            transition: transform 0.2s;
+        }
+
+        .accordion-btn-custom.active .btn-icon {
+            transform: rotate(180deg);
+        }
+
+        .accordion-panel-custom {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+            padding-left: 32px;
+        }
+
+        .accordion-panel-custom.open {
+            max-height: 300px;
+        }
+
+        .submenu-list {
+            list-style: none;
+            padding: 0.5rem 0 0 0;
+        }
+
+        .submenu-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        .submenu-link:hover {
+            background-color: rgba(0, 178, 148, 0.1);
+            color: var(--accent);
+        }
+
+        .logout-section {
+            padding: 1rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .logout-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--danger);
+            text-decoration: none;
+            padding: 8px 12px;
+            border-radius: 8px;
+        }
+
+        .logout-link:hover {
+            background-color: rgba(248, 113, 113, 0.1);
+            color: var(--danger);
+        }
+
+        /* ========== CONTENIDO PRINCIPAL ========== */
+        .main-content-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .top-navbar {
+            background-color: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 0.75rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .page-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-name {
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .content-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1.5rem;
+        }
+
+        /* Tarjetas */
+        .card {
+            background-color: var(--surface);
+            border: none;
+            border-radius: 1rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            margin-bottom: 1.5rem;
+        }
+
+        .card-header {
+            background-color: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 1.25rem;
+            font-weight: 600;
+            border-radius: 1rem 1rem 0 0;
+        }
+
+        .card-body {
+            padding: 1.25rem;
+        }
+
+        /* Botones generales */
+        .btn-primary {
+            background-color: var(--accent);
+            border-color: var(--accent);
+            color: #0b0f13;
+            font-weight: 500;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--accent-dark);
+            border-color: var(--accent-dark);
+        }
+
+        .btn-secondary {
+            background-color: #4b5563;
+            border-color: #4b5563;
+            color: var(--text-primary);
+        }
+
+        .btn-danger {
+            background-color: var(--danger-dark);
+            border-color: var(--danger-dark);
+        }
+
+        .btn-info {
+            background-color: var(--info);
+            border-color: var(--info);
+            color: #0b0f13;
+        }
+
+        .btn-warning {
+            background-color: var(--warning);
+            border-color: var(--warning);
+            color: #0b0f13;
+        }
+
+        /* Forzar fondo oscuro y texto blanco en todas las tablas */
+        .table,
+        .table tbody,
+        .table tr,
+        .table td {
+            background-color: var(--surface) !important;
+            color: var(--text-primary) !important;
+        }
+
+        .table thead th {
+            background-color: var(--surface-light) !important;
+            color: var(--text-primary) !important;
+        }
+
+        /* Formularios */
+        .form-control,
+        .form-select,
+        textarea {
+            background-color: var(--surface-light);
+            border-color: var(--border);
+            color: var(--text-primary);
+        }
+
+        .form-control:focus,
+        .form-select:focus,
+        textarea:focus {
+            background-color: var(--surface-light);
+            border-color: var(--accent);
+            box-shadow: 0 0 0 0.2rem rgba(0, 178, 148, 0.25);
+            color: var(--text-primary);
+        }
+
+        label {
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        /* Paginación oscura */
+        .pagination .page-link {
+            background-color: var(--surface);
+            border-color: var(--border);
+            color: var(--text-primary);
+        }
+
+        .pagination .page-link:hover {
+            background-color: var(--surface-light);
+            color: var(--accent);
+        }
+
+        .pagination .active .page-link {
+            background-color: var(--accent);
+            border-color: var(--accent);
+            color: #0b0f13;
+        }
+
+        .pagination .disabled .page-link {
+            background-color: var(--surface);
+            color: var(--text-secondary);
+            opacity: 0.6;
+        }
+
+        /* Badges */
+        .badge-accent {
+            background-color: var(--accent);
+            color: #0b0f13;
+        }
+
+        /* Grid de estadísticas */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background-color: var(--surface);
+            border-radius: 1rem;
+            padding: 1.25rem;
+            transition: transform 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .stat-title {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin: 0.5rem 0;
+        }
+
+        /* Responsive sidebar */
+        @media (max-width: 768px) {
+            .sidebar-custom {
+                position: fixed;
+                z-index: 1050;
+                transform: translateX(-100%);
+                height: 100%;
+            }
+
+            .sidebar-custom.open {
+                transform: translateX(0);
+            }
+
+            .content-scroll {
+                padding: 1rem;
+            }
+
+            .pagination {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .page-link {
+                padding: 0.3rem 0.6rem;
+                font-size: 0.8rem;
+            }
+        }
+
+        .card-body form {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.25rem;
+        }
+
+        .card-body form .form-group,
+        .card-body form .mb-3 {
+            margin-bottom: 0;
+        }
+
+        .card-body form .mt-3,
+        .card-body form .d-flex.justify-content-end {
+            grid-column: span 2;
+        }
+
+        @media (max-width: 768px) {
+            .card-body form {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+    <div class="dashboard-container">
+        {% include 'includes/sidebar-dashboard.html' %}
+
+        <div class="main-content-wrapper">
+            {% include 'includes/navbar-dashboard.html' %}
+            <div class="content-scroll">
+                {% block content %}{% endblock %}
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Acordeón sidebar
+        document.querySelectorAll('.accordion-btn-custom').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const panel = btn.nextElementSibling;
+                const isOpen = panel.classList.contains('open');
+                document.querySelectorAll('.accordion-panel-custom').forEach(p => p.classList.remove('open'));
+                document.querySelectorAll('.accordion-btn-custom').forEach(b => b.classList.remove('active'));
+                if (!isOpen) {
+                    panel.classList.add('open');
+                    btn.classList.add('active');
+                }
+            });
+        });
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+
+</html>

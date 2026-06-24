@@ -1,0 +1,251 @@
+{% extends 'base-public.html' %}
+{% load static %}
+{% block title %}Reporte de Incidente Escolar | Sistema de Convivencia{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Sobrescribir algunos estilos de base-public para mantener el diseño minimalista y sin redondeos */
+    .card, .btn, .form-control, .form-select, .alert {
+        border-radius: 0 !important;
+    }
+    .header-bg {
+        background-color: #1e3a8a; /* azul estructura */
+    }
+    .btn-primary {
+        background-color: #00b294;
+        border-color: #00947a;
+    }
+    .btn-primary:hover {
+        background-color: #00947a;
+        border-color: #007a64;
+    }
+    .btn-primary:focus, .form-control:focus, .form-select:focus {
+        border-color: #00b294;
+        box-shadow: 0 0 0 0.2rem rgba(0, 178, 148, 0.25);
+    }
+    .required-asterisk {
+        color: #d33;
+        font-weight: 700;
+        margin-left: 2px;
+    }
+    .optional-badge {
+        font-weight: normal;
+        font-size: 0.7rem;
+        color: #6c7e9b;
+        margin-left: 6px;
+    }
+    .gravity-warning {
+        background-color: #fff2e0;
+        border-left: 4px solid #e67e22;
+        font-size: 0.8rem;
+        color: #a35c00;
+    }
+    .toast-custom {
+        position: fixed;
+        bottom: 25px;
+        left: 50%;
+        transform: translateX(-50%);
+        background-color: #1e3a5f;
+        color: white;
+        padding: 10px 24px;
+        font-size: 0.85rem;
+        z-index: 1100;
+        opacity: 0;
+        transition: opacity 0.2s;
+        pointer-events: none;
+        border: none;
+    }
+    .toast-custom.show {
+        opacity: 1;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="header-bg p-3 mb-4 d-flex flex-wrap align-items-center justify-content-between">
+        <div class="d-flex align-items-center gap-3 flex-wrap">
+            <img src="{% static 'images/patacamayaconvenio.png' %}" alt="Logo institucional" height="55" class="bg-white p-1" style="object-fit: contain;" onerror="this.style.display='none'">
+            <div>
+                <h1 class="text-white h4 mb-0">Registro de Incidente Escolar</h1>
+                <p class="text-white-50 small mb-0">Sistema de Convivencia</p>
+            </div>
+        </div>
+        <div class="badge bg-light text-dark bg-opacity-25 px-3 py-1 small">Compromiso con la verdad</div>
+    </div>
+
+    <div class="card border mb-4 shadow-none">
+        <div class="card-body p-4">
+            <div class="border-bottom pb-2 mb-3 small text-secondary">Formulario de reporte | Datos del incidente</div>
+
+            <form method="post" action="{% url 'formulario' %}" id="reporteForm">
+                {% csrf_token %}
+                <!-- Nombre estudiante (obligatorio) -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" style="color:#1e3a8a;">
+                        Nombre del estudiante <span class="required-asterisk">*</span>
+                    </label>
+                    <input type="text" class="form-control" name="nombre_estudiante" id="nombreEstudiante" placeholder="Nombre y apellido completo" required>
+                </div>
+
+                <!-- Curso (obligatorio) - se cargará dinámicamente desde la BD o estático -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" style="color:#1e3a8a;">
+                        Curso <span class="required-asterisk">*</span>
+                    </label>
+                    <select class="form-select" name="curso" id="cursoSelect" required>
+                        <option value="" disabled selected>-- Seleccionar curso --</option>
+                        {% for curso in cursos %}
+                        <option value="{{ curso.id_curso }}">{{ curso.nombre_completo }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Tipo de incidente (obligatorio) - desde la BD -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" style="color:#1e3a8a;">
+                        ¿De qué se trata este incidente? <span class="required-asterisk">*</span>
+                    </label>
+                    <select class="form-select" name="tipo_incidente" id="tipoIncidente" required>
+                        <option value="" disabled selected>-- Seleccionar tipo --</option>
+                        {% for tipo in tipos_incidente %}
+                        <option value="{{ tipo.id_tipo_incidente }}">{{ tipo.nombre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Frecuencia (obligatorio) -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" style="color:#1e3a8a;">
+                        Frecuencia <span class="required-asterisk">*</span>
+                    </label>
+                    <select class="form-select" name="frecuencia" id="frecuenciaIncidente" required>
+                        <option value="" disabled selected>-- Seleccionar frecuencia --</option>
+                        <option value="Primera vez">Primera vez</option>
+                        <option value="Segunda vez o más">Segunda vez o más</option>
+                    </select>
+                </div>
+
+                <!-- Lugar del incidente (opcional) -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" style="color:#1e3a8a;">
+                        Lugar del incidente <span class="optional-badge">(opcional)</span>
+                    </label>
+                    <input type="text" class="form-control" name="lugar" id="lugarIncidente" placeholder="Ejemplo: Patio, aula 204, cancha, pasillo...">
+                </div>
+
+                <!-- Fecha y hora (opcional) -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" style="color:#1e8a8a;">
+                        Fecha y hora del incidente <span class="optional-badge">(opcional)</span>
+                    </label>
+                    <input type="datetime-local" class="form-control" name="fecha_hora" id="fechaHoraIncidente">
+                </div>
+
+                <!-- Descripción detallada (título y detalle) -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" style="color:#1e3a8a;">
+                        Título del reporte <span class="required-asterisk">*</span>
+                    </label>
+                    <input type="text" class="form-control" name="titulo" id="tituloReporte" placeholder="Breve resumen" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" style="color:#1e3a8a;">
+                        Descripción completa <span class="required-asterisk">*</span>
+                    </label>
+                    <textarea class="form-control" name="descripcion" rows="5" placeholder="Describe con detalle lo sucedido..." required></textarea>
+                </div>
+
+                <!-- Alerta de gravedad dinámica (se muestra si el incidente es muy grave) -->
+                <div id="gravityAlert" class="alert gravity-warning p-2 mb-3" style="display: none;">
+                    Atención: El tipo de incidente seleccionado es considerado MUY GRAVE. Por responsabilidad institucional, debe especificar LUGAR y FECHA/HORA para continuar.
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 mt-2">
+                    <button class="btn btn-secondary" id="btnCancelar" type="button">Cancelar</button>
+                    <button class="btn btn-primary" id="btnSiguiente" type="submit">Enviar reporte</button>
+                </div>
+
+                <div class="small text-secondary text-center mt-3">
+                    Los datos serán tratados con confidencialidad. La información falsa será investigada por el Comité de Ética.
+                    Los campos con <span class="required-asterisk">*</span> son obligatorios.
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Toast de notificación -->
+<div id="toastNotif" class="toast-custom">Reporte enviado exitosamente a la dirección correspondiente.</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Incidentes muy graves (IDs de tipo_incidente que requieren lugar y fecha)
+    // Obtendremos la lista desde el backend mediante un data attribute o hardcodeamos los nombres.
+    // Para simplificar, definimos los nombres de incidentes considerados muy graves (coincidentes con los de tu BD)
+    const INCIDENTES_MUY_GRAVES = [
+        "Ideación suicida", "Autolesión", "Violencia sexual", "Abuso sexual", "Violencia doméstica grave",
+        "Violencia física", "Amenaza", "Abuso emocional", "Problemas de ira", "Consumo de sustancias"
+    ];
+
+    const tipoSelect = document.getElementById('tipoIncidente');
+    const lugarInput = document.getElementById('lugarIncidente');
+    const fechaHoraInput = document.getElementById('fechaHoraIncidente');
+    const gravityAlertDiv = document.getElementById('gravityAlert');
+    const form = document.getElementById('reporteForm');
+    const nombreInput = document.getElementById('nombreEstudiante');
+    const cursoSelect = document.getElementById('cursoSelect');
+    const frecuenciaSelect = document.getElementById('frecuenciaIncidente');
+    const tituloInput = document.getElementById('tituloReporte');
+    const descripcionTextarea = document.querySelector('textarea[name="descripcion"]');
+
+    function isIncidenteMuyGrave() {
+        const selectedOption = tipoSelect.options[tipoSelect.selectedIndex];
+        if (!selectedOption) return false;
+        const texto = selectedOption.text;
+        return INCIDENTES_MUY_GRAVES.includes(texto);
+    }
+
+    function actualizarAlertaGravedad() {
+        if (isIncidenteMuyGrave()) {
+            gravityAlertDiv.style.display = 'block';
+        } else {
+            gravityAlertDiv.style.display = 'none';
+        }
+    }
+
+    tipoSelect.addEventListener('change', actualizarAlertaGravedad);
+
+    // Validación antes de enviar
+    form.addEventListener('submit', function(e) {
+        let errorMsg = '';
+        if (!nombreInput.value.trim()) errorMsg = 'El nombre del estudiante es obligatorio.';
+        else if (!cursoSelect.value) errorMsg = 'Seleccione un curso.';
+        else if (!tipoSelect.value) errorMsg = 'Seleccione el tipo de incidente.';
+        else if (!frecuenciaSelect.value) errorMsg = 'Seleccione la frecuencia.';
+        else if (!tituloInput.value.trim()) errorMsg = 'El título es obligatorio.';
+        else if (!descripcionTextarea.value.trim()) errorMsg = 'La descripción es obligatoria.';
+
+        if (isIncidenteMuyGrave()) {
+            if (!lugarInput.value.trim()) errorMsg = 'Incidente muy grave: debe especificar el lugar.';
+            else if (!fechaHoraInput.value) errorMsg = 'Incidente muy grave: debe especificar fecha y hora.';
+        }
+
+        if (errorMsg) {
+            e.preventDefault();
+            alert(errorMsg);
+        } else {
+            // Opcional: mostrar toast de "enviando..."
+        }
+    });
+
+    // Botón cancelar: limpiar formulario
+    document.getElementById('btnCancelar').addEventListener('click', function(e) {
+        e.preventDefault();
+        form.reset();
+        actualizarAlertaGravedad();
+        // Opcional: mensaje de reinicio
+    });
+</script>
+{% endblock %}

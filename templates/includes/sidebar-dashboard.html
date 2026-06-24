@@ -1,0 +1,761 @@
+﻿{% load static %}
+
+<style>
+    /* ========== VARIABLES DE COLOR ========== */
+    :root {
+        --bg-sidebar: #0b0f13;
+        --bg-hover: rgba(0, 178, 148, 0.1);
+        --text-primary: #e2e8f0;
+        --text-secondary: #94a3b8;
+        --accent: #00b294;
+        --accent-hover: rgba(0, 178, 148, 0.15);
+        --border: #2d3748;
+        --danger: #ef4444;
+        --danger-hover: rgba(239, 68, 68, 0.1);
+    }
+
+    /* ========== SIDEBAR PRINCIPAL ========== */
+    .sidebar-custom {
+        background-color: var(--bg-sidebar);
+        height: 100%;
+        width: 260px;
+        display: flex;
+        flex-direction: column;
+        font-family: 'Inter', system-ui, sans-serif;
+        overflow-y: auto;
+        scrollbar-width: thin;
+        transition: transform 0.3s ease;
+    }
+
+    .sidebar-custom::-webkit-scrollbar {
+        width: 5px;
+    }
+
+    .sidebar-custom::-webkit-scrollbar-track {
+        background: #1a1f2a;
+    }
+
+    .sidebar-custom::-webkit-scrollbar-thumb {
+        background: var(--accent);
+        border-radius: 5px;
+    }
+
+    /* ========== LOGO CENTRADO ========== */
+    .logo-area {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        margin: 1.5rem 0 0.5rem;
+    }
+
+    .logo-area img {
+        max-width: 70px;
+        width: 70px;
+        height: 70px;
+        object-fit: cover;
+        border-radius: 50%;
+        box-shadow: 0 0 12px rgba(0, 178, 148, 0.3);
+        transition: transform 0.2s, box-shadow 0.2s;
+        display: block;
+        margin: 0 auto;
+    }
+
+    .logo-area img:hover {
+        transform: scale(1.02);
+        box-shadow: 0 0 16px rgba(0, 178, 148, 0.5);
+    }
+
+    .logo-title {
+        font-size: 0.7rem;
+        letter-spacing: 2px;
+        margin-top: 0.5rem;
+        color: var(--accent);
+        font-weight: 500;
+        text-transform: uppercase;
+        text-align: center;
+    }
+
+    .divider {
+        margin: 1rem 1rem;
+        border-color: var(--border);
+        opacity: 0.5;
+    }
+
+    /* ========== MENÚ PRINCIPAL ========== */
+    .nav-menu {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 0 8px;
+    }
+
+    /* Enlace simple */
+    .nav-link-simple {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 12px;
+        color: var(--text-primary);
+        text-decoration: none;
+        font-size: 0.8rem;
+        font-weight: 500;
+        border-left: 2px solid transparent;
+        transition: all 0.2s ease;
+        border-radius: 6px;
+    }
+
+    .nav-link-simple i {
+        width: 20px;
+        font-size: 1rem;
+        color: var(--text-secondary);
+        transition: color 0.2s;
+    }
+
+    .nav-link-simple:hover {
+        background-color: var(--bg-hover);
+        color: var(--accent);
+        border-left-color: var(--accent);
+        transform: translateX(2px);
+    }
+
+    .nav-link-simple:hover i {
+        color: var(--accent);
+    }
+
+    /* ========== ACORDEÓN PERSONALIZADO ========== */
+    .accordion-custom {
+        width: 100%;
+    }
+
+    .accordion-item-custom {
+        margin-bottom: 4px;
+    }
+
+    .accordion-header-custom {
+        width: 100%;
+    }
+
+    .accordion-btn-custom {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        padding: 10px 12px;
+        background: transparent;
+        border: none;
+        color: var(--text-primary);
+        font-size: 0.8rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        border-left: 2px solid transparent;
+        border-radius: 6px;
+    }
+
+    .accordion-btn-custom .btn-content {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .accordion-btn-custom .btn-content i {
+        width: 20px;
+        font-size: 1rem;
+        color: var(--text-secondary);
+        transition: color 0.2s;
+    }
+
+    .accordion-btn-custom .btn-icon {
+        transition: transform 0.3s ease;
+        color: var(--text-secondary);
+        font-size: 0.7rem;
+    }
+
+    .accordion-btn-custom:hover {
+        background-color: var(--bg-hover);
+        color: var(--accent);
+        border-left-color: var(--accent);
+    }
+
+    .accordion-btn-custom:hover .btn-content i {
+        color: var(--accent);
+    }
+
+    .accordion-btn-custom.active {
+        background-color: var(--bg-hover);
+        color: var(--accent);
+        border-left-color: var(--accent);
+    }
+
+    .accordion-btn-custom.active .btn-content i {
+        color: var(--accent);
+    }
+
+    .accordion-btn-custom.active .btn-icon {
+        transform: rotate(180deg);
+        color: var(--accent);
+    }
+
+    /* Panel de contenido */
+    .accordion-panel-custom {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        background-color: rgba(0, 0, 0, 0.2);
+        border-radius: 0 0 6px 6px;
+    }
+
+    .accordion-panel-custom.open {
+        max-height: 500px;
+    }
+
+    .accordion-body-custom {
+        padding: 1px 0 1px 0;
+    }
+
+    /* Submenús */
+    .submenu-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .submenu-item {
+        margin: 2px 0;
+    }
+
+    .submenu-link {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 8px 12px;
+        color: var(--text-secondary);
+        text-decoration: none;
+        font-size: 0.75rem;
+        border-left: 2px solid transparent;
+        transition: all 0.2s ease;
+        border-radius: 6px;
+    }
+
+    .submenu-link i {
+        width: 16px;
+        font-size: 0.75rem;
+    }
+
+    .submenu-link:hover {
+        background-color: var(--accent-hover);
+        color: var(--accent);
+        border-left-color: var(--accent);
+        transform: translateX(2px);
+    }
+
+    /* Badge de notificación */
+    .badge-notification {
+        background-color: #ef4444;
+        color: white;
+        border-radius: 20px;
+        padding: 0px 6px;
+        font-size: 0.65rem;
+        font-weight: bold;
+        min-width: 18px;
+        height: 18px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        line-height: 1;
+        margin-left: 0.5rem;
+    }
+
+    /* ========== CIERRE DE SESIÓN ========== */
+    .logout-section {
+        margin-top: auto;
+        padding: 1rem;
+        border-top: 1px solid var(--border);
+    }
+
+    .logout-link {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 12px;
+        color: var(--danger);
+        text-decoration: none;
+        font-size: 0.8rem;
+        font-weight: 500;
+        border-left: 2px solid transparent;
+        transition: all 0.2s ease;
+        border-radius: 6px;
+    }
+
+    .logout-link i {
+        width: 20px;
+        font-size: 1rem;
+    }
+
+    .logout-link:hover {
+        background-color: var(--danger-hover);
+        color: var(--danger);
+        border-left-color: var(--danger);
+        transform: translateX(2px);
+    }
+
+    /* ========== BOTTOM NAV MÓVIL ========== */
+    .bottom-nav {
+        display: none;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        background-color: var(--bg-sidebar);
+        border-top: 1px solid var(--border);
+        z-index: 1050;
+        justify-content: space-around;
+        align-items: center;
+        padding: 8px 0;
+        box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .bottom-nav-item {
+        flex: 1;
+        text-align: center;
+        color: var(--text-secondary);
+        font-size: 0.7rem;
+        text-decoration: none;
+        transition: color 0.2s;
+        padding: 4px 0;
+        cursor: pointer;
+    }
+
+    .bottom-nav-item i {
+        font-size: 1.2rem;
+        display: block;
+        margin-bottom: 2px;
+    }
+
+    .bottom-nav-item span {
+        font-size: 0.6rem;
+    }
+
+    .bottom-nav-item.active,
+    .bottom-nav-item:hover {
+        color: var(--accent);
+    }
+
+    /* Modal móvil */
+    .submenu-modal .modal-content {
+        background-color: var(--bg-sidebar);
+        color: var(--text-primary);
+        border-radius: 1rem;
+        border: 1px solid var(--border);
+    }
+
+    .submenu-modal .modal-header {
+        border-bottom-color: var(--border);
+    }
+
+    .submenu-modal .modal-body {
+        padding: 0.5rem 0;
+        max-height: 70vh;
+        overflow-y: auto;
+    }
+
+    .submenu-modal .list-group-item {
+        background-color: transparent;
+        color: var(--text-secondary);
+        border: none;
+        padding: 12px 16px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        text-decoration: none;
+        transition: background 0.2s;
+    }
+
+    .submenu-modal .list-group-item:hover {
+        background-color: var(--accent-hover);
+        color: var(--accent);
+    }
+
+    .submenu-modal .list-group-item i {
+        width: 24px;
+    }
+
+    /* ========== RESPONSIVE ========== */
+    @media (min-width: 768px) {
+        .bottom-nav {
+            display: none !important;
+        }
+
+        .sidebar-custom {
+            display: flex !important;
+        }
+    }
+
+    @media (max-width: 767.98px) {
+        .sidebar-custom {
+            display: none !important;
+        }
+
+        .bottom-nav {
+            display: flex;
+        }
+
+        .main-content-wrapper {
+            padding-bottom: 70px !important;
+        }
+    }
+</style>
+
+<!-- SIDEBAR DESKTOP -->
+<div class="sidebar-custom p-2">
+    <div class="logo-area">
+        <img src="{% static 'images/patacamayaconvenio.png' %}" alt="Logo">
+        <div class="logo-title">NAVEGACIÓN</div>
+    </div>
+    <hr class="divider">
+
+    <div class="nav-menu">
+        <!-- Panel de Control -->
+        <a class="nav-link-simple" href="{% url 'dashboard' %}">
+            <i class="fas fa-tachometer-alt"></i>
+            <span>Panel de Control</span>
+        </a>
+
+        <!-- Reportes -->
+        <div class="accordion-custom">
+            <div class="accordion-item-custom">
+                <div class="accordion-header-custom">
+                    <button class="accordion-btn-custom" data-accordion="reportes">
+                        <div class="btn-content">
+                            <i class="fas fa-file-alt"></i>
+                            <span>Reportes de Incidentes</span>
+                        </div>
+                        <i class="fas fa-chevron-down btn-icon"></i>
+                    </button>
+                </div>
+                <div class="accordion-panel-custom" data-panel="reportes">
+                    <div class="accordion-body-custom">
+                        <ul class="submenu-list">
+                            <li class="submenu-item"><a class="submenu-link" href="#"><i class="fas fa-list"></i>Listar reportes</a></li>
+                            <li class="submenu-item"><a class="submenu-link" href="#"><i class="fas fa-chart-simple"></i>Reportes por riesgo</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alertas (Directores y Administradores) -->
+        {% if user.id_rol.nombre_rol == 'Director' or user.id_rol.nombre_rol == 'Administrador' %}
+        <div class="accordion-custom">
+            <div class="accordion-item-custom">
+                <div class="accordion-header-custom">
+                    <button class="accordion-btn-custom" data-accordion="alertas">
+                        <div class="btn-content">
+                            <i class="fas fa-bell"></i>
+                            <span>Alertas de Riesgo</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            {% if alertas_no_leidas > 0 %}
+                            <span class="badge-notification">{{ alertas_no_leidas }}</span>
+                            {% endif %}
+                            <i class="fas fa-chevron-down btn-icon"></i>
+                        </div>
+                    </button>
+                </div>
+                <div class="accordion-panel-custom" data-panel="alertas">
+                    <div class="accordion-body-custom">
+                        <ul class="submenu-list">
+                            <li class="submenu-item"><a class="submenu-link" href="{% url 'alertas:alertas_no_leidas' %}"><i class="fas fa-envelope-open"></i>Alertas no leídas</a></li>
+                            <li class="submenu-item"><a class="submenu-link" href="{% url 'alertas:historial_alertas' %}"><i class="fas fa-history"></i>Historial de alertas</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Análisis Facial (Psicólogos y Administradores) -->
+        {% if user.id_rol.nombre_rol == 'Psicologo' or user.id_rol.nombre_rol == 'Administrador' %}
+        <div class="accordion-custom">
+            <div class="accordion-item-custom">
+                <div class="accordion-header-custom">
+                    <button class="accordion-btn-custom" data-accordion="facial">
+                        <div class="btn-content">
+                            <i class="fas fa-face-smile"></i>
+                            <span>Análisis Facial (IA)</span>
+                        </div>
+                        <i class="fas fa-chevron-down btn-icon"></i>
+                    </button>
+                </div>
+                <div class="accordion-panel-custom" data-panel="facial">
+                    <div class="accordion-body-custom">
+                        <ul class="submenu-list">
+                            <li class="submenu-item"><a class="submenu-link" href="#"><i class="fas fa-chart-line"></i>Historial de análisis</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Casos en Seguimiento (Directores y Administradores) -->
+        {% if user.id_rol.nombre_rol == 'Director' or user.id_rol.nombre_rol == 'Administrador' %}
+        <div class="accordion-custom">
+            <div class="accordion-item-custom">
+                <div class="accordion-header-custom">
+                    <button class="accordion-btn-custom" data-accordion="casos">
+                        <div class="btn-content">
+                            <i class="fas fa-folder-open"></i>
+                            <span>Casos en Seguimiento</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            {% if casos_activos > 0 %}
+                            <span class="badge-notification">{{ casos_activos }}</span>
+                            {% endif %}
+                            <i class="fas fa-chevron-down btn-icon"></i>
+                        </div>
+                    </button>
+                </div>
+                <div class="accordion-panel-custom" data-panel="casos">
+                    <div class="accordion-body-custom">
+                        <ul class="submenu-list">
+                            <li class="submenu-item"><a class="submenu-link" href="#"><i class="fas fa-spinner"></i>Casos activos</a></li>
+                            <li class="submenu-item"><a class="submenu-link" href="#"><i class="fas fa-clock"></i>Historial de seguimiento</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Administración (solo Administrador) -->
+        {% if user.id_rol.nombre_rol == 'Administrador' %}
+        <div class="accordion-custom">
+            <div class="accordion-item-custom">
+                <div class="accordion-header-custom">
+                    <button class="accordion-btn-custom" data-accordion="admin">
+                        <div class="btn-content">
+                            <i class="fas fa-gear"></i>
+                            <span>Administración</span>
+                        </div>
+                        <i class="fas fa-chevron-down btn-icon"></i>
+                    </button>
+                </div>
+                <div class="accordion-panel-custom" data-panel="admin">
+                    <div class="accordion-body-custom">
+                        <ul class="submenu-list">
+                            <li class="submenu-item"><a class="submenu-link" href="{% url 'usuarios:rol_list' %}"><i class="fas fa-tags"></i>Roles</a></li>
+                            <li class="submenu-item"><a class="submenu-link" href="{% url 'usuarios:usuario_list' %}"><i class="fas fa-users"></i>Usuarios</a></li>
+                            <li class="submenu-item"><a class="submenu-link" href="{% url 'reportes:tipoincidente_list' %}"><i class="fas fa-exclamation-triangle"></i>Tipos de incidente</a></li>
+                            <li class="submenu-item"><a class="submenu-link" href="{% url 'reportes:frecuencia_list' %}"><i class="fas fa-chart-line"></i>Frecuencias</a></li>
+                            <li class="submenu-item"><a class="submenu-link" href="{% url 'reportes:nivelriesgo_list' %}"><i class="fas fa-chart-simple"></i>Niveles de riesgo</a></li>
+                            <li class="submenu-item"><a class="submenu-link" href="{% url 'reportes:nivel_list' %}"><i class="fas fa-layer-group"></i>Niveles educativos</a></li>
+                            <li class="submenu-item"><a class="submenu-link" href="{% url 'reportes:curso_list' %}"><i class="fas fa-school"></i>Cursos</a></li>
+                            <li class="submenu-item"><a class="submenu-link" href="{% url 'reportes:estadogeneral_list' %}"><i class="fas fa-circle"></i>Estados generales</a></li>
+                            <li class="submenu-item"><a class="submenu-link" href="{% url 'reportes:reporte_administrativo' %}"><i class="fas fa-file-alt"></i>Reporte administrativo</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Cierre de sesión -->
+    <div class="logout-section">
+        <a class="logout-link" href="{% url 'logout' %}">
+            <i class="fas fa-sign-out-alt"></i>
+            <span>Cerrar sesión</span>
+        </a>
+    </div>
+</div>
+
+<!-- BOTTOM NAVIGATION MÓVIL -->
+<div class="bottom-nav">
+    <a href="{% url 'dashboard' %}" class="bottom-nav-item">
+        <i class="fas fa-tachometer-alt"></i>
+        <span>Inicio</span>
+    </a>
+    <a href="javascript:void(0)" class="bottom-nav-item" data-mobile-menu="reportes">
+        <i class="fas fa-file-alt"></i>
+        <span>Reportes</span>
+    </a>
+    {% if user.id_rol.nombre_rol == 'Director' or user.id_rol.nombre_rol == 'Administrador' %}
+    <a href="javascript:void(0)" class="bottom-nav-item" data-mobile-menu="alertas">
+        <i class="fas fa-bell"></i>
+        <span>Alertas</span>
+    </a>
+    {% endif %}
+    {% if user.id_rol.nombre_rol == 'Psicologo' or user.id_rol.nombre_rol == 'Administrador' %}
+    <a href="javascript:void(0)" class="bottom-nav-item" data-mobile-menu="facial">
+        <i class="fas fa-face-smile"></i>
+        <span>Análisis</span>
+    </a>
+    {% endif %}
+    {% if user.id_rol.nombre_rol == 'Director' or user.id_rol.nombre_rol == 'Administrador' %}
+    <a href="javascript:void(0)" class="bottom-nav-item" data-mobile-menu="casos">
+        <i class="fas fa-folder-open"></i>
+        <span>Casos</span>
+    </a>
+    {% endif %}
+    {% if user.id_rol.nombre_rol == 'Administrador' %}
+    <a href="javascript:void(0)" class="bottom-nav-item" data-mobile-menu="admin">
+        <i class="fas fa-gear"></i>
+        <span>Admin</span>
+    </a>
+    {% endif %}
+    <a href="{% url 'logout' %}" class="bottom-nav-item">
+        <i class="fas fa-sign-out-alt"></i>
+        <span>Salir</span>
+    </a>
+</div>
+
+<!-- MODAL PARA MÓVIL -->
+<div class="modal fade submenu-modal" id="mobileMenuModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="mobileMenuTitle">Menú</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="mobileMenuBody"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ========== ACORDEÓN PERSONALIZADO PARA DESKTOP ==========
+        const accordionBtns = document.querySelectorAll('.accordion-btn-custom');
+        
+        function closeAllAccordions() {
+            accordionBtns.forEach(btn => {
+                const panelId = btn.getAttribute('data-accordion');
+                const panel = document.querySelector(`.accordion-panel-custom[data-panel="${panelId}"]`);
+                btn.classList.remove('active');
+                if (panel) {
+                    panel.classList.remove('open');
+                }
+            });
+        }
+        
+        accordionBtns.forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                const panelId = this.getAttribute('data-accordion');
+                const panel = document.querySelector(`.accordion-panel-custom[data-panel="${panelId}"]`);
+                const isOpen = panel.classList.contains('open');
+                
+                closeAllAccordions();
+                
+                if (!isOpen) {
+                    this.classList.add('active');
+                    panel.classList.add('open');
+                }
+            });
+        });
+        
+        // ========== CIERRE AUTOMÁTICO DEL MODAL AL CAMBIAR A PANTALLA GRANDE ==========
+        let modalInstance = null;
+        const mobileModal = document.getElementById('mobileMenuModal');
+        
+        function closeModalIfOpen() {
+            if (modalInstance && mobileModal.classList.contains('show')) {
+                modalInstance.hide();
+            }
+        }
+        
+        // Detectar cambio de tamaño de pantalla
+        const mediaQuery = window.matchMedia('(min-width: 768px)');
+        
+        function handleScreenChange(e) {
+            if (e.matches) {
+                // Pantalla grande (>=768px) - cerrar modal si está abierto
+                closeModalIfOpen();
+            }
+        }
+        
+        // Escuchar cambios de tamaño
+        mediaQuery.addListener(handleScreenChange);
+        // También ejecutar al cargar por si acaso
+        handleScreenChange(mediaQuery);
+        
+        // ========== MENÚ MÓVIL ==========
+        const mobileMenus = {
+            reportes: [
+                { href: "#", icon: "fas fa-list", text: "Listar reportes" },
+                { href: "{% url 'reporte_incidente_escolar' %}", icon: "fas fa-plus", text: "Nuevo reporte" },
+                { href: "#", icon: "fas fa-chart-simple", text: "Reportes por riesgo" }
+            ],
+            alertas: [
+                { href: "{% url 'alertas:alertas_no_leidas' %}", icon: "fas fa-envelope-open", text: "Alertas no leídas" },
+                { href: "{% url 'alertas:historial_alertas' %}", icon: "fas fa-history", text: "Historial de alertas" }
+            ],
+            facial: [
+                { href: "{% url 'analisis_facial_ia' %}", icon: "fas fa-video", text: "Nuevo análisis en vivo" },
+                { href: "#", icon: "fas fa-chart-line", text: "Historial de análisis" }
+            ],
+            casos: [
+                { href: "#", icon: "fas fa-spinner", text: "Casos activos" },
+                { href: "#", icon: "fas fa-clock", text: "Historial de seguimiento" }
+            ],
+            admin: [
+                { href: "{% url 'usuarios:rol_list' %}", icon: "fas fa-tags", text: "Roles" },
+                { href: "{% url 'usuarios:usuario_list' %}", icon: "fas fa-users", text: "Usuarios" },
+                { href: "{% url 'reportes:tipoincidente_list' %}", icon: "fas fa-exclamation-triangle", text: "Tipos de incidente" },
+                { href: "{% url 'reportes:frecuencia_list' %}", icon: "fas fa-chart-line", text: "Frecuencias" },
+                { href: "{% url 'reportes:nivelriesgo_list' %}", icon: "fas fa-chart-simple", text: "Niveles de riesgo" },
+                { href: "{% url 'reportes:nivel_list' %}", icon: "fas fa-layer-group", text: "Niveles educativos" },
+                { href: "{% url 'reportes:curso_list' %}", icon: "fas fa-school", text: "Cursos" },
+                { href: "{% url 'reportes:estadogeneral_list' %}", icon: "fas fa-circle", text: "Estados generales" },
+                { href: "{% url 'reportes:reporte_administrativo' %}", icon: "fas fa-file-alt", text: "Reporte administrativo" }
+            ]
+        };
+        
+        function showMobileMenu(title, items) {
+            const modalTitle = document.getElementById('mobileMenuTitle');
+            const modalBody = document.getElementById('mobileMenuBody');
+            modalTitle.innerText = title;
+            modalBody.innerHTML = '';
+            
+            items.forEach(item => {
+                const link = document.createElement('a');
+                link.href = item.href === '#' ? 'javascript:void(0)' : item.href;
+                link.className = 'list-group-item list-group-item-action';
+                link.innerHTML = `<i class="${item.icon}"></i>${item.text}`;
+                link.addEventListener('click', function(e) {
+                    if (link.href === 'javascript:void(0)' || link.href === '#') {
+                        e.preventDefault();
+                    }
+                });
+                modalBody.appendChild(link);
+            });
+            
+            if (modalInstance) {
+                modalInstance.dispose();
+            }
+            modalInstance = new bootstrap.Modal(mobileModal, {
+                backdrop: 'static',
+                keyboard: false
+            });
+            modalInstance.show();
+        }
+        
+        document.querySelectorAll('[data-mobile-menu]').forEach(item => {
+            item.addEventListener('click', function(e) {
+                const menuKey = this.getAttribute('data-mobile-menu');
+                if (menuKey && mobileMenus[menuKey]) {
+                    e.preventDefault();
+                    const title = this.querySelector('span').innerText;
+                    showMobileMenu(title, mobileMenus[menuKey]);
+                }
+            });
+        });
+    })();
+</script>

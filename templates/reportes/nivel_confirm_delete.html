@@ -1,0 +1,19 @@
+﻿{% extends 'base-dashboard.html' %}
+{% block title %}Eliminar nivel{% endblock %}
+{% block content %}
+<div class="container mt-5">
+    <div class="card shadow border-danger">
+        <div class="card-header bg-danger text-white">
+            <h4 class="mb-0">Confirmar eliminación</h4>
+        </div>
+        <div class="card-body">
+            <p class="lead">¿Estás seguro de eliminar <strong>"{{ object }}"</strong>?</p>
+            <form method="post">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger">Sí, eliminar</button>
+                <a href="{% url 'reportes:nivel_list' %}" class="btn btn-secondary">Cancelar</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

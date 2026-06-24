@@ -1,0 +1,327 @@
+{% extends 'base-tailwind.html' %}
+{% load static %}
+
+{% block content %}
+<!-- ========================= SECCIÓN DASHBOARD ========================= -->
+<div id="dashboardSection" class="section-content">
+  <!-- Cards resumen -->
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+    <div class="card-dashboard rounded-xl p-5">
+      <div class="flex justify-between items-start">
+        <div><p class="text-white/40 text-xs uppercase">Casos activos</p><p class="text-3xl font-bold mt-1" id="totalCasosCount">{{ total_casos_activos }}</p></div>
+        <i class="fas fa-folder-open text-3xl text-accent-teal/50"></i>
+      </div>
+      <div class="mt-3 text-xs"><span class="text-green-400">+{{ crecimiento_casos|default:"0" }}%</span> vs mes anterior</div>
+    </div>
+    <div class="card-dashboard rounded-xl p-5">
+      <div class="flex justify-between"><div><p class="text-white/40 text-xs">Riesgo Alto/Crítico</p><p class="text-3xl font-bold mt-1">{{ total_alto_critico }}</p></div><i class="fas fa-exclamation-triangle text-3xl text-orange-500/50"></i></div>
+      <div class="mt-3 text-xs text-orange-300">Requieren atención inmediata</div>
+    </div>
+    <div class="card-dashboard rounded-xl p-5">
+      <div class="flex justify-between"><div><p class="text-white/40 text-xs">Alertas generadas (IA)</p><p class="text-3xl font-bold mt-1">{{ total_alertas_generadas }}</p></div><i class="fas fa-robot text-3xl text-accent-teal/50"></i></div>
+    </div>
+    <div class="card-dashboard rounded-xl p-5">
+      <div class="flex justify-between"><div><p class="text-white/40 text-xs">Intervenciones exitosas</p><p class="text-3xl font-bold mt-1">{{ intervenciones_exitosas }}</p></div><i class="fas fa-hand-holding-heart text-3xl text-accent-teal/50"></i></div>
+    </div>
+  </div>
+
+  <!-- Gráficos -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+    <div class="card-dashboard rounded-xl p-5">
+      <div class="flex justify-between items-center mb-4"><h3 class="font-semibold">Distribución de Incidentes por Tipo</h3><i class="fas fa-chart-pie text-accent-teal"></i></div>
+      <canvas id="incidentesChart" height="200" width="400"></canvas>
+    </div>
+    <div class="card-dashboard rounded-xl p-5">
+      <div class="flex justify-between items-center mb-4"><h3 class="font-semibold">Evolución de Riesgo Semanal</h3><i class="fas fa-chart-line text-accent-teal"></i></div>
+      <canvas id="riesgoChart" height="200" width="400"></canvas>
+    </div>
+  </div>
+
+  <!-- Últimos reportes -->
+  <div class="card-dashboard rounded-xl p-5">
+    <div class="flex justify-between items-center mb-4"><h3 class="font-semibold">📋 Últimos Reportes Estudiantiles</h3><button id="verTodosBtn" class="text-xs text-accent-teal hover:underline">Ver todos →</button></div>
+    <div class="overflow-x-auto">
+      <table class="data-table">
+        <thead><tr><th>Estudiante</th><th>Curso</th><th>Tipo Incidente</th><th>Riesgo</th><th>Fecha</th><th>Estado</th></tr></thead>
+        <tbody>
+          {% for rep in ultimos_reportes %}
+          <tr>
+            <td class="text-sm">{{ rep.estudiante }}</td>
+            <td class="text-sm">{{ rep.curso }}</td>
+            <td class="text-sm">{{ rep.tipo }}</td>
+            <td><span class="status-badge status-{{ rep.riesgo_clase }}">{{ rep.riesgo_texto }}</span></td>
+            <td class="text-sm">{{ rep.fecha }}</td>
+            <td><span class="text-xs text-accent-teal">{{ rep.estado }}</span></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" class="text-center text-white/40">No hay reportes registrados.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ========================= SECCIÓN GESTIÓN DE CASOS ========================= -->
+<div id="casosSection" class="section-content hidden">
+  <div class="card-dashboard rounded-xl p-5">
+    <div class="flex justify-between items-center mb-5 flex-wrap gap-3">
+      <h2 class="text-xl font-bold"><i class="fas fa-tasks mr-2 text-accent-teal"></i>Casos Registrados</h2>
+      <div class="flex gap-2">
+        <input type="text" id="buscarCaso" placeholder="Buscar por estudiante..." class="bg-black/30 border border-white/10 rounded-lg px-3 py-1.5 text-sm w-64">
+        <select id="filtroRiesgo" class="bg-black/30 border border-white/10 rounded-lg px-3 py-1.5 text-sm">
+          <option value="">Todos los niveles</option>
+          <option value="Bajo">Bajo</option>
+          <option value="Moderado">Moderado</option>
+          <option value="Medio-Alto">Medio-Alto</option>
+          <option value="Alto">Alto</option>
+          <option value="Critico">Crítico</option>
+        </select>
+      </div>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="data-table w-full">
+        <thead><tr><th>ID</th><th>Estudiante</th><th>Curso</th><th>Incidente</th><th>Riesgo IA</th><th>Alertas</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <tbody id="tablaCasosCompleta"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ========================= SECCIÓN ALERTAS ACTIVAS ========================= -->
+<div id="alertasSection" class="section-content hidden">
+  <div class="card-dashboard rounded-xl p-5">
+    <h2 class="text-xl font-bold mb-4"><i class="fas fa-bell mr-2 text-accent-teal"></i>Alertas de Riesgo Psicoemocional</h2>
+    <div id="alertasLista" class="space-y-3"></div>
+  </div>
+</div>
+
+<!-- ========================= SECCIÓN REPORTES IA ========================= -->
+<div id="reportesSection" class="section-content hidden">
+  <div class="card-dashboard rounded-xl p-5">
+    <h2 class="text-xl font-bold mb-4"><i class="fas fa-chart-simple mr-2 text-accent-teal"></i>Reportes de Inteligencia Artificial</h2>
+    <div class="grid md:grid-cols-2 gap-6">
+      <div><h3 class="text-sm font-semibold text-white/70 mb-2">Tendencias de bullying por grado</h3><canvas id="bullyingGradoChart" height="180"></canvas></div>
+      <div><h3 class="text-sm font-semibold text-white/70 mb-2">Nivel de ansiedad reportado</h3><canvas id="ansiedadChart" height="180"></canvas></div>
+    </div>
+    <div class="mt-6 bg-[#0f1724] p-4 rounded-lg border border-[#1e2a3a]">
+      <p class="text-sm text-white/70"><i class="fas fa-microchip text-accent-teal mr-2"></i> La IA ha clasificado un <strong>{{ porcentaje_riesgo_moderado }}%</strong> de casos con riesgo moderado. Se recomienda activar protocolo de acompañamiento psicológico en grados {{ grados_recomendados }}.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ========================= SECCIÓN ADMINISTRAR USUARIOS (solo Admin) ========================= -->
+{% if user.id_rol.nombre_rol == 'Administrador' %}
+<div id="usuariosSection" class="section-content hidden">
+  <div class="card-dashboard rounded-xl p-5">
+    <div class="flex justify-between items-center mb-5">
+      <h2 class="text-xl font-bold"><i class="fas fa-user-plus mr-2 text-accent-teal"></i>Gestión de Usuarios</h2>
+      <button id="btnAgregarUsuario" class="bg-accent-teal px-4 py-2 text-sm rounded-lg hover:bg-[#00947a]"><i class="fas fa-plus mr-1"></i> Nuevo usuario</button>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="data-table w-full">
+        <thead><tr><th>Nombre</th><th>Email</th><th>Rol</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <tbody id="tablaUsuarios"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+  // Datos inyectados desde Django (para gráficos y listados)
+  const incidentesLabels = {{ incidentes_labels|safe }};
+  const incidentesData = {{ incidentes_data|safe }};
+  const evolucionLabels = {{ evolucion_labels|safe }};
+  const evolucionAlto = {{ evolucion_alto|safe }};
+  const evolucionTotal = {{ evolucion_total|safe }};
+
+  // Datos completos de casos (para filtros y tablas)
+  const casosData = {{ casos_json|safe }};   // lista de objetos
+  const alertasData = {{ alertas_json|safe }};
+  const usuariosData = {{ usuarios_json|safe }};
+
+  // Colores de riesgo para badges
+  function getRiesgoClase(riesgo) {
+    const r = riesgo.toLowerCase();
+    if (r === 'bajo') return 'bajo';
+    if (r === 'moderado') return 'moderado';
+    if (r === 'medio-alto' || r === 'alto') return 'alto';
+    if (r === 'critico') return 'critico';
+    return 'bajo';
+  }
+
+  // Renderiza tabla de casos con filtros
+  function renderCasosCompletos() {
+    const filtroTexto = document.getElementById('buscarCaso')?.value.toLowerCase() || '';
+    const filtroRiesgo = document.getElementById('filtroRiesgo')?.value || '';
+    let filtrados = casosData.filter(c => 
+      (c.estudiante.toLowerCase().includes(filtroTexto) || c.incidente.toLowerCase().includes(filtroTexto)) &&
+      (filtroRiesgo === '' || c.riesgo === filtroRiesgo)
+    );
+    const tbody = document.getElementById('tablaCasosCompleta');
+    if (!filtrados.length) {
+      tbody.innerHTML = '<tr><td colspan="8" class="text-center text-white/40">No hay casos</td></tr>';
+      return;
+    }
+    let html = '';
+    filtrados.forEach(c => {
+      const claseRiesgo = getRiesgoClase(c.riesgo);
+      html += `<tr>
+        <td class="text-xs">${c.id}</td>
+        <td>${c.estudiante}</td>
+        <td>${c.curso}</td>
+        <td>${c.incidente}</td>
+        <td><span class="status-badge status-${claseRiesgo}">${c.riesgo}</span></td>
+        <td><span class="text-orange-400">${c.alertas}</span></td>
+        <td>${c.estado}</td>
+        <td>
+          <button onclick="verDetalleCaso(${c.id})" class="text-accent-teal text-xs hover:underline">Ver</button>
+          <button onclick="generarAlertaManual(${c.id})" class="text-white/50 text-xs ml-2 hover:text-white"><i class="fas fa-bell"></i></button>
+        </td>
+      </tr>`;
+    });
+    tbody.innerHTML = html;
+  }
+
+  function renderAlertas() {
+    const container = document.getElementById('alertasLista');
+    if (!alertasData.length) {
+      container.innerHTML = '<div class="text-white/40 text-center py-6">No hay alertas activas</div>';
+      return;
+    }
+    let html = '';
+    alertasData.forEach(a => {
+      const claseRiesgo = getRiesgoClase(a.riesgo);
+      html += `<div class="bg-[#1e293b] p-4 rounded-lg border-l-4 border-${a.riesgo === 'Crítico' ? 'red-500' : 'orange-400'} flex justify-between items-center">
+        <div>
+          <p class="font-bold">${a.estudiante} - ${a.curso}</p>
+          <p class="text-xs text-white/60">${a.incidente} · ${a.alertas} alertas generadas por IA</p>
+          <div class="flex gap-2 mt-2">
+            <span class="status-badge status-${claseRiesgo}">Riesgo ${a.riesgo}</span>
+            <span class="text-xs">${a.fecha}</span>
+          </div>
+        </div>
+        <button onclick="verDetalleCaso(${a.id_reporte})" class="bg-accent-teal px-3 py-1 text-sm rounded-lg">Gestionar</button>
+      </div>`;
+    });
+    container.innerHTML = html;
+  }
+
+  function renderUsuarios() {
+    const tbody = document.getElementById('tablaUsuarios');
+    if (!tbody) return;
+    if (!usuariosData.length) {
+      tbody.innerHTML = '<tr><td colspan="5" class="text-center">No hay usuarios</td></tr>';
+      return;
+    }
+    let html = '';
+    usuariosData.forEach(u => {
+      html += `<tr>
+        <td>${u.nombres} ${u.ap_paterno}</td>
+        <td>${u.correo}</td>
+        <td>${u.rol}</td>
+        <td><span class="text-green-400 text-xs">${u.estado ? 'Activo' : 'Inactivo'}</span></td>
+        <td>
+          <button class="text-red-400 text-xs"><i class="fas fa-trash"></i></button>
+          <button class="text-accent-teal text-xs ml-2"><i class="fas fa-edit"></i></button>
+        </td>
+      </tr>`;
+    });
+    tbody.innerHTML = html;
+  }
+
+  // Modal y acciones
+  window.verDetalleCaso = (id) => {
+    const caso = casosData.find(c => c.id === id);
+    if (!caso) return;
+    const modal = document.getElementById('modalDetalleCaso');
+    const contenido = document.getElementById('modalContenido');
+    contenido.innerHTML = `
+      <p><strong>Estudiante:</strong> ${caso.estudiante}</p>
+      <p><strong>Curso:</strong> ${caso.curso}</p>
+      <p><strong>Incidente:</strong> ${caso.incidente}</p>
+      <p><strong>Riesgo IA:</strong> ${caso.riesgo}</p>
+      <p><strong>Alertas:</strong> ${caso.alertas}</p>
+      <p><strong>Descripción:</strong> ${caso.descripcion || 'Sin descripción'}</p>
+      <p><strong>Estado:</strong> ${caso.estado}</p>
+    `;
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    document.getElementById('generarAlertaModal').onclick = () => {
+      generarAlertaManual(id);
+      modal.classList.add('hidden');
+    };
+  };
+
+  window.generarAlertaManual = (id) => {
+    fetch("{% url 'dashboard_generar_alerta' %}", {
+      method: 'POST',
+      headers: { 'X-CSRFToken': '{{ csrf_token }}', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id_reporte: id })
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        alert('Alerta generada correctamente');
+        location.reload(); // recarga para actualizar contadores
+      } else {
+        alert('Error: ' + data.error);
+      }
+    });
+  };
+
+  // Gráficos
+  new Chart(document.getElementById('incidentesChart'), {
+    type: 'doughnut',
+    data: { labels: incidentesLabels, datasets: [{ data: incidentesData, backgroundColor: ['#00b294','#facc15','#f97316','#ef4444','#1e3a8a'] }] },
+    options: { responsive: true, plugins: { legend: { labels: { color: 'white' } } } }
+  });
+
+  new Chart(document.getElementById('riesgoChart'), {
+    type: 'line',
+    data: { labels: evolucionLabels, datasets: [{ label: 'Casos Alto/Crítico', data: evolucionAlto, borderColor: '#f97316', tension: 0.3, fill: false }] },
+    options: { responsive: true, scales: { y: { ticks: { color: 'white' } }, x: { ticks: { color: 'white' } } } }
+  });
+
+  new Chart(document.getElementById('bullyingGradoChart'), {
+    type: 'bar',
+    data: { labels: {{ bullying_grados_labels|safe }}, datasets: [{ label: 'Reportes bullying', data: {{ bullying_grados_data|safe }}, backgroundColor: '#00b294' }] },
+    options: { responsive: true, scales: { y: { ticks: { color: 'white' } }, x: { ticks: { color: 'white' } } } }
+  });
+
+  new Chart(document.getElementById('ansiedadChart'), {
+    type: 'radar',
+    data: { labels: ['Bajo','Moderado','Alto','Crítico'], datasets: [{ label: 'Ansiedad', data: {{ ansiedad_niveles_data|safe }}, borderColor: '#facc15', backgroundColor: '#facc1520' }] },
+    options: { responsive: true, scales: { r: { ticks: { color: 'white' }, grid: { color: '#334155' } } } }
+  });
+
+  // Eventos de filtro
+  document.getElementById('buscarCaso')?.addEventListener('input', renderCasosCompletos);
+  document.getElementById('filtroRiesgo')?.addEventListener('change', renderCasosCompletos);
+  document.getElementById('verTodosBtn')?.addEventListener('click', () => document.querySelector('[data-section="casos"]').click());
+  document.getElementById('btnAgregarUsuario')?.addEventListener('click', () => alert('Módulo de creación de usuarios (pendiente integración)'));
+
+  // Cerrar modal
+  function closeModal() {
+    const modal = document.getElementById('modalDetalleCaso');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+  document.getElementById('closeModalBtn')?.addEventListener('click', closeModal);
+  document.getElementById('cerrarModalBtn')?.addEventListener('click', closeModal);
+
+  // Inicializar tablas al cargar la página
+  renderCasosCompletos();
+  renderAlertas();
+  renderUsuarios();
+
+  // Actualizar badges al cambiar de sección (opcional)
+  window.addEventListener('sectionChange', (e) => {
+    if (e.detail.section === 'casos') renderCasosCompletos();
+    if (e.detail.section === 'alertas') renderAlertas();
+    if (e.detail.section === 'usuarios') renderUsuarios();
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,449 @@
+{% extends 'base-tailwind.html' %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+    /* Estilos adicionales para la tabla estilo CRUD */
+    .crud-table {
+        width: 100%;
+        border-collapse: collapse;
+        background-color: var(--bg-surface, #1f2937);
+    }
+    .crud-table th, .crud-table td {
+        border: 1px solid var(--border, #374151);
+        padding: 10px 12px;
+        text-align: left;
+        vertical-align: middle;
+    }
+    .crud-table th {
+        background-color: #111827;
+        color: #00b294;              /* ← CAMBIO: color acento para los títulos */
+        font-weight: 600;
+    }
+    .crud-table td {
+        background-color: var(--bg-surface, #1f2937);
+        color: var(--text-primary, #e2e8f0);
+    }
+    .crud-table th.accion-col,
+    .crud-table td.accion-col {
+        width: 1%;
+        white-space: nowrap;
+        text-align: center;
+    }
+    /* Botones circulares */
+    .btn-circle {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        margin: 2px;
+        transition: 0.3s;
+        cursor: pointer;
+        background-color: transparent;
+        border: 2px solid;
+        text-decoration: none;
+    }
+    .btn-ver {
+        border-color: DodgerBlue;
+        color: DodgerBlue;
+    }
+    .btn-ver:hover {
+        background-color: DodgerBlue;
+        color: white;
+    }
+    .btn-editar {
+        border-color: gold;
+        color: gold;
+    }
+    .btn-editar:hover {
+        background-color: gold;
+        color: black;
+    }
+    .btn-eliminar {
+        border-color: red;
+        color: red;
+    }
+    .btn-eliminar:hover {
+        background-color: red;
+        color: white;
+    }
+    /* Badges de riesgo */
+    .badge-riesgo {
+        display: inline-block;
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 500;
+    }
+    .badge-bajo { background-color: #2ECC71; color: #0b0f13; }
+    .badge-moderado { background-color: #F1C40F; color: #0b0f13; }
+    .badge-medio-alto { background-color: #F39C12; color: #0b0f13; }
+    .badge-alto { background-color: #E67E22; color: white; }
+    .badge-critico { background-color: #E74C3C; color: white; }
+    .badge-otros { background-color: #6c757d; color: white; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-page">
+
+    <!-- Tarjetas de KPIs -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="card-dashboard stats-card p-3 text-center">
+                <p class="text-white-50 text-uppercase small mb-1">Estudiantes</p>
+                <h2 class="display-6 mb-0 text-white">{{ total_estudiantes|default:0 }}</h2>
+                <small class="text-white-50">reportados</small>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card-dashboard stats-card p-3 text-center">
+                <p class="text-white-50 text-uppercase small mb-1">Total reportes</p>
+                <h2 class="display-6 mb-0 text-white">{{ total_reportes|default:0 }}</h2>
+                <small class="text-white-50">incidentes</small>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card-dashboard stats-card p-3 text-center">
+                <p class="text-white-50 text-uppercase small mb-1">Alto / Crítico</p>
+                <h2 class="display-6 mb-0 text-white">{{ total_alto_critico|default:0 }}</h2>
+                <small class="text-white-50">requieren atención</small>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card-dashboard stats-card p-3 text-center">
+                <p class="text-white-50 text-uppercase small mb-1">Alertas no leídas</p>
+                <h2 class="display-6 mb-0 text-white">{{ total_alertas|default:0 }}</h2>
+                <small class="text-white-50">prioridad</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fila 1: Incidentes por tipo + Riesgo circular -->
+    <div class="row g-4 mb-4">
+        <div class="col-12 col-md-6">
+            <div class="card-dashboard p-3 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="section-title text-white mb-0">Ranking de incidentes</h6>
+                    <i class="fas fa-chart-bar text-accent fs-5"></i>
+                </div>
+                <canvas id="incidentesChart" height="180" style="max-height: 180px;"></canvas>
+                <div class="mt-3">
+                    <ol class="list-group list-group-numbered bg-transparent text-white-50 small">
+                        {% for label, data in incidentes_zip %}
+                        <li class="d-flex justify-content-between align-items-start bg-transparent border-0 px-0 py-1">
+                            <span class="text-light-emphasis">{{ label }}</span>
+                            <span class="badge bg-accent-teal rounded-pill">{{ data }}</span>
+                        </li>
+                        {% empty %}
+                        <li class="text-center text-white-50">No hay datos aún</li>
+                        {% endfor %}
+                    </ol>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-6">
+            <div class="card-dashboard p-3 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="section-title text-white mb-0">Distribución por nivel de riesgo</h6>
+                    <i class="fas fa-chart-pie text-accent fs-5"></i>
+                </div>
+                <canvas id="riesgoDistChart" height="180" style="max-height: 180px;"></canvas>
+                <div class="mt-3 small">
+                    {% for label, data, color in riesgo_zip %}
+                    <div class="d-flex justify-content-between align-items-center text-white-50">
+                        <span><i class="fas fa-circle" style="color: {{ color }};"></i> {{ label }}</span>
+                        <span>{{ data }} reportes</span>
+                    </div>
+                    {% empty %}
+                    <div class="text-center text-white-50">Sin datos</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fila 2: Evolución de riesgo + Emociones IA -->
+    <div class="row g-4 mb-4">
+        <div class="col-12 col-md-6">
+            <div class="card-dashboard p-3 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="section-title text-white mb-0">Evolución de riesgo alto/crítico</h6>
+                    <i class="fas fa-chart-line text-accent fs-5"></i>
+                </div>
+                <canvas id="evolucionChart" height="180" style="max-height: 180px;"></canvas>
+            </div>
+        </div>
+        <div class="col-12 col-md-6">
+            <div class="card-dashboard p-3 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="section-title text-white mb-0">Emociones predominantes (IA)</h6>
+                    <i class="fas fa-face-smile text-accent fs-5"></i>
+                </div>
+                <canvas id="emocionesChart" height="180" style="max-height: 180px;"></canvas>
+                <div class="mt-3 small">
+                    {% for label, data in emociones_zip %}
+                    <div class="d-flex justify-content-between text-white-50">
+                        <span>{{ label }}</span>
+                        <span>{{ data }}</span>
+                    </div>
+                    {% empty %}
+                    <div class="text-center text-white-50">No hay análisis faciales recientes</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fila 3: Ranking de cursos + Barras de riesgo -->
+    <div class="row g-4 mb-4">
+        <div class="col-12 col-md-6">
+            <div class="card-dashboard p-3 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="section-title text-white mb-0">Ranking de cursos con más incidentes</h6>
+                    <i class="fas fa-school text-accent fs-5"></i>
+                </div>
+                <canvas id="cursoChart" height="200" style="max-height: 200px;"></canvas>
+                <div class="mt-3">
+                    <ol class="list-group list-group-numbered bg-transparent text-white-50 small">
+                        {% for label, data in curso_zip %}
+                        <li class="d-flex justify-content-between align-items-start bg-transparent border-0 px-0 py-1">
+                            <span class="text-light-emphasis">{{ label }}</span>
+                            <span class="badge bg-info rounded-pill">{{ data }}</span>
+                        </li>
+                        {% empty %}
+                        <li class="text-center text-white-50">No hay cursos con incidentes</li>
+                        {% endfor %}
+                    </ol>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-6">
+            <div class="card-dashboard p-3 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="section-title text-white mb-0">Nivel de riesgo (barras)</h6>
+                    <i class="fas fa-chart-simple text-accent fs-5"></i>
+                </div>
+                <canvas id="riesgoBarChart" height="200" style="max-height: 200px;"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- TABLA DE ÚLTIMOS REPORTES (estilo CRUD) -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card-dashboard p-3">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="section-title text-white mb-0">Últimos reportes registrados</h6>
+                    <a href="#" class="btn btn-outline-accent btn-sm">Ver todos</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="crud-table">
+                        <thead>
+                            <tr>
+                                <th>Estudiante</th>
+                                <th>Curso</th>
+                                <th>Tipo incidente</th>
+                                <th>Riesgo</th>
+                                <th>Fecha</th>
+                                <th>Estado</th>
+                                <th class="accion-col">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for rep in ultimos_reportes %}
+                            <tr>
+                                <td>{{ rep.estudiante }}</td>
+                                <td>{{ rep.curso }}</td>
+                                <td>{{ rep.tipo }}</td>
+                                <td>
+                                    {% if rep.riesgo_texto == 'Bajo' %}
+                                        <span class="badge-riesgo badge-bajo">Bajo</span>
+                                    {% elif rep.riesgo_texto == 'Moderado' %}
+                                        <span class="badge-riesgo badge-moderado">Moderado</span>
+                                    {% elif rep.riesgo_texto == 'Medio-Alto' %}
+                                        <span class="badge-riesgo badge-medio-alto">Medio-Alto</span>
+                                    {% elif rep.riesgo_texto == 'Alto' %}
+                                        <span class="badge-riesgo badge-alto">Alto</span>
+                                    {% elif rep.riesgo_texto == 'Critico' %}
+                                        <span class="badge-riesgo badge-critico">Crítico</span>
+                                    {% else %}
+                                        <span class="badge-riesgo badge-otros">{{ rep.riesgo_texto }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ rep.fecha }}</td>
+                                <td>{{ rep.estado }}</td>
+                                <td class="accion-col">
+                                    <a href="{% url 'reportes:reporte_detail' rep.id %}" class="btn-circle btn-ver" title="Ver detalle">
+                                        <i class="fas fa-file-alt"></i>
+                                    </a>
+                                    <a href="{% url 'reportes:reporte_update' rep.id %}" class="btn-circle btn-editar" title="Editar reporte">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <a href="{% url 'reportes:reporte_delete' rep.id %}" class="btn-circle btn-eliminar" title="Eliminar reporte">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="7" class="text-center">No hay reportes registrados.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+    // Datos pasados desde Django (deben estar en el contexto)
+    const incidentesLabels = {{ incidentes_labels|safe }};
+    const incidentesData = {{ incidentes_data|safe }};
+    const riesgoLabels = {{ riesgo_labels|safe }};
+    const riesgoData = {{ riesgo_data|safe }};
+    const riesgoColores = {{ riesgo_colors|safe }};
+    const evolucionLabels = {{ evolucion_labels|safe }};
+    const evolucionAlto = {{ evolucion_alto|safe }};
+    const emocionesLabels = {{ emociones_labels|safe }};
+    const emocionesData = {{ emociones_data|safe }};
+    const cursoLabels = {{ curso_labels|safe }};
+    const cursoData = {{ curso_data|safe }};
+
+    const chartTextColor = '#e2e8f0';
+
+    // Gráfico de incidentes por tipo
+    new Chart(document.getElementById('incidentesChart'), {
+        type: 'bar',
+        data: {
+            labels: incidentesLabels,
+            datasets: [{
+                label: 'Cantidad de reportes',
+                data: incidentesData,
+                backgroundColor: '#00b294',
+                borderRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: { legend: { labels: { color: chartTextColor, font: { size: 10 } } } },
+            scales: {
+                y: { ticks: { color: chartTextColor } },
+                x: { ticks: { color: chartTextColor, maxRotation: 45, minRotation: 45 } }
+            }
+        }
+    });
+
+    // Gráfico circular de riesgo
+    new Chart(document.getElementById('riesgoDistChart'), {
+        type: 'doughnut',
+        data: {
+            labels: riesgoLabels,
+            datasets: [{
+                data: riesgoData,
+                backgroundColor: riesgoColores,
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: { position: 'right', labels: { color: chartTextColor, font: { size: 9 } } }
+            }
+        }
+    });
+
+    // Evolución (línea)
+    new Chart(document.getElementById('evolucionChart'), {
+        type: 'line',
+        data: {
+            labels: evolucionLabels,
+            datasets: [{
+                label: 'Casos Alto / Crítico',
+                data: evolucionAlto,
+                borderColor: '#E74C3C',
+                tension: 0.2,
+                fill: false,
+                pointBackgroundColor: '#E74C3C'
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { labels: { color: chartTextColor } } },
+            scales: { y: { ticks: { color: chartTextColor } }, x: { ticks: { color: chartTextColor } } }
+        }
+    });
+
+    // Emociones (barras)
+    new Chart(document.getElementById('emocionesChart'), {
+        type: 'bar',
+        data: {
+            labels: emocionesLabels,
+            datasets: [{
+                label: 'Frecuencia',
+                data: emocionesData,
+                backgroundColor: '#F39C12',
+                borderRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { labels: { color: chartTextColor } } },
+            scales: {
+                y: { ticks: { color: chartTextColor } },
+                x: { ticks: { color: chartTextColor, maxRotation: 45, minRotation: 45 } }
+            }
+        }
+    });
+
+    // Cursos (barras horizontales)
+    new Chart(document.getElementById('cursoChart'), {
+        type: 'bar',
+        data: {
+            labels: cursoLabels,
+            datasets: [{
+                label: 'Incidentes',
+                data: cursoData,
+                backgroundColor: '#3498DB',
+                borderRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            indexAxis: 'y',
+            plugins: { legend: { labels: { color: chartTextColor } } },
+            scales: { y: { ticks: { color: chartTextColor } }, x: { ticks: { color: chartTextColor } } }
+        }
+    });
+
+    // Barras de riesgo
+    new Chart(document.getElementById('riesgoBarChart'), {
+        type: 'bar',
+        data: {
+            labels: riesgoLabels,
+            datasets: [{
+                label: 'Cantidad de reportes',
+                data: riesgoData,
+                backgroundColor: riesgoColores,
+                borderRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { labels: { color: chartTextColor } } },
+            scales: {
+                y: { ticks: { color: chartTextColor } },
+                x: { ticks: { color: chartTextColor, maxRotation: 45, minRotation: 45 } }
+            }
+        }
+    });
+</script>
+{% endblock %}

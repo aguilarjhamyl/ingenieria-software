@@ -1,0 +1,585 @@
+{% extends 'base-public.html' %}
+{% load static %}
+{% block title %}Reporte de Incidente | U.E. Patacamaya de Convenio{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Estilos base */
+    body {
+        background-color: #f8fafc;
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    /* Tarjeta principal */
+    .card-modern {
+        background: #ffffff;
+        border: none;
+        border-radius: 1rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.03);
+        transition: box-shadow 0.2s ease;
+    }
+
+    .card-modern:hover {
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    /* Línea decorativa simple */
+    .header-simple {
+        border-bottom: 2px solid #00b294;
+        padding-bottom: 0.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    /* Etiquetas de formulario */
+    .form-label {
+        font-weight: 600;
+        color: #1e293b;
+        margin-bottom: 0.5rem;
+        font-size: 0.85rem;
+        display: block;
+    }
+
+    .required-asterisk {
+        color: #dc2626;
+        margin-left: 2px;
+    }
+
+    .optional-badge {
+        font-weight: normal;
+        font-size: 0.7rem;
+        color: #64748b;
+        margin-left: 6px;
+    }
+
+    /* Campos de entrada */
+    .form-control,
+    .form-select {
+        border: 1px solid #e2e8f0;
+        border-radius: 0.5rem;
+        padding: 0.6rem 0.75rem;
+        font-size: 0.9rem;
+        transition: all 0.2s ease;
+        background-color: #ffffff;
+        width: 100%;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: #00b294;
+        box-shadow: 0 0 0 3px rgba(0, 178, 148, 0.08);
+        outline: none;
+    }
+
+    textarea.form-control {
+        resize: vertical;
+        min-height: 100px;
+    }
+
+    /* Botones */
+    .btn {
+        border-radius: 0.5rem;
+        padding: 0.6rem 1.8rem;
+        font-weight: 500;
+        font-size: 0.9rem;
+        transition: all 0.2s ease;
+        cursor: pointer;
+        border: none;
+    }
+
+    .btn-primary {
+        background-color: #00b294;
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background-color: #009a7d;
+        transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+        background-color: #f1f5f9;
+        border: 1px solid #e2e8f0;
+        color: #334155;
+    }
+
+    .btn-secondary:hover {
+        background-color: #e2e8f0;
+        transform: translateY(-1px);
+    }
+
+    /* Caja de advertencia para gravedad */
+    .gravity-warning {
+        background-color: #fffbeb;
+        border-left: 4px solid #f59e0b;
+        border-radius: 0.75rem;
+        padding: 0.85rem 1rem;
+        font-size: 0.85rem;
+        color: #b45309;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .gravity-warning i {
+        font-size: 1rem;
+    }
+
+    /* Mensaje de error en rojo (sin notificación flotante) */
+    .error-message {
+        color: #dc2626;
+        background-color: #fee2e2;
+        border-left: 4px solid #dc2626;
+        border-radius: 0.5rem;
+        padding: 0.75rem 1rem;
+        margin-bottom: 1rem;
+        font-size: 0.85rem;
+        display: none;
+    }
+
+    .error-message i {
+        margin-right: 0.5rem;
+    }
+
+    /* Insignia de compromiso */
+    .badge-commitment {
+        background-color: #f1f5f9;
+        color: #475569;
+        border-radius: 2rem;
+        padding: 0.25rem 1rem;
+        font-size: 0.7rem;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+
+    /* Texto de pie */
+    .text-muted-footer {
+        font-size: 0.7rem;
+        color: #94a3b8;
+        text-align: center;
+        margin-top: 1.5rem;
+        padding-top: 1rem;
+        border-top: 1px solid #e2e8f0;
+    }
+
+    /* Grid responsivo */
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1.25rem;
+    }
+
+    @media (min-width: 768px) {
+        .form-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .full-width {
+            grid-column: span 2;
+        }
+    }
+
+    /* Espaciado */
+    .mt-2 {
+        margin-top: 0.5rem;
+    }
+
+    .mt-4 {
+        margin-top: 1.5rem;
+    }
+
+    .mb-0 {
+        margin-bottom: 0;
+    }
+
+    .mb-1 {
+        margin-bottom: 0.25rem;
+    }
+
+    .mb-4 {
+        margin-bottom: 1.5rem;
+    }
+
+    .p-4 {
+        padding: 1.5rem;
+    }
+
+    .p-md-5 {
+        padding: 2rem;
+    }
+
+    .gap-3 {
+        gap: 1rem;
+    }
+
+    .d-flex {
+        display: flex;
+    }
+
+    .flex-wrap {
+        flex-wrap: wrap;
+    }
+
+    .align-items-center {
+        align-items: center;
+    }
+
+    .justify-content-between {
+        justify-content: space-between;
+    }
+
+    .justify-content-end {
+        justify-content: flex-end;
+    }
+
+    .text-center {
+        text-align: center;
+    }
+
+    /* Contenedor responsivo */
+    .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 1rem;
+    }
+
+    .row {
+        display: flex;
+        flex-wrap: wrap;
+    }
+
+    .justify-content-center {
+        justify-content: center;
+    }
+
+    .col-lg-10 {
+        width: 83.333%;
+    }
+
+    @media (max-width: 992px) {
+        .col-lg-10 {
+            width: 100%;
+        }
+
+        .p-md-5 {
+            padding: 1.25rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-md-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card-modern p-4 p-md-5">
+                <!-- Encabezado -->
+                <div class="d-flex flex-wrap align-items-center justify-content-between mb-4">
+                    <div>
+                        <h1 class="h3 fw-bold text-dark mb-1" style="font-weight: 700; font-size: 1.5rem;">Registro de
+                            Incidente Escolar</h1>
+                        <p class="text-muted small mb-0" style="color: #64748b; font-size: 0.8rem;">Paso 1 de 2</p>
+                    </div>
+                </div>
+
+                <div class="header-simple"></div>
+
+                <!-- Mensaje de error en rojo (se muestra cuando hay contenido prohibido) -->
+                <div id="errorMensaje" class="error-message">
+                    <i class="fas fa-exclamation-triangle"></i> <span id="errorTexto"></span>
+                </div>
+
+                <form method="post" action="/detalle-incidente-escolar/" id="incidenteForm">
+                    {% csrf_token %}
+                    <div class="form-grid">
+                        <!-- Nombre estudiante -->
+                        <div>
+                            <label class="form-label">
+                                Nombre completo
+                                <span class="required-asterisk">*</span>
+                            </label>
+                            <input type="text" class="form-control" name="nombre_estudiante" id="nombreEstudiante"
+                                placeholder="Tu nombre" required>
+                        </div>
+
+                        <!-- Curso -->
+                        <div>
+                            <label class="form-label">
+                                Curso
+                                <span class="required-asterisk">*</span>
+                            </label>
+                            <select class="form-select" name="curso" id="cursoSelect" required>
+                                <option value="" disabled selected>-- Seleccionar curso --</option>
+                                {% for curso in cursos %}
+                                <option value="{{ curso.id_curso }}">{{ curso.nombre_completo }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Tipo incidente -->
+                        <div>
+                            <label class="form-label">
+                                Tipo de incidente
+                                <span class="required-asterisk">*</span>
+                            </label>
+                            <select class="form-select" name="tipo_incidente" id="tipoIncidente" required>
+                                <option value="" disabled selected>-- Seleccionar tipo --</option>
+                                {% for tipo in tipos_incidente %}
+                                <option value="{{ tipo.id_tipo_incidente }}">{{ tipo.nombre }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Frecuencia -->
+                        <div>
+                            <label class="form-label">
+                                Frecuencia
+                                <span class="required-asterisk">*</span>
+                            </label>
+                            <select class="form-select" name="frecuencia" id="frecuenciaIncidente" required>
+                                <option value="" disabled selected>-- Seleccionar --</option>
+                                <option value="Primera vez">Primera vez</option>
+                                <option value="Segunda vez o más">Segunda vez o más</option>
+                            </select>
+                        </div>
+
+                        <!-- Lugar (opcional) -->
+                        <div>
+                            <label class="form-label">
+                                Lugar del incidente
+                                <span class="optional-badge">(opcional)</span>
+                            </label>
+                            <input type="text" class="form-control" name="lugar" id="lugarIncidente"
+                                placeholder="Ej: Patio, aula 204, cancha">
+                        </div>
+
+                        <!-- Fecha y hora (opcional) -->
+                        <div>
+                            <label class="form-label">
+                                Fecha y hora
+                                <span class="optional-badge">(opcional)</span>
+                            </label>
+                            <input type="datetime-local" class="form-control" name="fecha_hora" id="fechaHoraIncidente">
+                        </div>
+
+                        <!-- Alerta de gravedad -->
+                        <div class="full-width" id="gravityAlertContainer" style="display: none;">
+                            <div class="gravity-warning">
+                                <span>Atención: El tipo de incidente seleccionado es considerado MUY GRAVE. Debes
+                                    especificar LUGAR y FECHA/HORA para continuar.</span>
+                            </div>
+                        </div>
+
+                        <!-- Botones -->
+                        <div class="full-width d-flex justify-content-end gap-3 mt-2">
+                            <a href="{% url 'index' %}" class="btn btn-secondary">
+                                <i class="fas fa-times"></i> Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-arrow-right"></i> Siguiente
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="text-muted-footer">
+                        Los datos serán tratados con confidencialidad. La información falsa será investigada por el
+                        Comité de Ética.
+                        <br>
+                        Los campos con <span class="required-asterisk">*</span> son obligatorios.
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // ========== LISTA DE INCIDENTES MUY GRAVES ==========
+    const INCIDENTES_MUY_GRAVES = [
+        "Ideación suicida",
+        "Autolesión",
+        "Violencia sexual",
+        "Abuso sexual",
+        "Violencia doméstica grave",
+        "Violencia física",
+        "Amenaza",
+        "Abuso emocional",
+        "Problemas de ira",
+        "Consumo de sustancias"
+    ];
+
+    // ========== FUNCIONES DE VALIDACIÓN ==========
+    function containsSQL(text) {
+        if (!text) return false;
+        const sqlKeywords = [
+            'select', 'insert', 'update', 'delete', 'drop', 'create', 'alter', 'truncate', 'rename',
+            'replace', 'merge', 'call', 'explain', 'analyze', 'grant', 'revoke', 'lock', 'unlock',
+            'table', 'tables', 'database', 'schema', 'index', 'trigger', 'procedure', 'function',
+            'view', 'materialized', 'sequence', 'synonym', 'package', 'body', 'cursor', 'declare',
+            'set', 'begin', 'commit', 'rollback', 'savepoint', 'execute', 'exec', 'prepare', 'deallocate',
+            'log', 'logs', 'event', 'condition', 'handler', 'union', 'join', 'inner', 'outer', 'left',
+            'right', 'full', 'cross', 'natural', 'using', 'where', 'having', 'group by', 'order by',
+            'limit', 'offset', 'fetch', 'for update', 'case', 'when', 'then', 'else', 'end', 'exists',
+            'in', 'between', 'like', 'is null', 'is not null', 'and', 'or', 'not', 'xor', 'any', 'all',
+            'some', 'distinct', 'count', 'sum', 'avg', 'min', 'max', 'group_concat', 'concat', 'substring',
+            'trim', 'cast', 'convert', 'coalesce', 'nullif', 'if', 'ifnull', 'default', 'constraint',
+            'primary key', 'foreign key', 'references', 'check', 'not null', 'unique'
+        ];
+        const lowerText = text.toLowerCase();
+        for (let kw of sqlKeywords) {
+            const regex = new RegExp('\\b' + kw.replace(/ /g, '\\s+') + '\\b', 'i');
+            if (regex.test(lowerText)) return true;
+        }
+        // Patrones adicionales
+        if (text.includes('--') || text.includes('/*') || text.includes('*/') || text.includes(';')) return true;
+        return false;
+    }
+
+    function containsProfanity(text) {
+        if (!text) return false;
+        const profanityList = [
+            'puta', 'puto', 'coño', 'cojones', 'carajo', 'mierda', 'pendejo', 'pendeja',
+            'cabrón', 'cabrona', 'hijueputa', 'malparido', 'gonorrea', 'marica', 'maricón',
+            'joder', 'chingar', 'chingada', 'verga', 'culo', 'tetas', 'polla', 'gilipollas',
+            'imbécil', 'idiota', 'estúpido', 'tonto', 'bruto', 'subnormal', 'retrasado',
+            'tarado', 'mongolo', 'zorra', 'perra', 'cerdo', 'fuck', 'fucking', 'shit',
+            'asshole', 'bastard', 'bitch', 'whore', 'slut', 'cunt', 'dick', 'cock', 'pussy',
+            'motherfucker', 'damn', 'hell', 'crap', 'prick', 'twat', 'wanker', 'bollocks'
+        ];
+        const lowerText = text.toLowerCase();
+        for (let word of profanityList) {
+            const regex = new RegExp('\\b' + word + '\\b', 'i');
+            if (regex.test(lowerText)) return true;
+        }
+        return false;
+    }
+
+    // Mostrar mensaje de error en rojo (sin notificación flotante)
+    function mostrarError(mensaje) {
+        const errorDiv = document.getElementById('errorMensaje');
+        const errorSpan = document.getElementById('errorTexto');
+        if (errorDiv && errorSpan) {
+            errorSpan.innerText = mensaje;
+            errorDiv.style.display = 'block';
+            // Ocultar automáticamente después de 6 segundos
+            setTimeout(() => {
+                if (errorDiv) errorDiv.style.display = 'none';
+            }, 6000);
+        }
+    }
+
+    function limpiarError() {
+        const errorDiv = document.getElementById('errorMensaje');
+        if (errorDiv) errorDiv.style.display = 'none';
+    }
+
+    // ========== ELEMENTOS DEL DOM ==========
+    const form = document.getElementById('incidenteForm');
+    const nombreInput = document.getElementById('nombreEstudiante');
+    const cursoSelect = document.getElementById('cursoSelect');
+    const tipoSelect = document.getElementById('tipoIncidente');
+    const frecuenciaSelect = document.getElementById('frecuenciaIncidente');
+    const lugarInput = document.getElementById('lugarIncidente');
+    const fechaHoraInput = document.getElementById('fechaHoraIncidente');
+    const gravityAlertContainer = document.getElementById('gravityAlertContainer');
+    const tituloInput = document.getElementById('tituloReporte');   // puede no existir
+    const descripcionTextarea = document.getElementById('descripcionReporte'); // puede no existir
+
+    // Función para verificar si el incidente es muy grave
+    function isIncidenteMuyGrave() {
+        const selectedOption = tipoSelect.options[tipoSelect.selectedIndex];
+        if (!selectedOption || !selectedOption.text) return false;
+        const texto = selectedOption.text.trim();
+        return INCIDENTES_MUY_GRAVES.includes(texto);
+    }
+
+    // Actualizar alerta de gravedad
+    function actualizarAlertaGravedad() {
+        const mostrarAlerta = isIncidenteMuyGrave();
+        if (gravityAlertContainer) {
+            gravityAlertContainer.style.display = mostrarAlerta ? 'block' : 'none';
+        }
+        if (mostrarAlerta) {
+            lugarInput.style.borderColor = '#f59e0b';
+            fechaHoraInput.style.borderColor = '#f59e0b';
+            lugarInput.setAttribute('data-required-for-grave', 'true');
+            fechaHoraInput.setAttribute('data-required-for-grave', 'true');
+        } else {
+            lugarInput.style.borderColor = '#e2e8f0';
+            fechaHoraInput.style.borderColor = '#e2e8f0';
+            lugarInput.removeAttribute('data-required-for-grave');
+            fechaHoraInput.removeAttribute('data-required-for-grave');
+        }
+    }
+
+    tipoSelect.addEventListener('change', actualizarAlertaGravedad);
+
+    // ========== VALIDACIÓN PRINCIPAL DEL FORMULARIO ==========
+    form.addEventListener('submit', function(e) {
+        e.preventDefault(); // Controlamos el envío manualmente
+        limpiarError();
+
+        let errorMsg = '';
+
+        // Obtener valores
+        const nombre = nombreInput.value.trim();
+        const lugar = lugarInput.value.trim();
+        const titulo = tituloInput ? tituloInput.value.trim() : '';
+        const descripcion = descripcionTextarea ? descripcionTextarea.value.trim() : '';
+
+        // 1. Validar campos obligatorios (según diseño original)
+        if (!nombre) {
+            errorMsg = 'El nombre del estudiante es obligatorio.';
+        } else if (!cursoSelect.value) {
+            errorMsg = 'Seleccione un curso.';
+        } else if (!tipoSelect.value) {
+            errorMsg = 'Seleccione el tipo de incidente.';
+        } else if (!frecuenciaSelect.value) {
+            errorMsg = 'Seleccione la frecuencia del incidente.';
+        } else if (titulo && !titulo) {  // si el campo existe y está vacío
+            errorMsg = 'El título del reporte es obligatorio.';
+        } else if (descripcion && !descripcion) {
+            errorMsg = 'La descripción detallada es obligatoria.';
+        } else if (descripcion && descripcion.length < 20) {
+            errorMsg = 'La descripción debe tener al menos 20 caracteres.';
+        }
+
+        // 2. Validar incidentes muy graves (lugar y fecha/hora obligatorios)
+        if (!errorMsg && isIncidenteMuyGrave()) {
+            if (!lugar) {
+                errorMsg = 'Incidente muy grave: debe especificar el lugar donde ocurrió.';
+            } else if (!fechaHoraInput.value) {
+                errorMsg = 'Incidente muy grave: debe especificar fecha y hora del incidente.';
+            }
+        }
+
+        // 3. Validar SQL y groserías (SOLO si no hay error previo)
+        if (!errorMsg) {
+            if (containsSQL(nombre) || containsProfanity(nombre)) {
+                errorMsg = 'El nombre del estudiante contiene palabras no permitidas.';
+            } else if (lugar && (containsSQL(lugar) || containsProfanity(lugar))) {
+                errorMsg = 'El lugar contiene palabras no permitidas.';
+            } else if (titulo && (containsSQL(titulo) || containsProfanity(titulo))) {
+                errorMsg = 'El título contiene palabras no permitidas.';
+            } else if (descripcion && (containsSQL(descripcion) || containsProfanity(descripcion))) {
+                errorMsg = 'La descripción contiene palabras no permitidas.';
+            }
+        }
+
+        // 4. Si hay error, mostrar en rojo y no enviar
+        if (errorMsg) {
+            mostrarError(errorMsg);
+            return;
+        }
+
+        // 5. Si todo está bien, enviar el formulario
+        form.submit();
+    });
+
+    // Inicializar alerta de gravedad
+    actualizarAlertaGravedad();
+</script>
+{% endblock %}

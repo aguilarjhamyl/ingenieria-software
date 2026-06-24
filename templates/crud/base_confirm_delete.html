@@ -1,0 +1,15 @@
+{% extends 'base-dashboard.html' %}
+{% block title %}Eliminar {{ object }}{% endblock %}
+{% block content %}
+<div class="card card-dashboard">
+    <div class="card-header"><h3>Confirmar eliminación</h3></div>
+    <div class="card-body">
+        <p>¿Estás seguro de eliminar "{{ object }}"?</p>
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">Sí, eliminar</button>
+            <a href="{% url list_url %}" class="btn btn-secondary">Cancelar</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

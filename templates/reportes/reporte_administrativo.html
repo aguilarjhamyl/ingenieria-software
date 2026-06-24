@@ -1,0 +1,289 @@
+{% extends 'base-dashboard.html' %}
+{% load static %}
+{% block title %}Reporte Administrativo{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Aplicar paleta de colores */
+    body, .container-fluid {
+        background-color: #0b0f13 !important;
+    }
+    .card, .card-header, .card-body, .table, .modal-content {
+        background-color: #1f2937 !important;
+        border-color: #374151 !important;
+        color: #e2e8f0;
+    }
+    .card-header {
+        background-color: #1f2937 !important;
+        border-bottom: 1px solid #00b294;
+        color: #e2e8f0;
+    }
+    .card-header.bg-primary, .card-header.bg-secondary, .card-header.bg-info, .card-header.bg-warning, .card-header.bg-success {
+        background-color: #1f2937 !important;
+        border-bottom: 2px solid #00b294;
+    }
+    .btn-primary {
+        background-color: #00b294;
+        border-color: #00b294;
+    }
+    .btn-primary:hover {
+        background-color: #009c7a;
+        border-color: #009c7a;
+    }
+    .btn-danger {
+        background-color: #e74c3c;
+        border-color: #e74c3c;
+    }
+    .btn-secondary {
+        background-color: #4a5568;
+        border-color: #4a5568;
+    }
+    .table {
+        color: #e2e8f0;
+    }
+    .table-striped > tbody > tr:nth-of-type(odd) {
+        background-color: #2d3748;
+    }
+    .table thead th {
+        background-color: #00b294;
+        color: #0b0f13;
+        border-bottom: none;
+    }
+    .form-control, .form-select {
+        background-color: #2d3748;
+        border-color: #4a5568;
+        color: #e2e8f0;
+    }
+    .form-control:focus, .form-select:focus {
+        background-color: #2d3748;
+        border-color: #00b294;
+        color: #e2e8f0;
+        box-shadow: 0 0 0 0.25rem rgba(0, 178, 148, 0.25);
+    }
+    .badge {
+        background-color: #00b294;
+        color: #0b0f13;
+    }
+    a {
+        color: #00b294;
+    }
+    a:hover {
+        color: #00d4b0;
+    }
+    .text-primary, .text-info, .text-success, .text-warning {
+        color: #00b294 !important;
+    }
+    .bg-primary, .bg-info, .bg-success, .bg-warning {
+        background-color: #00b294 !important;
+    }
+    .card.text-white .card-title, .card.text-white h2 {
+        color: #ffffff;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Reporte Administrativo</h2>
+        <p class="text-muted">Sistema Web Inteligente de Detección y Gestión Temprana de Riesgo Psicoemocional en Estudiantes mediante IA<br>
+        <strong>UNIDAD EDUCATIVA PATACAMAYA DE CONVENIO</strong></p>
+        <a href="?{% if filtros.fecha_desde %}fecha_desde={{ filtros.fecha_desde }}&{% endif %}{% if filtros.fecha_hasta %}fecha_hasta={{ filtros.fecha_hasta }}&{% endif %}{% if filtros.riesgo_id %}riesgo={{ filtros.riesgo_id }}&{% endif %}{% if filtros.tipo_id %}tipo={{ filtros.tipo_id }}&{% endif %}{% if filtros.curso_id %}curso={{ filtros.curso_id }}&{% endif %}export_pdf=1" class="btn btn-danger">
+            <i class="fas fa-file-pdf"></i> Exportar
+        </a>
+    </div>
+
+    <!-- Filtros -->
+    <div class="card shadow mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Filtros</h5>
+        </div>
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">Fecha desde</label>
+                    <input type="date" name="fecha_desde" class="form-control" value="{{ filtros.fecha_desde|default:'' }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Fecha hasta</label>
+                    <input type="date" name="fecha_hasta" class="form-control" value="{{ filtros.fecha_hasta|default:'' }}">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Nivel riesgo</label>
+                    <select name="riesgo" class="form-select">
+                        <option value="">Todos</option>
+                        {% for nr in niveles_riesgo %}
+                        <option value="{{ nr.id_riesgo }}" {% if filtros.riesgo_id|stringformat:"s" == nr.id_riesgo|stringformat:"s" %}selected{% endif %}>{{ nr.nombre_riesgo }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Tipo incidente</label>
+                    <select name="tipo" class="form-select">
+                        <option value="">Todos</option>
+                        {% for ti in tipos_incidente %}
+                        <option value="{{ ti.id_tipo_incidente }}" {% if filtros.tipo_id|stringformat:"s" == ti.id_tipo_incidente|stringformat:"s" %}selected{% endif %}>{{ ti.nombre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Curso</label>
+                    <select name="curso" class="form-select">
+                        <option value="">Todos</option>
+                        {% for c in cursos %}
+                        <option value="{{ c.id_curso }}" {% if filtros.curso_id|stringformat:"s" == c.id_curso|stringformat:"s" %}selected{% endif %}>{{ c.nombre_completo }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary">Filtrar</button>
+                    <a href="{% url 'reportes:reporte_administrativo' %}" class="btn btn-secondary">Limpiar filtros</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Tarjetas resumen -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-white bg-primary shadow">
+                <div class="card-body">
+                    <h5 class="card-title">Total reportes</h5>
+                    <h2 class="mb-0">{{ total_reportes }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-info shadow">
+                <div class="card-body">
+                    <h5 class="card-title">Últimos 30 días</h5>
+                    <h2 class="mb-0">{{ total_reportes_30dias|default:"0" }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-warning shadow">
+                <div class="card-body">
+                    <h5 class="card-title">Alertas críticas</h5>
+                    <h2 class="mb-0">{{ alertas_criticas|default:"0" }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-success shadow">
+                <div class="card-body">
+                    <h5 class="card-title">Análisis faciales</h5>
+                    <h2 class="mb-0">{{ analisis_30dias|default:"0" }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tablas de estadísticas -->
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <div class="card shadow h-100">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">Reportes por nivel de riesgo</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr><th>Nivel</th><th>Cantidad</th><th>%</th><th></th></tr>
+                        </thead>
+                        <tbody>
+                            {% for item in reportes_por_riesgo %}
+                            <tr>
+                                <td>{{ item.nivel_riesgo_fk__nombre_riesgo|default:"Sin nivel" }}</td>
+                                <td>{{ item.total }}</td>
+                                <td>{% widthratio item.total total_reportes 100 %}%</td>
+                                <td><span class="badge" style="background-color: {{ item.nivel_riesgo_fk__color_riesgo|default:'#ccc' }};">&nbsp;</span></td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4">Sin datos</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card shadow h-100">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">Tipos de incidente más frecuentes</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm">
+                        <thead><tr><th>Tipo</th><th>Cantidad</th></tr></thead>
+                        <tbody>
+                            {% for item in reportes_por_tipo %}
+                            <tr><td>{{ item.id_tipo_incidente__nombre }}</td><td>{{ item.total }}</td></tr>
+                            {% empty %}
+                            <tr><td colspan="2">Sin datos</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card shadow h-100">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">Cursos con más incidentes</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm">
+                        <thead><tr><th>Curso</th><th>Cantidad</th></tr></thead>
+                        <tbody>
+                            {% for item in reportes_por_curso %}
+                            <tr><td>{{ item.id_curso__nombre_completo }}</td><td>{{ item.total }}</td></tr>
+                            {% empty %}
+                            <tr><td colspan="2">Sin datos</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-12 mb-4">
+            <div class="card shadow">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">Últimos reportes</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr><th>Estudiante</th><th>Curso</th><th>Tipo</th><th>Riesgo</th><th>Fecha</th><th>Detalle</th></tr>
+                            </thead>
+                            <tbody>
+                                {% for r in ultimos_reportes %}
+                                <tr>
+                                    <td>{{ r.nombres_estudiante }}</td>
+                                    <td>{{ r.id_curso.nombre_completo }}</td>
+                                    <td>{{ r.id_tipo_incidente.nombre }}</td>
+                                    <td>
+                                        {% if r.nivel_riesgo_fk %}
+                                            <span class="badge" style="background-color: {{ r.nivel_riesgo_fk.color_riesgo }};">{{ r.nivel_riesgo_fk.nombre_riesgo }}</span>
+                                        {% else %}—{% endif %}
+                                    </td>
+                                    <td>{{ r.fecha_reporte|date:"d/m/Y H:i" }}</td>
+                                    <td>
+                                        {% if r.detalleincidente_escolar %}Completo{% else %}Pendiente{% endif %}
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr><td colspan="6">No hay reportes</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

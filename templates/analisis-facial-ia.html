@@ -1,0 +1,976 @@
+{% extends 'base-public.html' %}
+{% load static %}
+
+{% block title %}Análisis Facial IA | U.E. Patacamaya de Convenio{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ========== Estilos base ========== */
+    :root {
+        --bg-dark: #0b0f13;
+        --surface: #1f2937;
+        --accent: #00b294;
+        --text-light: #e2e8f0;
+        --text-muted: #94a3b8;
+        --danger: #ef4444;
+        --success: #22c55e;
+        --warning: #f59e0b;
+        --info: #3b82f6;
+    }
+    body {
+        background: linear-gradient(135deg, var(--bg-dark) 0%, #0f172a 100%);
+        font-family: 'Inter', system-ui, sans-serif;
+        margin: 0;
+        padding: 0;
+    }
+    .dashboard-emocional {
+        max-width: 1400px;
+        margin: 1rem auto;
+        padding: 0 1rem;
+    }
+    .card-glass {
+        background: rgba(31, 41, 55, 0.7);
+        backdrop-filter: blur(4px);
+        border: 1px solid rgba(0, 178, 148, 0.2);
+        border-radius: 1.5rem;
+        padding: 1rem;
+        transition: all 0.2s;
+    }
+    .selector-curso {
+        background: var(--surface);
+        border: 1px solid #334155;
+        border-radius: 2rem;
+        padding: 0.5rem 0.75rem;
+        width: 100%;
+        color: var(--text-light);
+        font-size: 0.9rem;
+        transition: 0.2s;
+    }
+    .selector-curso:focus {
+        border-color: var(--accent);
+        outline: none;
+        box-shadow: 0 0 0 2px rgba(0,178,148,0.3);
+    }
+    .btn-toggle {
+        border: none;
+        border-radius: 4rem;
+        padding: 0.8rem 1rem;
+        font-weight: bold;
+        color: white;
+        transition: all 0.2s;
+        font-size: 1rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        cursor: pointer;
+        flex: 1;
+    }
+    .btn-toggle.off {
+        background-color: var(--success);
+    }
+    .btn-toggle.on {
+        background-color: var(--danger);
+    }
+    .btn-toggle:hover {
+        transform: scale(1.02);
+        filter: brightness(1.05);
+    }
+    .btn-toggle:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+    }
+    .btn-finalizar {
+        background-color: var(--info);
+        border: none;
+        border-radius: 4rem;
+        padding: 0.8rem 1rem;
+        font-weight: bold;
+        color: white;
+        transition: all 0.2s;
+        font-size: 1rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        cursor: pointer;
+        flex: 1;
+    }
+    .btn-finalizar:hover {
+        transform: scale(1.02);
+        filter: brightness(1.05);
+    }
+    .btn-finalizar:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+    }
+    .btn-finalizar.hidden {
+        display: none;
+    }
+    .botones-accion {
+        display: flex;
+        gap: 0.8rem;
+        flex-wrap: wrap;
+    }
+    .camera-container {
+        position: relative;
+        border-radius: 1rem;
+        overflow: hidden;
+        background: #000;
+        aspect-ratio: 16 / 9;
+        width: 100%;
+        margin-bottom: 0.5rem;
+    }
+    #video, #canvas {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    #canvas { pointer-events: none; }
+    .countdown-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.7);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 5rem;
+        font-weight: bold;
+        color: var(--accent);
+        text-shadow: 0 0 20px rgba(0,178,148,0.5);
+        z-index: 20;
+        pointer-events: none;
+    }
+    .info-camara {
+        position: absolute;
+        bottom: 8px;
+        right: 8px;
+        background: rgba(0,0,0,0.6);
+        padding: 4px 8px;
+        border-radius: 20px;
+        font-size: 0.65rem;
+        color: white;
+        z-index: 15;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+    .clarity-indicator {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        background: rgba(0,0,0,0.6);
+        padding: 4px 8px;
+        border-radius: 20px;
+        font-size: 0.65rem;
+        z-index: 15;
+        font-weight: bold;
+    }
+    .clarity-good { color: #22c55e; }
+    .clarity-low { color: #f59e0b; }
+    .clarity-poor { color: #ef4444; }
+
+    /* ===== BARRAS DE EMOCIONES (superpuestas en cámara) ===== */
+    .emotion-bars-overlay {
+        position: absolute;
+        bottom: 12px;
+        left: 12px;
+        z-index: 10;
+        background: rgba(0, 0, 0, 0.6);
+        backdrop-filter: blur(4px);
+        padding: 8px 12px;
+        border-radius: 12px;
+        max-width: 220px;
+        width: auto;
+        pointer-events: none;
+        border: 1px solid rgba(255,255,255,0.1);
+    }
+    .emotion-bars-overlay .emotion-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 3px;
+    }
+    .emotion-bars-overlay .emotion-item:last-child {
+        margin-bottom: 0;
+    }
+    .emotion-bars-overlay .emotion-label {
+        font-size: 0.55rem;
+        font-weight: 600;
+        color: var(--text-light);
+        width: 50px;
+        flex-shrink: 0;
+        text-align: left;
+    }
+    .emotion-bars-overlay .bar-container {
+        flex: 1;
+        background: rgba(255,255,255,0.15);
+        border-radius: 1rem;
+        overflow: hidden;
+        height: 8px;
+        min-width: 40px;
+    }
+    .emotion-bars-overlay .bar {
+        width: 0%;
+        height: 100%;
+        border-radius: 1rem;
+        transition: width 0.1s linear;
+    }
+    .emotion-bars-overlay .percent {
+        font-size: 0.5rem;
+        color: var(--text-muted);
+        min-width: 28px;
+        text-align: right;
+    }
+
+    /* Colores de barras */
+    .bar-alegria { background: #eab308; }    /* Amarillo */
+    .bar-tristeza { background: #3b82f6; }   /* Azul */
+    .bar-enojo { background: #ef4444; }      /* Rojo */
+    .bar-miedo { background: #8b5cf6; }      /* Morado */
+    .bar-sorpresa { background: #f97316; }   /* Naranja */
+    .bar-neutral { background: #94a3b8; }    /* Gris */
+
+    .emoji-header {
+        display: flex;
+        justify-content: space-around;
+        margin-bottom: 1rem;
+        padding: 0.5rem 0;
+        background: rgba(0,0,0,0.3);
+        border-radius: 2rem;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+    .emoji-item {
+        text-align: center;
+        padding: 0.2rem 0.4rem;
+        border-radius: 2rem;
+        transition: all 0.2s;
+        opacity: 0.5;
+        flex: 1;
+        min-width: 50px;
+        cursor: default;
+    }
+    .emoji-item.active {
+        opacity: 1;
+        background: rgba(0, 178, 148, 0.3);
+        transform: scale(1.05);
+    }
+    .emoji-icon { font-size: 1.2rem; display: block; }
+    .emoji-label { font-size: 0.55rem; color: var(--text-muted); }
+
+    .clinical-card {
+        background: var(--surface);
+        border-radius: 1rem;
+        padding: 1rem;
+    }
+    .clinical-title {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: var(--accent);
+    }
+    .clinical-value {
+        font-size: 1.2rem;
+        font-weight: bold;
+        color: white;
+    }
+    .risk-badge {
+        display: inline-block;
+        padding: 0.2rem 0.6rem;
+        border-radius: 2rem;
+        font-size: 0.65rem;
+        font-weight: bold;
+        color: white;
+    }
+
+    .custom-modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.8);
+        backdrop-filter: blur(8px);
+        z-index: 1000;
+        justify-content: center;
+        align-items: center;
+    }
+    .modal-content {
+        background: var(--surface);
+        border-radius: 1.5rem;
+        max-width: 90%;
+        width: 90%;
+        padding: 1.5rem;
+        text-align: center;
+        border-top: 4px solid var(--accent);
+        margin: 1rem;
+    }
+    .modal-actions {
+        display: flex;
+        gap: 0.8rem;
+        justify-content: center;
+        margin-top: 1rem;
+        flex-wrap: wrap;
+    }
+    .btn-modal {
+        padding: 0.5rem 1rem;
+        border-radius: 2rem;
+        border: none;
+        font-weight: 600;
+        cursor: pointer;
+    }
+    .btn-reiniciar { background: var(--warning); color: black; }
+    .btn-siguiente { background: var(--accent); color: white; }
+
+    .semaforo {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        margin: 0.5rem auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 1.2rem;
+        color: white;
+        box-shadow: 0 0 20px rgba(0,0,0,0.3);
+        border: 3px solid rgba(255,255,255,0.2);
+    }
+    .semaforo-verde { background: #22c55e; }
+    .semaforo-amarillo { background: #f59e0b; }
+    .semaforo-naranja { background: #f97316; }
+    .semaforo-rojo { background: #ef4444; }
+
+    /* Utilidades */
+    .flex { display: flex; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-3 { gap: 1rem; }
+    .mb-2 { margin-bottom: 0.5rem; }
+    .mb-3 { margin-bottom: 1rem; }
+    .mt-3 { margin-top: 1rem; }
+    .my-3 { margin-top: 1rem; margin-bottom: 1rem; }
+    .text-xl { font-size: 1.25rem; }
+    .text-lg { font-size: 1rem; }
+    .text-sm { font-size: 0.75rem; }
+    .text-xs { font-size: 0.7rem; }
+    .font-bold { font-weight: 700; }
+    .text-white { color: white; }
+    .text-accent-teal { color: var(--accent); }
+    .text-muted { color: var(--text-muted); }
+    .text-center { text-align: center; }
+    .text-left { text-align: left; }
+    .w-48 { width: 12rem; }
+    .space-y-2 > * + * { margin-top: 0.5rem; }
+    .space-y-3 > * + * { margin-top: 1rem; }
+    .hr { border-color: rgba(255,255,255,0.2); }
+
+    @media (min-width: 768px) {
+        .grid { display: grid; gap: 1rem; }
+        .md\:grid-cols-3 { grid-template-columns: repeat(3, 1fr); }
+        .md\:col-span-2 { grid-column: span 2; }
+        .dashboard-emocional { margin: 2rem auto; padding: 0 1.5rem; }
+        .card-glass { padding: 1.5rem; }
+        .clinical-value { font-size: 1.6rem; }
+        .emoji-icon { font-size: 1.5rem; }
+        .emoji-label { font-size: 0.6rem; }
+        .emotion-bars-overlay { max-width: 260px; padding: 10px 14px; }
+        .emotion-bars-overlay .emotion-label { font-size: 0.6rem; width: 56px; }
+        .emotion-bars-overlay .bar-container { height: 10px; }
+    }
+    @media (max-width: 767px) {
+        .grid { display: block; }
+        .card-glass { padding: 0.8rem; }
+        .emoji-header { gap: 0.2rem; }
+        .clinical-card { margin-top: 1rem; }
+        .info-camara, .clarity-indicator { font-size: 0.55rem; padding: 2px 6px; }
+        .countdown-overlay { font-size: 3rem; }
+        .botones-accion { flex-direction: column; }
+        .emotion-bars-overlay { max-width: 160px; padding: 6px 8px; }
+        .emotion-bars-overlay .emotion-label { font-size: 0.45rem; width: 40px; }
+        .emotion-bars-overlay .bar-container { height: 6px; min-width: 30px; }
+        .emotion-bars-overlay .percent { font-size: 0.4rem; min-width: 20px; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-emocional">
+    <div class="grid md:grid-cols-3 gap-4">
+        <div class="md:col-span-2">
+            <div class="card-glass">
+                <div class="flex items-center justify-between mb-3 flex-wrap gap-2">
+                    <div>
+                        <h2 class="text-xl font-bold text-white">Evaluación emocional asistida por IA</h2>
+                    </div>
+                    <div class="w-48">
+                        <select id="cursoSelect" class="selector-curso">
+                            <option value="">-- Seleccionar curso --</option>
+                            {% for curso in cursos %}
+                            <option value="{{ curso.id_curso }}">{{ curso.nombre_completo }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="emoji-header" id="emojiHeader">
+                    <div class="emoji-item" data-emotion="Alegria"><span class="emoji-icon">😊</span><span class="emoji-label">Alegría</span></div>
+                    <div class="emoji-item" data-emotion="Tristeza"><span class="emoji-icon">😢</span><span class="emoji-label">Tristeza</span></div>
+                    <div class="emoji-item" data-emotion="Enojo"><span class="emoji-icon">😠</span><span class="emoji-label">Enojo</span></div>
+                    <div class="emoji-item" data-emotion="Miedo"><span class="emoji-icon">😨</span><span class="emoji-label">Miedo</span></div>
+                    <div class="emoji-item" data-emotion="Sorpresa"><span class="emoji-icon">😲</span><span class="emoji-label">Sorpresa</span></div>
+                    <div class="emoji-item" data-emotion="Neutral"><span class="emoji-icon">😐</span><span class="emoji-label">Neutral</span></div>
+                </div>
+
+                <div class="camera-container">
+                    <video id="video" autoplay playsinline muted></video>
+                    <canvas id="canvas"></canvas>
+                    <div id="countdownOverlay" class="countdown-overlay" style="display: none;">3</div>
+                    <div class="info-camara" id="camaraInfo"><span>📷 Esperando inicio...</span></div>
+                    <div id="clarityIndicator" class="clarity-indicator">🔍 Verificando claridad...</div>
+
+                    <!-- BARRAS DE EMOCIONES SUPERPUESTAS -->
+                    <div class="emotion-bars-overlay" id="emotionBarsContainer"></div>
+                </div>
+
+                <div class="mt-3 botones-accion">
+                    <button id="toggleCameraBtn" class="btn-toggle off">Iniciar Análisis</button>
+                    <button id="finalizarBtn" class="btn-finalizar hidden">Finalizar Análisis</button>
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <div class="clinical-card">
+                <h3 class="clinical-title mb-2">RESUMEN CLÍNICO (EN VIVO)</h3>
+                <div class="space-y-3">
+                    <div><p class="text-muted text-sm">Afecto predominante</p><p id="afectoPredominante" class="clinical-value text-lg">---</p></div>
+                    <div><p class="text-muted text-sm">Reactividad emocional</p><p id="reactividad" class="clinical-value text-lg">0.0/min</p></div>
+                    <div><p class="text-muted text-sm">Expresividad facial</p><p id="expresividad" class="clinical-value text-lg">0%</p></div>
+                </div>
+                <hr class="my-3 hr">
+                <div><p class="text-muted text-sm">Emoción dominante (ahora)</p><p id="dominanteAhora" class="text-accent-teal font-bold text-xl">---</p></div>
+            </div>
+            <div class="mt-2 text-center text-white/40 text-xs"><span id="timerDisplay">00:00</span></div>
+        </div>
+    </div>
+</div>
+
+<div id="resultModal" class="custom-modal">
+    <div class="modal-content" style="background: white; border-radius: 1.5rem; max-width: 450px; padding: 2rem; text-align: center;">
+        <div class="success-icon"><i class="fas fa-brain"></i></div>
+        <h3 class="text-2xl font-bold text-dark">Evaluación emocional completada</h3>
+        <div id="semaforoResultado" class="semaforo semaforo-verde">Bajo</div>
+        <div class="mt-3 space-y-2 text-left">
+            <p><strong class="text-accent-teal">Afecto predominante:</strong> <span id="modalAfecto">-</span></p>
+            <p><strong class="text-accent-teal">Reactividad emocional:</strong> <span id="modalReactividad">-</span>/min</p>
+            <p><strong class="text-accent-teal">Expresividad facial:</strong> <span id="modalExpresividad">-</span>%</p>
+            <p><strong class="text-accent-teal">Análisis de sentimiento (texto):</strong> <span id="modalSentimiento">-</span></p>
+        </div>
+        <div class="modal-actions">
+            <button id="reiniciarBtn" class="btn-modal btn-reiniciar">Reiniciar</button>
+            <button id="siguienteBtn" class="btn-modal btn-siguiente">Ir al inicio</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+
+<script>
+(function() {
+    console.log('Iniciando script de análisis facial...');
+
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('DOM cargado');
+
+        // Elementos DOM
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const toggleBtn = document.getElementById('toggleCameraBtn');
+        const finalizarBtn = document.getElementById('finalizarBtn');
+        const cursoSelect = document.getElementById('cursoSelect');
+        const timerDisplay = document.getElementById('timerDisplay');
+        const afectoPredSpan = document.getElementById('afectoPredominante');
+        const reactividadSpan = document.getElementById('reactividad');
+        const expresividadSpan = document.getElementById('expresividad');
+        const dominanteAhoraSpan = document.getElementById('dominanteAhora');
+        const emotionBarsContainer = document.getElementById('emotionBarsContainer');
+        const camaraInfo = document.getElementById('camaraInfo');
+        const clarityIndicator = document.getElementById('clarityIndicator');
+        const countdownOverlay = document.getElementById('countdownOverlay');
+        const resultModal = document.getElementById('resultModal');
+        const modalAfecto = document.getElementById('modalAfecto');
+        const modalReactividad = document.getElementById('modalReactividad');
+        const modalExpresividad = document.getElementById('modalExpresividad');
+        const semaforo = document.getElementById('semaforo');
+
+        // Estado
+        let faceMesh = null;
+        let camera = null;
+        let currentStream = null;
+        let isAnalyzing = false;
+        let startTime = null;
+        let emotionHistory = [];
+        let expressionIntensitySum = 0;
+        let framesCount = 0;
+        let timeoutId = null;
+        let timerInterval = null;
+        let currentEmotion = 'Neutral';
+
+        let emotionValues = {
+            'Alegria': 0, 'Tristeza': 0, 'Enojo': 0, 'Miedo': 0, 'Sorpresa': 0, 'Neutral': 0
+        };
+        const emotionLabels = ['Alegria', 'Tristeza', 'Enojo', 'Miedo', 'Sorpresa', 'Neutral'];
+        const emotionEmojis = {
+            'Alegria': '😊', 'Tristeza': '😢', 'Enojo': '😠', 'Miedo': '😨', 'Sorpresa': '😲', 'Neutral': '😐'
+        };
+        const emotionColors = {
+            'Alegria': 'bar-alegria',
+            'Tristeza': 'bar-tristeza',
+            'Enojo': 'bar-enojo',
+            'Miedo': 'bar-miedo',
+            'Sorpresa': 'bar-sorpresa',
+            'Neutral': 'bar-neutral'
+        };
+
+        // Inicializar barras (dentro del overlay)
+        function initBars() {
+            emotionBarsContainer.innerHTML = '';
+            emotionLabels.forEach(emo => {
+                const div = document.createElement('div');
+                div.className = 'emotion-item';
+                const colorClass = emotionColors[emo] || 'bar-neutral';
+                div.innerHTML = `
+                    <span class="emotion-label">${emotionEmojis[emo]} ${emo}</span>
+                    <div class="bar-container"><div class="bar ${colorClass}" id="bar-${emo}" style="width:0%"></div></div>
+                    <span class="percent" id="percent-${emo}">0%</span>
+                `;
+                emotionBarsContainer.appendChild(div);
+            });
+        }
+        initBars();
+
+        function updateEmojiHighlight(emotion) {
+            document.querySelectorAll('.emoji-item').forEach(item => {
+                item.classList.toggle('active', item.dataset.emotion === emotion);
+            });
+        }
+
+        function updateBars() {
+            for (let emo of emotionLabels) {
+                const val = emotionValues[emo] || 0;
+                const bar = document.getElementById(`bar-${emo}`);
+                const percentSpan = document.getElementById(`percent-${emo}`);
+                if (bar) bar.style.width = `${val}%`;
+                if (percentSpan) percentSpan.innerText = `${Math.round(val)}%`;
+            }
+            let maxEmo = 'Neutral';
+            let maxVal = 0;
+            for (let emo of emotionLabels) {
+                if (emotionValues[emo] > maxVal) {
+                    maxVal = emotionValues[emo];
+                    maxEmo = emo;
+                }
+            }
+            afectoPredSpan.innerText = `${emotionEmojis[maxEmo]} ${maxEmo} (${Math.round(maxVal)}%)`;
+            dominanteAhoraSpan.innerHTML = `${emotionEmojis[currentEmotion]} ${currentEmotion}`;
+            updateEmojiHighlight(currentEmotion);
+        }
+
+        function detectEmotionFromLandmarks(landmarks) {
+            try {
+                const leftBrow = landmarks[55];
+                const rightBrow = landmarks[285];
+                const mouthTop = landmarks[13];
+                const mouthBottom = landmarks[14];
+                const mouthLeft = landmarks[61];
+                const mouthRight = landmarks[291];
+
+                const mouthWidth = Math.hypot(mouthRight.x - mouthLeft.x, mouthRight.y - mouthLeft.y);
+                const mouthHeight = Math.hypot(mouthBottom.y - mouthTop.y, mouthBottom.x - mouthTop.x);
+                const smileRatio = mouthHeight / (mouthWidth + 0.001);
+                const browHeight = (leftBrow.y + rightBrow.y) / 2;
+                const browDistance = Math.abs(leftBrow.y - rightBrow.y);
+
+                let emotion = 'Neutral';
+                let intensity = 40;
+
+                if (smileRatio > 0.25) {
+                    emotion = 'Alegria';
+                    intensity = Math.min(100, 60 + (smileRatio - 0.25) * 150);
+                } else if (browHeight < 0.35 && browHeight > 0.2) {
+                    emotion = 'Sorpresa';
+                    intensity = Math.min(100, 50 + (0.35 - browHeight) * 200);
+                } else if (browDistance > 0.08) {
+                    emotion = 'Enojo';
+                    intensity = Math.min(100, 50 + browDistance * 300);
+                } else if (smileRatio < 0.12) {
+                    emotion = 'Tristeza';
+                    intensity = Math.min(100, 55 + (0.12 - smileRatio) * 200);
+                } else if (browHeight < 0.2) {
+                    emotion = 'Miedo';
+                    intensity = 60;
+                }
+                return { emotion, intensity };
+            } catch(e) {
+                return { emotion: 'Neutral', intensity: 30 };
+            }
+        }
+
+        function updateEmotionValues(emotion, intensity) {
+            for (let e of emotionLabels) {
+                let target = (e === emotion) ? intensity : emotionValues[e] * 0.93;
+                if (e === emotion) target = intensity;
+                emotionValues[e] = Math.min(100, Math.max(0, target));
+            }
+            currentEmotion = emotion;
+            updateBars();
+        }
+
+        function recordFrame(emotion, intensity) {
+            if (!isAnalyzing) return;
+            framesCount++;
+            expressionIntensitySum += intensity;
+            emotionHistory.push({ emotion, intensity });
+            if (framesCount % 10 === 0) updateClinicalStats();
+        }
+
+        function updateClinicalStats() {
+            if (!isAnalyzing || emotionHistory.length < 5) return;
+            const durationSec = (Date.now() - startTime) / 1000;
+            if (durationSec < 1) return;
+            let changes = 0;
+            for (let i = 1; i < emotionHistory.length; i++) {
+                if (emotionHistory[i].emotion !== emotionHistory[i-1].emotion) changes++;
+            }
+            const reactivity = (changes / durationSec) * 60;
+            const avgIntensity = expressionIntensitySum / framesCount;
+            reactividadSpan.innerText = `${reactivity.toFixed(1)}/min`;
+            expresividadSpan.innerText = `${Math.round(avgIntensity)}%`;
+        }
+
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        // --- Control de cámara y análisis ---
+
+        function initFaceMesh() {
+            console.log('Inicializando FaceMesh...');
+            if (typeof FaceMesh === 'undefined') {
+                console.error('FaceMesh no está definido. Verifica que el script se haya cargado correctamente.');
+                return false;
+            }
+            faceMesh = new FaceMesh({
+                locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/${file}`
+            });
+            faceMesh.setOptions({
+                maxNumFaces: 1,
+                refineLandmarks: true,
+                minDetectionConfidence: 0.5,
+                minTrackingConfidence: 0.5
+            });
+            faceMesh.onResults(onFaceMeshResults);
+            console.log('FaceMesh inicializado');
+            return true;
+        }
+
+        function onFaceMeshResults(results) {
+            if (!results.multiFaceLandmarks || results.multiFaceLandmarks.length === 0) return;
+            const landmarks = results.multiFaceLandmarks[0];
+
+            if (canvas.width !== video.videoWidth || canvas.height !== video.videoHeight) {
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+            }
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            if (!isAnalyzing) return;
+            const { emotion, intensity } = detectEmotionFromLandmarks(landmarks);
+            updateEmotionValues(emotion, intensity);
+            recordFrame(emotion, intensity);
+        }
+
+        async function startCameraAndAnalysis() {
+            console.log('Iniciando cámara...');
+            camaraInfo.innerHTML = '<span>⏳ Solicitando permiso de cámara...</span>';
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' },
+                    audio: false
+                });
+                console.log('Permiso de cámara concedido');
+                currentStream = stream;
+                video.srcObject = stream;
+                await video.play();
+                camaraInfo.innerHTML = '<span>✅ Cámara activa - Preparando análisis...</span>';
+
+                if (!faceMesh) {
+                    if (!initFaceMesh()) throw new Error('No se pudo inicializar FaceMesh');
+                }
+
+                camera = new Camera(video, {
+                    onFrame: async () => {
+                        if (faceMesh && video.readyState >= 2) {
+                            try { await faceMesh.send({ image: video }); }
+                            catch(e) { console.warn('Error en frame:', e); }
+                        }
+                    },
+                    width: 640,
+                    height: 480
+                });
+                await camera.start();
+                console.log('Cámara MediaPipe iniciada');
+
+                await startCountdown();
+                startAnalysis();
+            } catch (error) {
+                console.error('Error al iniciar cámara:', error);
+                let mensaje = '';
+                if (error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError') {
+                    mensaje = 'Permiso denegado. Haz clic en el candado 🔒 en la barra de direcciones, selecciona "Permitir" y recarga.';
+                } else if (error.name === 'NotFoundError') {
+                    mensaje = 'No se encontró ninguna cámara en tu dispositivo.';
+                } else {
+                    mensaje = 'Error al acceder a la cámara: ' + error.message;
+                }
+                Swal.fire('Error de cámara', mensaje, 'error');
+                camaraInfo.innerHTML = '<span>❌ No se pudo acceder a la cámara</span>';
+                toggleBtn.disabled = false;
+                toggleBtn.innerHTML = 'Iniciar Análisis';
+                toggleBtn.classList.remove('on');
+                toggleBtn.classList.add('off');
+                finalizarBtn.classList.add('hidden');
+            }
+        }
+
+        function startCountdown() {
+            return new Promise((resolve) => {
+                countdownOverlay.style.display = 'flex';
+                let count = 3;
+                countdownOverlay.innerText = count;
+                const interval = setInterval(() => {
+                    count--;
+                    if (count >= 1) {
+                        countdownOverlay.innerText = count;
+                    } else if (count === 0) {
+                        countdownOverlay.innerText = 'INICIAR';
+                    } else {
+                        clearInterval(interval);
+                        countdownOverlay.style.display = 'none';
+                        resolve();
+                    }
+                }, 1000);
+            });
+        }
+
+        function startAnalysis() {
+            console.log('Iniciando análisis...');
+            isAnalyzing = true;
+            startTime = Date.now();
+            emotionHistory = [];
+            expressionIntensitySum = 0;
+            framesCount = 0;
+            for (let e of emotionLabels) emotionValues[e] = 0;
+            updateBars();
+
+            toggleBtn.innerHTML = 'Detener Cámara';
+            toggleBtn.classList.remove('off');
+            toggleBtn.classList.add('on');
+            toggleBtn.disabled = false;
+            finalizarBtn.classList.remove('hidden');
+
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                if (!isAnalyzing) return;
+                const sec = Math.floor((Date.now() - startTime) / 1000);
+                const mins = Math.floor(sec / 60);
+                const segs = sec % 60;
+                timerDisplay.innerText = `${mins.toString().padStart(2,'0')}:${segs.toString().padStart(2,'0')}`;
+                if (sec >= 90) finalizarEvaluacion();
+            }, 1000);
+
+            if (timeoutId) clearTimeout(timeoutId);
+            timeoutId = setTimeout(() => {
+                if (isAnalyzing) finalizarEvaluacion();
+            }, 95000);
+        }
+
+        function detenerCamara() {
+            console.log('Deteniendo cámara...');
+            if (currentStream) {
+                currentStream.getTracks().forEach(track => track.stop());
+                currentStream = null;
+                video.srcObject = null;
+            }
+            if (camera) {
+                camera.stop();
+                camera = null;
+            }
+            isAnalyzing = false;
+            if (timerInterval) clearInterval(timerInterval);
+            if (timeoutId) clearTimeout(timeoutId);
+            toggleBtn.innerHTML = 'Iniciar Análisis';
+            toggleBtn.classList.remove('on');
+            toggleBtn.classList.add('off');
+            finalizarBtn.classList.add('hidden');
+            camaraInfo.innerHTML = '<span>📷 Cámara detenida</span>';
+        }
+
+        async function finalizarEvaluacion() {
+            console.log('Finalizando evaluación...');
+            if (!isAnalyzing) return;
+            isAnalyzing = false;
+            if (timeoutId) clearTimeout(timeoutId);
+            if (timerInterval) clearInterval(timerInterval);
+
+            const duration = (Date.now() - startTime) / 1000;
+            let cambios = 0;
+            for (let i = 1; i < emotionHistory.length; i++) {
+                if (emotionHistory[i].emotion !== emotionHistory[i-1].emotion) cambios++;
+            }
+            const reactividadFinal = duration > 0 ? (cambios / duration) * 60 : 0;
+            const expresividadFinal = framesCount > 0 ? expressionIntensitySum / framesCount : 0;
+
+            const freq = {};
+            for (let h of emotionHistory) freq[h.emotion] = (freq[h.emotion] || 0) + 1;
+            let afecto = 'Neutral';
+            let maxFreq = 0;
+            for (let [e, f] of Object.entries(freq)) {
+                if (f > maxFreq) { maxFreq = f; afecto = e; }
+            }
+
+            let riesgo = 'Bajo';
+            let riesgoColor = 'semaforo-verde';
+            const tristezaPromedio = emotionValues['Tristeza'];
+            const enojoPromedio = emotionValues['Enojo'];
+            if (tristezaPromedio > 55 || enojoPromedio > 55) {
+                riesgo = 'Crítico';
+                riesgoColor = 'semaforo-rojo';
+            } else if (tristezaPromedio > 40 || enojoPromedio > 40) {
+                riesgo = 'Alto';
+                riesgoColor = 'semaforo-naranja';
+            } else if (tristezaPromedio > 25 || enojoPromedio > 25) {
+                riesgo = 'Medio';
+                riesgoColor = 'semaforo-amarillo';
+            }
+
+            // Mostrar modal
+            modalAfecto.innerHTML = `${emotionEmojis[afecto]} ${afecto} (${Math.round(emotionValues[afecto] || 0)}%)`;
+            modalReactividad.innerText = reactividadFinal.toFixed(1);
+            modalExpresividad.innerText = Math.round(expresividadFinal);
+            semaforo.className = `semaforo ${riesgoColor}`;
+            semaforo.innerText = riesgo;
+            resultModal.style.display = 'flex';
+
+            // Enviar datos
+            try {
+                await fetch('/api/guardar-sesion-facial/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken')
+                    },
+                    body: JSON.stringify({
+                        curso_id: cursoSelect.value,
+                        frames: emotionHistory.slice(-300),
+                        resultado: {
+                            afecto_predominante: afecto,
+                            reactividad: reactividadFinal,
+                            expresividad: expresividadFinal,
+                            nivel_riesgo: riesgo
+                        }
+                    })
+                });
+                console.log('Datos enviados correctamente');
+            } catch(e) {
+                console.warn('Error al guardar:', e);
+            }
+
+            // Detener cámara
+            detenerCamara();
+        }
+
+        function reiniciarSistema() {
+            resultModal.style.display = 'none';
+            for (let e of emotionLabels) emotionValues[e] = 0;
+            updateBars();
+            afectoPredSpan.innerText = '---';
+            reactividadSpan.innerText = '0.0/min';
+            expresividadSpan.innerText = '0%';
+            timerDisplay.innerText = '00:00';
+            currentEmotion = 'Neutral';
+            isAnalyzing = false;
+            emotionHistory = [];
+            detenerCamara();
+            camaraInfo.innerHTML = '<span>📷 Listo para nuevo análisis</span>';
+        }
+
+        function siguiente() {
+            window.location.href = "/";
+        }
+
+        // --- Event listeners ---
+
+        toggleBtn.addEventListener('click', async function() {
+            console.log('Botón toggle clickeado');
+            const cursoId = cursoSelect.value;
+            if (!cursoId) {
+                Swal.fire('Atención', 'Seleccione un curso primero', 'warning');
+                return;
+            }
+            if (isAnalyzing) {
+                // Si está analizando, detener cámara (sin mostrar modal)
+                detenerCamara();
+            } else {
+                toggleBtn.disabled = true;
+                toggleBtn.innerHTML = 'Solicitando permiso...';
+                await startCameraAndAnalysis();
+            }
+        });
+
+        finalizarBtn.addEventListener('click', function() {
+            console.log('Finalizar análisis manual');
+            if (isAnalyzing) {
+                finalizarEvaluacion();
+            }
+        });
+
+        document.getElementById('reiniciarBtn').addEventListener('click', reiniciarSistema);
+        document.getElementById('siguienteBtn').addEventListener('click', siguiente);
+
+        // Inicializar FaceMesh
+        initFaceMesh();
+
+        console.log('Script listo');
+    });
+})();
+</script>
+{% endblock %}

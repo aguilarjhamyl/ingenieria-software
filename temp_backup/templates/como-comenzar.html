@@ -1,0 +1,13 @@
+{% extends 'base-public.html' %}
+{% load static %}
+{% block title %}¿Cómo comenzar? - Sistema de Bienestar{% endblock %}
+{% block content %}
+<div class="max-w-4xl mx-auto py-12 px-4">
+    <h1 class="text-2xl font-bold text-structure-blue">¿Cómo comenzar?</h1>
+    <p class="mt-4 text-gray-600">Gracias por utilizar nuestro sistema de reporte de incidentes escolares.</p>
+    <p class="mt-2 text-gray-600">Si deseas realizar una prueba, haz clic en el botón "Hacer la prueba" para llenar el formulario de reporte.</p>
+    <div class="mt-6">
+        <a href="{% url 'formulario' %}" class="bg-accent-teal text-white px-6 py-2 rounded hover:bg-[#009a7d] transition">Hacer la prueba</a>
+    </div>
+</div>
+{% endblock %}
