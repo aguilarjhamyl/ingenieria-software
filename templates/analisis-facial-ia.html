@@ -412,7 +412,7 @@
             <div class="card-glass">
                 <div class="flex items-center justify-between mb-3 flex-wrap gap-2">
                     <div>
-                        <h2 class="text-xl font-bold text-white">Evaluación emocional asistida por IA</h2>
+                        <h2 class="text-xl font-bold text-white">Observación de presencia facial</h2>
                     </div>
                     <div class="w-48">
                         <select id="cursoSelect" class="selector-curso">
@@ -424,13 +424,10 @@
                     </div>
                 </div>
 
-                <div class="emoji-header" id="emojiHeader">
-                    <div class="emoji-item" data-emotion="Alegria"><span class="emoji-icon">😊</span><span class="emoji-label">Alegría</span></div>
-                    <div class="emoji-item" data-emotion="Tristeza"><span class="emoji-icon">😢</span><span class="emoji-label">Tristeza</span></div>
-                    <div class="emoji-item" data-emotion="Enojo"><span class="emoji-icon">😠</span><span class="emoji-label">Enojo</span></div>
-                    <div class="emoji-item" data-emotion="Miedo"><span class="emoji-icon">😨</span><span class="emoji-label">Miedo</span></div>
-                    <div class="emoji-item" data-emotion="Sorpresa"><span class="emoji-icon">😲</span><span class="emoji-label">Sorpresa</span></div>
-                    <div class="emoji-item" data-emotion="Neutral"><span class="emoji-icon">😐</span><span class="emoji-label">Neutral</span></div>
+                <div class="alert alert-info mb-3" role="note">
+                    <i class="fas fa-circle-info me-1" aria-hidden="true"></i>
+                    Esta herramienta solo observa si se detecta un rostro. No interpreta emociones,
+                    estado de ánimo ni riesgo, y no reemplaza la valoración de un profesional.
                 </div>
 
                 <div class="camera-container">
@@ -440,8 +437,6 @@
                     <div class="info-camara" id="camaraInfo"><span>📷 Esperando inicio...</span></div>
                     <div id="clarityIndicator" class="clarity-indicator">🔍 Verificando claridad...</div>
 
-                    <!-- BARRAS DE EMOCIONES SUPERPUESTAS -->
-                    <div class="emotion-bars-overlay" id="emotionBarsContainer"></div>
                 </div>
 
                 <div class="mt-3 botones-accion">
@@ -453,14 +448,15 @@
 
         <div>
             <div class="clinical-card">
-                <h3 class="clinical-title mb-2">RESUMEN CLÍNICO (EN VIVO)</h3>
+                <h3 class="clinical-title mb-2">OBSERVACIÓN TÉCNICA (NO CLÍNICA)</h3>
                 <div class="space-y-3">
-                    <div><p class="text-muted text-sm">Afecto predominante</p><p id="afectoPredominante" class="clinical-value text-lg">---</p></div>
-                    <div><p class="text-muted text-sm">Reactividad emocional</p><p id="reactividad" class="clinical-value text-lg">0.0/min</p></div>
-                    <div><p class="text-muted text-sm">Expresividad facial</p><p id="expresividad" class="clinical-value text-lg">0%</p></div>
+                    <div><p class="text-muted text-sm">Estado de detección</p><p id="dominanteAhora" class="clinical-value text-lg">Esperando cámara</p></div>
+                    <div><p class="text-muted text-sm">Fotogramas con rostro</p><p id="faceFramesCount" class="clinical-value text-lg">0</p></div>
+                    <div><p class="text-muted text-sm">Fotogramas procesados</p><p id="processedFramesCount" class="clinical-value text-lg">0</p></div>
                 </div>
                 <hr class="my-3 hr">
-                <div><p class="text-muted text-sm">Emoción dominante (ahora)</p><p id="dominanteAhora" class="text-accent-teal font-bold text-xl">---</p></div>
+                <div><p class="text-muted text-sm">Duración observada</p><p id="durationObserved" class="text-accent-teal font-bold text-xl">0 s</p></div>
+                <p class="text-white/50 text-xs mt-3 mb-0">No se genera un diagnóstico ni una alerta automática a partir del rostro.</p>
             </div>
             <div class="mt-2 text-center text-white/40 text-xs"><span id="timerDisplay">00:00</span></div>
         </div>
@@ -469,16 +465,19 @@
 
 <div id="resultModal" class="custom-modal">
     <div class="modal-content" style="background: white; border-radius: 1.5rem; max-width: 450px; padding: 2rem; text-align: center;">
-        <div class="success-icon"><i class="fas fa-brain"></i></div>
-        <h3 class="text-2xl font-bold text-dark">Evaluación emocional completada</h3>
-        <div id="semaforoResultado" class="semaforo semaforo-verde">Bajo</div>
+        <div class="success-icon"><i class="fas fa-eye"></i></div>
+        <h3 class="text-2xl font-bold text-dark">Observación técnica completada</h3>
+        <div id="semaforoResultado" class="semaforo semaforo-verde">Sin evaluación emocional ni de riesgo</div>
         <div class="mt-3 space-y-2 text-left">
-            <p><strong class="text-accent-teal">Afecto predominante:</strong> <span id="modalAfecto">-</span></p>
-            <p><strong class="text-accent-teal">Reactividad emocional:</strong> <span id="modalReactividad">-</span>/min</p>
-            <p><strong class="text-accent-teal">Expresividad facial:</strong> <span id="modalExpresividad">-</span>%</p>
-            <p><strong class="text-accent-teal">Análisis de sentimiento (texto):</strong> <span id="modalSentimiento">-</span></p>
+            <p><strong class="text-accent-teal">Rostro visible en:</strong> <span id="modalAfecto">-</span></p>
+            <p><strong class="text-accent-teal">Fotogramas con rostro:</strong> <span id="modalReactividad">-</span></p>
+            <p><strong class="text-accent-teal">Duración:</strong> <span id="modalExpresividad">-</span> s</p>
+            <p id="estadoGuardado" role="status" aria-live="polite">Guardando análisis...</p>
         </div>
         <div class="modal-actions">
+            <button id="chatAyudaBtn" class="btn-modal btn-siguiente">
+                <i class="fas fa-comments" aria-hidden="true"></i> Abrir chat de ayuda
+            </button>
             <button id="reiniciarBtn" class="btn-modal btn-reiniciar">Reiniciar</button>
             <button id="siguienteBtn" class="btn-modal btn-siguiente">Ir al inicio</button>
         </div>
@@ -506,11 +505,10 @@
         const finalizarBtn = document.getElementById('finalizarBtn');
         const cursoSelect = document.getElementById('cursoSelect');
         const timerDisplay = document.getElementById('timerDisplay');
-        const afectoPredSpan = document.getElementById('afectoPredominante');
-        const reactividadSpan = document.getElementById('reactividad');
-        const expresividadSpan = document.getElementById('expresividad');
         const dominanteAhoraSpan = document.getElementById('dominanteAhora');
-        const emotionBarsContainer = document.getElementById('emotionBarsContainer');
+        const faceFramesCountSpan = document.getElementById('faceFramesCount');
+        const processedFramesCountSpan = document.getElementById('processedFramesCount');
+        const durationObservedSpan = document.getElementById('durationObserved');
         const camaraInfo = document.getElementById('camaraInfo');
         const clarityIndicator = document.getElementById('clarityIndicator');
         const countdownOverlay = document.getElementById('countdownOverlay');
@@ -518,7 +516,8 @@
         const modalAfecto = document.getElementById('modalAfecto');
         const modalReactividad = document.getElementById('modalReactividad');
         const modalExpresividad = document.getElementById('modalExpresividad');
-        const semaforo = document.getElementById('semaforo');
+        const semaforo = document.getElementById('semaforoResultado');
+        const estadoGuardado = document.getElementById('estadoGuardado');
 
         // Estado
         let faceMesh = null;
@@ -526,143 +525,17 @@
         let currentStream = null;
         let isAnalyzing = false;
         let startTime = null;
-        let emotionHistory = [];
-        let expressionIntensitySum = 0;
-        let framesCount = 0;
+        let observationFrames = [];
+        let processedFrames = 0;
+        let faceFrames = 0;
         let timeoutId = null;
         let timerInterval = null;
-        let currentEmotion = 'Neutral';
-
-        let emotionValues = {
-            'Alegria': 0, 'Tristeza': 0, 'Enojo': 0, 'Miedo': 0, 'Sorpresa': 0, 'Neutral': 0
-        };
-        const emotionLabels = ['Alegria', 'Tristeza', 'Enojo', 'Miedo', 'Sorpresa', 'Neutral'];
-        const emotionEmojis = {
-            'Alegria': '😊', 'Tristeza': '😢', 'Enojo': '😠', 'Miedo': '😨', 'Sorpresa': '😲', 'Neutral': '😐'
-        };
-        const emotionColors = {
-            'Alegria': 'bar-alegria',
-            'Tristeza': 'bar-tristeza',
-            'Enojo': 'bar-enojo',
-            'Miedo': 'bar-miedo',
-            'Sorpresa': 'bar-sorpresa',
-            'Neutral': 'bar-neutral'
-        };
-
-        // Inicializar barras (dentro del overlay)
-        function initBars() {
-            emotionBarsContainer.innerHTML = '';
-            emotionLabels.forEach(emo => {
-                const div = document.createElement('div');
-                div.className = 'emotion-item';
-                const colorClass = emotionColors[emo] || 'bar-neutral';
-                div.innerHTML = `
-                    <span class="emotion-label">${emotionEmojis[emo]} ${emo}</span>
-                    <div class="bar-container"><div class="bar ${colorClass}" id="bar-${emo}" style="width:0%"></div></div>
-                    <span class="percent" id="percent-${emo}">0%</span>
-                `;
-                emotionBarsContainer.appendChild(div);
-            });
-        }
-        initBars();
-
-        function updateEmojiHighlight(emotion) {
-            document.querySelectorAll('.emoji-item').forEach(item => {
-                item.classList.toggle('active', item.dataset.emotion === emotion);
-            });
-        }
-
-        function updateBars() {
-            for (let emo of emotionLabels) {
-                const val = emotionValues[emo] || 0;
-                const bar = document.getElementById(`bar-${emo}`);
-                const percentSpan = document.getElementById(`percent-${emo}`);
-                if (bar) bar.style.width = `${val}%`;
-                if (percentSpan) percentSpan.innerText = `${Math.round(val)}%`;
-            }
-            let maxEmo = 'Neutral';
-            let maxVal = 0;
-            for (let emo of emotionLabels) {
-                if (emotionValues[emo] > maxVal) {
-                    maxVal = emotionValues[emo];
-                    maxEmo = emo;
-                }
-            }
-            afectoPredSpan.innerText = `${emotionEmojis[maxEmo]} ${maxEmo} (${Math.round(maxVal)}%)`;
-            dominanteAhoraSpan.innerHTML = `${emotionEmojis[currentEmotion]} ${currentEmotion}`;
-            updateEmojiHighlight(currentEmotion);
-        }
-
-        function detectEmotionFromLandmarks(landmarks) {
-            try {
-                const leftBrow = landmarks[55];
-                const rightBrow = landmarks[285];
-                const mouthTop = landmarks[13];
-                const mouthBottom = landmarks[14];
-                const mouthLeft = landmarks[61];
-                const mouthRight = landmarks[291];
-
-                const mouthWidth = Math.hypot(mouthRight.x - mouthLeft.x, mouthRight.y - mouthLeft.y);
-                const mouthHeight = Math.hypot(mouthBottom.y - mouthTop.y, mouthBottom.x - mouthTop.x);
-                const smileRatio = mouthHeight / (mouthWidth + 0.001);
-                const browHeight = (leftBrow.y + rightBrow.y) / 2;
-                const browDistance = Math.abs(leftBrow.y - rightBrow.y);
-
-                let emotion = 'Neutral';
-                let intensity = 40;
-
-                if (smileRatio > 0.25) {
-                    emotion = 'Alegria';
-                    intensity = Math.min(100, 60 + (smileRatio - 0.25) * 150);
-                } else if (browHeight < 0.35 && browHeight > 0.2) {
-                    emotion = 'Sorpresa';
-                    intensity = Math.min(100, 50 + (0.35 - browHeight) * 200);
-                } else if (browDistance > 0.08) {
-                    emotion = 'Enojo';
-                    intensity = Math.min(100, 50 + browDistance * 300);
-                } else if (smileRatio < 0.12) {
-                    emotion = 'Tristeza';
-                    intensity = Math.min(100, 55 + (0.12 - smileRatio) * 200);
-                } else if (browHeight < 0.2) {
-                    emotion = 'Miedo';
-                    intensity = 60;
-                }
-                return { emotion, intensity };
-            } catch(e) {
-                return { emotion: 'Neutral', intensity: 30 };
-            }
-        }
-
-        function updateEmotionValues(emotion, intensity) {
-            for (let e of emotionLabels) {
-                let target = (e === emotion) ? intensity : emotionValues[e] * 0.93;
-                if (e === emotion) target = intensity;
-                emotionValues[e] = Math.min(100, Math.max(0, target));
-            }
-            currentEmotion = emotion;
-            updateBars();
-        }
-
-        function recordFrame(emotion, intensity) {
-            if (!isAnalyzing) return;
-            framesCount++;
-            expressionIntensitySum += intensity;
-            emotionHistory.push({ emotion, intensity });
-            if (framesCount % 10 === 0) updateClinicalStats();
-        }
-
-        function updateClinicalStats() {
-            if (!isAnalyzing || emotionHistory.length < 5) return;
-            const durationSec = (Date.now() - startTime) / 1000;
-            if (durationSec < 1) return;
-            let changes = 0;
-            for (let i = 1; i < emotionHistory.length; i++) {
-                if (emotionHistory[i].emotion !== emotionHistory[i-1].emotion) changes++;
-            }
-            const reactivity = (changes / durationSec) * 60;
-            const avgIntensity = expressionIntensitySum / framesCount;
-            reactividadSpan.innerText = `${reactivity.toFixed(1)}/min`;
-            expresividadSpan.innerText = `${Math.round(avgIntensity)}%`;
+        let isFinalizing = false;
+        function updateObservationStats() {
+            faceFramesCountSpan.textContent = String(faceFrames);
+            processedFramesCountSpan.textContent = String(processedFrames);
+            const duration = startTime ? Math.max(0, (Date.now() - startTime) / 1000) : 0;
+            durationObservedSpan.textContent = `${Math.floor(duration)} s`;
         }
 
         function getCookie(name) {
@@ -703,18 +576,28 @@
         }
 
         function onFaceMeshResults(results) {
-            if (!results.multiFaceLandmarks || results.multiFaceLandmarks.length === 0) return;
-            const landmarks = results.multiFaceLandmarks[0];
+            if (!isAnalyzing) return;
+            processedFrames++;
+            if (!results.multiFaceLandmarks || results.multiFaceLandmarks.length === 0) {
+                dominanteAhoraSpan.innerText = 'Sin rostro detectado';
+                updateObservationStats();
+                return;
+            }
+            faceFrames++;
+            observationFrames.push({
+                emotion: null,
+                intensity: null,
+                timestamp: new Date().toISOString()
+            });
+            if (observationFrames.length > 300) observationFrames.shift();
 
             if (canvas.width !== video.videoWidth || canvas.height !== video.videoHeight) {
                 canvas.width = video.videoWidth;
                 canvas.height = video.videoHeight;
             }
             ctx.clearRect(0, 0, canvas.width, canvas.height);
-            if (!isAnalyzing) return;
-            const { emotion, intensity } = detectEmotionFromLandmarks(landmarks);
-            updateEmotionValues(emotion, intensity);
-            recordFrame(emotion, intensity);
+            dominanteAhoraSpan.innerText = 'Rostro detectado';
+            updateObservationStats();
         }
 
         async function startCameraAndAnalysis() {
@@ -761,13 +644,8 @@
                 } else {
                     mensaje = 'Error al acceder a la cámara: ' + error.message;
                 }
+                detenerCamara('❌ No se pudo acceder a la cámara', true);
                 Swal.fire('Error de cámara', mensaje, 'error');
-                camaraInfo.innerHTML = '<span>❌ No se pudo acceder a la cámara</span>';
-                toggleBtn.disabled = false;
-                toggleBtn.innerHTML = 'Iniciar Análisis';
-                toggleBtn.classList.remove('on');
-                toggleBtn.classList.add('off');
-                finalizarBtn.classList.add('hidden');
             }
         }
 
@@ -795,11 +673,12 @@
             console.log('Iniciando análisis...');
             isAnalyzing = true;
             startTime = Date.now();
-            emotionHistory = [];
-            expressionIntensitySum = 0;
-            framesCount = 0;
-            for (let e of emotionLabels) emotionValues[e] = 0;
-            updateBars();
+            observationFrames = [];
+            processedFrames = 0;
+            faceFrames = 0;
+            isFinalizing = false;
+            estadoGuardado.textContent = '';
+            updateObservationStats();
 
             toggleBtn.innerHTML = 'Detener Cámara';
             toggleBtn.classList.remove('off');
@@ -814,6 +693,7 @@
                 const mins = Math.floor(sec / 60);
                 const segs = sec % 60;
                 timerDisplay.innerText = `${mins.toString().padStart(2,'0')}:${segs.toString().padStart(2,'0')}`;
+                updateObservationStats();
                 if (sec >= 90) finalizarEvaluacion();
             }, 1000);
 
@@ -823,76 +703,73 @@
             }, 95000);
         }
 
-        function detenerCamara() {
+        function detenerCamara(statusMessage = '📷 Cámara detenida', resetEmotionBars = false) {
             console.log('Deteniendo cámara...');
-            if (currentStream) {
-                currentStream.getTracks().forEach(track => track.stop());
-                currentStream = null;
-                video.srcObject = null;
-            }
-            if (camera) {
-                camera.stop();
-                camera = null;
-            }
             isAnalyzing = false;
+            const activeCamera = camera;
+            camera = null;
+            if (activeCamera) {
+                try {
+                    activeCamera.stop();
+                } catch (error) {
+                    console.error('No se pudo detener el ciclo de MediaPipe:', error);
+                }
+            }
+
+            const stream = currentStream || video.srcObject;
+            currentStream = null;
+            if (stream) stream.getTracks().forEach(track => track.stop());
+            video.pause();
+            video.srcObject = null;
+
             if (timerInterval) clearInterval(timerInterval);
+            timerInterval = null;
             if (timeoutId) clearTimeout(timeoutId);
+            timeoutId = null;
             toggleBtn.innerHTML = 'Iniciar Análisis';
             toggleBtn.classList.remove('on');
             toggleBtn.classList.add('off');
+            toggleBtn.disabled = false;
             finalizarBtn.classList.add('hidden');
-            camaraInfo.innerHTML = '<span>📷 Cámara detenida</span>';
+            finalizarBtn.disabled = false;
+            countdownOverlay.style.display = 'none';
+            camaraInfo.textContent = statusMessage;
+            if (resetEmotionBars) {
+                observationFrames = [];
+                processedFrames = 0;
+                faceFrames = 0;
+                dominanteAhoraSpan.textContent = 'Esperando cámara';
+                updateObservationStats();
+            }
         }
 
         async function finalizarEvaluacion() {
             console.log('Finalizando evaluación...');
-            if (!isAnalyzing) return;
-            isAnalyzing = false;
-            if (timeoutId) clearTimeout(timeoutId);
-            if (timerInterval) clearInterval(timerInterval);
+            if (!isAnalyzing || isFinalizing) return;
+            isFinalizing = true;
 
-            const duration = (Date.now() - startTime) / 1000;
-            let cambios = 0;
-            for (let i = 1; i < emotionHistory.length; i++) {
-                if (emotionHistory[i].emotion !== emotionHistory[i-1].emotion) cambios++;
-            }
-            const reactividadFinal = duration > 0 ? (cambios / duration) * 60 : 0;
-            const expresividadFinal = framesCount > 0 ? expressionIntensitySum / framesCount : 0;
-
-            const freq = {};
-            for (let h of emotionHistory) freq[h.emotion] = (freq[h.emotion] || 0) + 1;
-            let afecto = 'Neutral';
-            let maxFreq = 0;
-            for (let [e, f] of Object.entries(freq)) {
-                if (f > maxFreq) { maxFreq = f; afecto = e; }
-            }
-
-            let riesgo = 'Bajo';
-            let riesgoColor = 'semaforo-verde';
-            const tristezaPromedio = emotionValues['Tristeza'];
-            const enojoPromedio = emotionValues['Enojo'];
-            if (tristezaPromedio > 55 || enojoPromedio > 55) {
-                riesgo = 'Crítico';
-                riesgoColor = 'semaforo-rojo';
-            } else if (tristezaPromedio > 40 || enojoPromedio > 40) {
-                riesgo = 'Alto';
-                riesgoColor = 'semaforo-naranja';
-            } else if (tristezaPromedio > 25 || enojoPromedio > 25) {
-                riesgo = 'Medio';
-                riesgoColor = 'semaforo-amarillo';
-            }
-
-            // Mostrar modal
-            modalAfecto.innerHTML = `${emotionEmojis[afecto]} ${afecto} (${Math.round(emotionValues[afecto] || 0)}%)`;
-            modalReactividad.innerText = reactividadFinal.toFixed(1);
-            modalExpresividad.innerText = Math.round(expresividadFinal);
-            semaforo.className = `semaforo ${riesgoColor}`;
-            semaforo.innerText = riesgo;
+            const duration = Math.max(0, (Date.now() - startTime) / 1000);
+            const durationSeconds = Math.min(120, Math.round(duration));
+            const faceCoverage = processedFrames
+                ? (faceFrames / processedFrames) * 100
+                : 0;
+            detenerCamara('📷 Cámara detenida', false);
+            modalAfecto.textContent = `${faceCoverage.toFixed(1)}% de los fotogramas`;
+            modalReactividad.textContent = String(faceFrames);
+            modalExpresividad.textContent = String(durationSeconds);
+            semaforo.textContent = 'Sin evaluación emocional ni de riesgo';
             resultModal.style.display = 'flex';
 
-            // Enviar datos
+            if (faceFrames === 0) {
+                estadoGuardado.textContent = (
+                    'No se detectó ningún rostro; no se guardó una sesión vacía.'
+                );
+                return;
+            }
+
+            estadoGuardado.textContent = 'Guardando análisis...';
             try {
-                await fetch('/api/guardar-sesion-facial/', {
+                const response = await fetch('/api/guardar-sesion-facial/', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -900,37 +777,43 @@
                     },
                     body: JSON.stringify({
                         curso_id: cursoSelect.value,
-                        frames: emotionHistory.slice(-300),
+                        frames: observationFrames,
                         resultado: {
-                            afecto_predominante: afecto,
-                            reactividad: reactividadFinal,
-                            expresividad: expresividadFinal,
-                            nivel_riesgo: riesgo
+                            afecto_predominante: null,
+                            reactividad: null,
+                            expresividad: null,
+                            nivel_riesgo: null,
+                            metadatos: {
+                                fotogramas_procesados: processedFrames,
+                                fotogramas_con_rostro: faceFrames,
+                                duracion_segundos: durationSeconds
+                            }
                         }
                     })
                 });
-                console.log('Datos enviados correctamente');
-            } catch(e) {
-                console.warn('Error al guardar:', e);
+                const data = await response.json();
+                if (!response.ok || !data.success) {
+                    throw new Error(data.error || 'El servidor no pudo guardar el análisis.');
+                }
+                estadoGuardado.textContent = data.mensaje;
+            } catch (error) {
+                console.error('Error al guardar el análisis:', error);
+                estadoGuardado.textContent = error.message || 'No se pudo guardar el análisis.';
             }
-
-            // Detener cámara
-            detenerCamara();
         }
 
         function reiniciarSistema() {
             resultModal.style.display = 'none';
-            for (let e of emotionLabels) emotionValues[e] = 0;
-            updateBars();
-            afectoPredSpan.innerText = '---';
-            reactividadSpan.innerText = '0.0/min';
-            expresividadSpan.innerText = '0%';
             timerDisplay.innerText = '00:00';
-            currentEmotion = 'Neutral';
+            observationFrames = [];
+            processedFrames = 0;
+            faceFrames = 0;
+            dominanteAhoraSpan.textContent = 'Esperando cámara';
+            updateObservationStats();
             isAnalyzing = false;
-            emotionHistory = [];
-            detenerCamara();
-            camaraInfo.innerHTML = '<span>📷 Listo para nuevo análisis</span>';
+            isFinalizing = false;
+            detenerCamara('📷 Listo para nuevo análisis', true);
+            estadoGuardado.textContent = '';
         }
 
         function siguiente() {
@@ -947,8 +830,7 @@
                 return;
             }
             if (isAnalyzing) {
-                // Si está analizando, detener cámara (sin mostrar modal)
-                detenerCamara();
+                detenerCamara('📷 Cámara detenida', true);
             } else {
                 toggleBtn.disabled = true;
                 toggleBtn.innerHTML = 'Solicitando permiso...';
@@ -956,15 +838,19 @@
             }
         });
 
-        finalizarBtn.addEventListener('click', function() {
+        finalizarBtn.addEventListener('click', async function() {
             console.log('Finalizar análisis manual');
             if (isAnalyzing) {
-                finalizarEvaluacion();
+                finalizarBtn.disabled = true;
+                await finalizarEvaluacion();
             }
         });
 
         document.getElementById('reiniciarBtn').addEventListener('click', reiniciarSistema);
         document.getElementById('siguienteBtn').addEventListener('click', siguiente);
+        document.getElementById('chatAyudaBtn').addEventListener('click', function() {
+            window.location.href = '/chatbot/';
+        });
 
         // Inicializar FaceMesh
         initFaceMesh();

@@ -9,6 +9,7 @@ class EstadoGeneral(models.Model):
     descripcion = models.CharField(max_length=255, blank=True, null=True)
     color = models.CharField(max_length=7, blank=True, null=True)
     aplica_reporte = models.BooleanField(default=True)
+    activo = models.BooleanField(default=True)
     fecha_creacion = models.DateTimeField(auto_now_add=True)
 
     class Meta:

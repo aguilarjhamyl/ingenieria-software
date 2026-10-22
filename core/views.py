@@ -3,7 +3,9 @@ from django.shortcuts import render, redirect
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
-from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.csrf import csrf_exempt, ensure_csrf_cookie
+from django.views.decorators.http import require_POST
+from django.db import DatabaseError
 from django.views.generic import DetailView
 from django.core.files.storage import default_storage
 from django.core.files.base import ContentFile
@@ -12,11 +14,73 @@ from django.utils import timezone
 from datetime import timedelta
 from alertas.models import AlertaRiesgo
 from .nlp_utils import analizar_sentimiento
+from .text_triage import classify_review_indicator
 from django.urls import reverse_lazy
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView, DetailView
 import json
 import logging
 logger = logging.getLogger(__name__)
+
+
+def _create_text_review_alerts(reporte, relato):
+    category = classify_review_indicator(relato)
+    if category is None:
+        return True
+
+    from reportes.models import NivelRiesgo
+    from usuarios.models import Usuario
+
+    priority = 5 if category == 'urgent' else 4
+    risk_level = NivelRiesgo.objects.filter(
+        activo=True,
+        nro_riesgo__gte=priority,
+    ).order_by('nro_riesgo').first()
+    recipients = Usuario.objects.filter(
+        estado=True,
+        id_rol__activo=True,
+        id_rol__nombre_rol__in=['Administrador', 'Director', 'Psicologo'],
+    )
+    if risk_level is None or not recipients.exists():
+        logger.error(
+            'No se pudo emitir la alerta de revisión humana para reporte %s: '
+            'falta un nivel de riesgo o personal habilitado.',
+            reporte.id_reporte,
+        )
+        return False
+
+    message = (
+        'El relato contiene un indicador textual que requiere revisión por '
+        'personal autorizado. No constituye diagnóstico ni valoración clínica. '
+        f'Reporte #{reporte.id_reporte}.'
+    )
+    for recipient in recipients:
+        alert = AlertaRiesgo.objects.filter(
+            id_reporte=reporte,
+            id_usuario_destino=recipient,
+        ).first()
+        if alert is None:
+            AlertaRiesgo.objects.create(
+                id_reporte=reporte,
+                id_usuario_destino=recipient,
+                nivel_riesgo=risk_level.id_riesgo,
+                mensaje_alerta=message,
+                prioridad=priority,
+            )
+            continue
+
+        alert.nivel_riesgo = risk_level.id_riesgo
+        alert.mensaje_alerta = message
+        alert.prioridad = max(alert.prioridad, priority)
+        alert.leida = False
+        alert.fecha_lectura = None
+        alert.save(update_fields=[
+            'nivel_riesgo',
+            'mensaje_alerta',
+            'prioridad',
+            'leida',
+            'fecha_lectura',
+        ])
+    return True
 
 from .utils import sanitize_text_input, contains_sql_injection
 
@@ -44,7 +108,7 @@ def forgot_password(request):
 def reporte_incidente_escolar(request):
     """Paso 1 del reporte de incidente (público)."""
     from reportes.models import Curso, TipoIncidente
-    cursos = Curso.objects.all()
+    cursos = Curso.objects.filter(activo=True, id_nivel__activo=True)
     tipos_incidente = TipoIncidente.objects.filter(activo=True)
     return render(request, 'reporte-incidente-escolar.html', {
         'cursos': cursos,
@@ -155,12 +219,19 @@ def guardar_reporte_completo(request):
     from reportes.models import Curso, TipoIncidente, Frecuencia, ReporteIncidenteEscolar, DetalleIncidenteEscolar
 
     try:
-        curso = Curso.objects.get(id_curso=paso1.get('curso'))
+        curso = Curso.objects.get(
+            id_curso=paso1.get('curso'),
+            activo=True,
+            id_nivel__activo=True,
+        )
     except Curso.DoesNotExist:
         return JsonResponse({'error': 'El curso seleccionado no existe.'}, status=400)
 
     try:
-        tipo_incidente = TipoIncidente.objects.get(id_tipo_incidente=paso1.get('tipo_incidente'))
+        tipo_incidente = TipoIncidente.objects.get(
+            id_tipo_incidente=paso1.get('tipo_incidente'),
+            activo=True,
+        )
     except TipoIncidente.DoesNotExist:
         return JsonResponse({'error': 'El tipo de incidente seleccionado no existe.'}, status=400)
 
@@ -168,7 +239,10 @@ def guardar_reporte_completo(request):
     # Normalizar: reemplazar "más" por "mas" si viene con tilde
     frecuencia_texto = frecuencia_texto.replace('más', 'mas')
     try:
-        frecuencia = Frecuencia.objects.get(nombre_frecuencia__iexact=frecuencia_texto)
+        frecuencia = Frecuencia.objects.get(
+            nombre_frecuencia__iexact=frecuencia_texto,
+            activo=True,
+        )
     except Frecuencia.DoesNotExist:
         return JsonResponse({
             'error': f'La frecuencia "{frecuencia_texto}" no es válida. Las opciones correctas son: "Primera vez" o "Segunda vez o mas".'
@@ -203,96 +277,135 @@ def guardar_reporte_completo(request):
         tamanio_archivo_evidencia=archivo.size if archivo else None,
     )
 
+    relato = ' '.join(filter(None, (
+        paso1.get('titulo', ''),
+        paso1.get('descripcion', ''),
+        razon,
+        descripcion_detalle,
+    )))
+    try:
+        alerta_textual_emitida = _create_text_review_alerts(reporte, relato)
+    except DatabaseError:
+        logger.exception(
+            'No se pudo emitir un aviso de revisión humana para reporte %s.',
+            reporte.id_reporte,
+        )
+        alerta_textual_emitida = False
+
     request.session[session_key] = timezone.now().isoformat()
     request.session.modified = True
 
-    request.session['chatbot_contexto'] = {
-        'nombre_estudiante': nombre_estudiante,
-        'tipo_incidente': tipo_incidente.nombre,
-        'descripcion': descripcion_detalle,
-        'razon': razon,
-        'frecuencia': frecuencia.nombre_frecuencia,
-        'curso': curso.nombre_completo,
-        'fecha_reporte': timezone.now().isoformat()
-    }
+    chatbot_contexto = request.session.get('chatbot_contexto', {})
+    resumenes = chatbot_contexto.get('resumenes', [])
+    resumenes.append(
+        'Quiero orientación después de enviar un reporte de '
+        f'{tipo_incidente.nombre} (frecuencia: {frecuencia.nombre_frecuencia}). '
+        'Mi nombre y mi relato detallado no se copiaron a este chat.'
+    )
+    request.session['chatbot_contexto'] = {'resumenes': resumenes[-3:]}
     request.session.modified = True
 
     del request.session['reporte_paso1']
 
-    return JsonResponse({'success': True, 'message': 'Reporte enviado correctamente.'})
+    response_data = {
+        'success': True,
+        'message': 'Reporte enviado correctamente.',
+    }
+    if not alerta_textual_emitida:
+        response_data['warning'] = (
+            'El reporte fue guardado, pero no se pudo emitir el aviso para '
+            'revisión humana. Contacte al personal responsable.'
+        )
+    return JsonResponse(response_data)
 
+@ensure_csrf_cookie
 def analisis_facial_ia(request):
     """Vista para análisis facial con IA (pública)."""
     from reportes.models import Curso
-    cursos = Curso.objects.all()
+    cursos = Curso.objects.filter(activo=True, id_nivel__activo=True)
     return render(request, 'analisis-facial-ia.html', {'cursos': cursos})
 
 def chatbot(request):
-    """Vista del chatbot (paso 3). Muestra el chat con límite de 10 mensajes y contexto del incidente."""
+    """Muestra el chat temporal asociado a la sesión del navegador."""
+    mensajes = request.session.get('chat_messages', [])
     contexto = request.session.get('chatbot_contexto', {})
-    
-    # Si no hay contexto, mostrar un mensaje genérico
-    if not contexto:
-        mensaje_bienvenida = "Hola, soy el asistente virtual. ¿En qué puedo ayudarte?"
-    else:
-        mensaje_bienvenida = (
-            f"Hola {contexto.get('nombre_estudiante', 'estudiante')}, he leído tu reporte sobre "
-            f"{contexto.get('tipo_incidente', 'un incidente')}. ¿Cómo te sientes ahora? "
-            "Puedes contarme más detalles o hacer preguntas."
-        )
-    
-    # Inicializar conversación en sesión si no existe
-    if 'chat_messages' not in request.session:
-        request.session['chat_messages'] = []
-        request.session['chat_count'] = 0
-    
-    # Limitar a 10 mensajes
-    if request.session['chat_count'] >= 10:
-        return render(request, 'chatbot.html', {
-            'mensajes': request.session['chat_messages'],
-            'bloqueado': True,
-            'mensaje_bienvenida': mensaje_bienvenida
+
+    if contexto.get('resumenes'):
+        for resumen in contexto['resumenes']:
+            mensajes.extend([
+                {'emisor': 'usuario', 'texto': resumen},
+                {
+                    'emisor': 'bot',
+                    'texto': (
+                        'Gracias por compartirlo. Este chat no hace diagnósticos; '
+                        'si necesitas apoyo, contacta al personal de orientación '
+                        'de tu unidad educativa.'
+                    ),
+                },
+            ])
+        request.session['chat_messages'] = mensajes[-10:]
+        request.session['chat_count'] = len(request.session['chat_messages'])
+        request.session.pop('chatbot_contexto', None)
+        request.session.modified = True
+
+    request.session.setdefault('chat_messages', mensajes)
+    request.session.setdefault('chat_count', len(mensajes))
+    if request.method == 'POST':
+        mensaje_usuario = request.POST.get('mensaje', '').strip()
+        if not mensaje_usuario:
+            return JsonResponse({'error': 'Escribe un mensaje antes de enviarlo.'}, status=400)
+        if request.session['chat_count'] + 2 > 10:
+            return JsonResponse(
+                {'error': 'Se alcanzó el límite de mensajes para esta conversación.'},
+                status=429,
+            )
+
+        respuesta_bot = responder_como_bot(mensaje_usuario, contexto)
+        mensajes = request.session['chat_messages']
+        mensajes.extend([
+            {'emisor': 'usuario', 'texto': mensaje_usuario},
+            {'emisor': 'bot', 'texto': respuesta_bot},
+        ])
+        request.session['chat_messages'] = mensajes[-10:]
+        request.session['chat_count'] = len(request.session['chat_messages'])
+        request.session.modified = True
+        return JsonResponse({
+            'mensaje_usuario': mensaje_usuario,
+            'respuesta_bot': respuesta_bot,
+            'bloqueado': request.session['chat_count'] >= 10,
+            'contador': request.session['chat_count'],
         })
-    
-    # Procesar mensaje enviado por POST (AJAX o normal)
-    if request.method == 'POST' and request.POST.get('mensaje'):
-        mensaje_usuario = request.POST.get('mensaje').strip()
-        if mensaje_usuario:
-            # Guardar mensaje del usuario
-            request.session['chat_messages'].append({'emisor': 'usuario', 'texto': mensaje_usuario})
-            request.session['chat_count'] += 1
-            
-            # Respuesta simple del bot (puedes mejorarla)
-            respuesta_bot = responder_como_bot(mensaje_usuario, contexto)
-            request.session['chat_messages'].append({'emisor': 'bot', 'texto': respuesta_bot})
-            request.session['chat_count'] += 1
-            
-            request.session.modified = True
-            
-            # Si ya superó el límite, marcar bloqueado
-            bloqueado = request.session['chat_count'] >= 10
-            return JsonResponse({
-                'mensaje_usuario': mensaje_usuario,
-                'respuesta_bot': respuesta_bot,
-                'bloqueado': bloqueado,
-                'contador': request.session['chat_count']
-            })
-    
-    # GET: mostrar el chat
+
     return render(request, 'chatbot.html', {
         'mensajes': request.session['chat_messages'],
         'bloqueado': request.session['chat_count'] >= 10,
-        'mensaje_bienvenida': mensaje_bienvenida
+        'mensaje_bienvenida': 'Hola, soy el asistente virtual. ¿En qué puedo ayudarte?',
     })
 
 def responder_como_bot(mensaje, contexto):
     """Genera una respuesta automática del bot según el mensaje y el contexto."""
-    # Lógica simple; puedes mejorarla con IA o respuestas predefinidas
     mensaje_lower = mensaje.lower()
+    indicador = classify_review_indicator(mensaje)
+    if indicador == 'urgent':
+        return (
+            'Lo que compartes requiere apoyo inmediato de una persona. Si estás en '
+            'peligro ahora, acércate a un adulto de confianza o a los servicios de '
+            'emergencia de tu zona. No te quedes a solas; informa cuanto antes al '
+            'personal de orientación de tu unidad educativa.'
+        )
+    if indicador == 'priority':
+        return (
+            'Gracias por contarlo. Lo que describes merece ser escuchado y revisado '
+            'por una persona capacitada. Acércate al personal de orientación o a un '
+            'adulto de confianza de tu unidad educativa.'
+        )
     if 'gracias' in mensaje_lower:
         return "¡De nada! Estoy aquí para ayudarte. Si necesitas algo más, dime."
     elif 'ayuda' in mensaje_lower:
-        return "Puedes contarme cómo te sientes o hacer preguntas sobre tu reporte. Recuerda que este chat es confidencial."
+        return (
+            'Puedes contarme cómo te sientes o hacer preguntas sobre tu reporte. '
+            'Este asistente no reemplaza el apoyo de una persona capacitada.'
+        )
     elif 'triste' in mensaje_lower or 'mal' in mensaje_lower:
         return "Lamento que te sientas así. ¿Quieres hablar con un psicólogo? Puedo ayudarte a solicitar una cita."
     elif 'miedo' in mensaje_lower:
@@ -324,28 +437,32 @@ def api_notificaciones(request):
     ).order_by('-fecha_alerta')[:30]
     
     data = {
-        'count': alertas.count(),
+        'count': AlertaRiesgo.objects.filter(
+            id_usuario_destino=request.user.id_usuario,
+            leida=False,
+            prioridad__gte=4,
+        ).count(),
         'notificaciones': [
             {
                 'id': a.id_alerta,
                 'mensaje': a.mensaje_alerta[:100],
                 'fecha': a.fecha_alerta.strftime('%d/%m/%Y %H:%M'),
                 'prioridad': a.prioridad,
+                'reporte_id': a.id_reporte_id,
             } for a in alertas
         ]
     }
     return JsonResponse(data)
 
 @login_required
+@require_POST
 def marcar_notificaciones_leidas(request):
-    if request.method == 'POST':
-        AlertaRiesgo.objects.filter(
-            id_usuario_destino=request.user.id_usuario,
-            leida=False,
-            prioridad__gte=4
-        ).update(leida=True, fecha_lectura=timezone.now())
-        return JsonResponse({'success': True})
-    return JsonResponse({'error': 'Método no permitido'}, status=405)
+    updated = AlertaRiesgo.objects.filter(
+        id_usuario_destino=request.user.id_usuario,
+        leida=False,
+        prioridad__gte=4
+    ).update(leida=True, fecha_lectura=timezone.now())
+    return JsonResponse({'success': True, 'actualizadas': updated})
 
 class BaseDetailView(DetailView):
     def get_context_data(self, **kwargs):
@@ -373,9 +490,13 @@ def api_analizar_sentimiento(request):
     
     try:
         data = json.loads(request.body)
-        texto = data.get('texto', '')
+        if not isinstance(data, dict):
+            return JsonResponse({'error': 'El cuerpo debe ser un objeto JSON.'}, status=400)
+        texto = data.get('texto')
+        if not isinstance(texto, str):
+            return JsonResponse({'error': 'El campo "texto" debe ser una cadena.'}, status=400)
         resultado = analizar_sentimiento(texto)
         return JsonResponse(resultado)
-    except Exception as e:
-        return JsonResponse({'error': str(e)}, status=400)
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return JsonResponse({'error': 'El cuerpo de la solicitud no contiene JSON válido.'}, status=400)
     

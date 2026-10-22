@@ -1,4 +1,7 @@
+import importlib
+
 import pytest
+from django.db import connection
 from django.contrib.auth import get_user_model
 from django.test import Client
 from selenium import webdriver
@@ -22,41 +25,62 @@ def django_db_setup(django_db_setup, django_db_blocker):
     No se hace nada adicional, porque la BD de pruebas ya está
     poblada desde la plantilla.
     """
-    pass
+    with django_db_blocker.unblock():
+        with connection.cursor() as cursor:
+            for table in ('rol', 'frecuencia', 'nivel', 'nivel_riesgo'):
+                cursor.execute(
+                    f'ALTER TABLE {table} ADD COLUMN IF NOT EXISTS activo BOOLEAN NOT NULL DEFAULT TRUE'
+                )
+            active_risk_migration = importlib.import_module(
+                'reportes.migrations.0005_active_risk_calculation'
+            )
+            cursor.execute(active_risk_migration.FORWARD_SQL)
 
 # ===================== Fixtures de usuarios =====================
 @pytest.fixture
 def admin_user(django_db_setup):
     User = get_user_model()
     rol = Rol.objects.get(nombre_rol='Administrador')
-    return User.objects.create_user(
+    user, _ = User.objects.get_or_create(
         correo='admin_test@example.com',
-        nombres='AdminTest',
-        password='admin123',
-        id_rol=rol
+        defaults={'nombres': 'AdminTest', 'id_rol': rol},
     )
+    user.nombres = 'AdminTest'
+    user.id_rol = rol
+    user.estado = True
+    user.set_password('admin123')
+    user.save(update_fields=['nombres', 'id_rol', 'estado', 'password'])
+    return user
 
 @pytest.fixture
 def director_user(django_db_setup):
     User = get_user_model()
     rol = Rol.objects.get(nombre_rol='Director')
-    return User.objects.create_user(
+    user, _ = User.objects.get_or_create(
         correo='director_test@example.com',
-        nombres='DirectorTest',
-        password='director123',
-        id_rol=rol
+        defaults={'nombres': 'DirectorTest', 'id_rol': rol},
     )
+    user.nombres = 'DirectorTest'
+    user.id_rol = rol
+    user.estado = True
+    user.set_password('director123')
+    user.save(update_fields=['nombres', 'id_rol', 'estado', 'password'])
+    return user
 
 @pytest.fixture
 def psicologo_user(django_db_setup):
     User = get_user_model()
     rol = Rol.objects.get(nombre_rol='Psicologo')
-    return User.objects.create_user(
+    user, _ = User.objects.get_or_create(
         correo='psicologo_test@example.com',
-        nombres='PsicologoTest',
-        password='psico123',
-        id_rol=rol
+        defaults={'nombres': 'PsicologoTest', 'id_rol': rol},
     )
+    user.nombres = 'PsicologoTest'
+    user.id_rol = rol
+    user.estado = True
+    user.set_password('psico123')
+    user.save(update_fields=['nombres', 'id_rol', 'estado', 'password'])
+    return user
 
 @pytest.fixture
 def admin_client(admin_user):

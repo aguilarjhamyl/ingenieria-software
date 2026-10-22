@@ -1,0 +1,134 @@
+{% extends 'base-dashboard.html' %}
+{% load static %}
+
+{% block title %}{{ page_title }} | Panel{% endblock %}
+
+{% block extra_css %}
+<style>
+    .insights-page {
+        --insights-line: rgba(148,163,184,.15);
+        --insights-muted: #91a4bd;
+        padding: clamp(.25rem, 1.4vw, 1rem);
+        color: #eaf1fc;
+    }
+    .insights-hero, .insights-card, .insights-table-panel {
+        border: 1px solid var(--insights-line);
+        border-radius: 20px;
+        background: radial-gradient(ellipse at 95% 0, rgba(96,165,250,.12), transparent 36%), linear-gradient(145deg,#172438,#111a29);
+        box-shadow: 0 16px 42px rgba(0,0,0,.2), inset 0 1px rgba(255,255,255,.035);
+    }
+    .insights-hero { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:clamp(1.25rem,3vw,2rem); margin-bottom:1rem; }
+    .insights-kicker { color:#69e4d0; font-size:.7rem; font-weight:800; letter-spacing:.14em; text-transform:uppercase; }
+    .insights-title { margin:.45rem 0; font-size:clamp(1.5rem,3vw,2.1rem); font-weight:800; letter-spacing:-.04em; }
+    .insights-description { max-width:720px; margin:0; color:var(--insights-muted); line-height:1.65; }
+    .insights-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:.8rem; margin-bottom:1rem; }
+    .insights-card { min-height:112px; padding:1rem 1.15rem; }
+    .insights-card-icon { float:right; color:var(--card-color); }
+    .insights-card-label { color:var(--insights-muted); font-size:.68rem; font-weight:750; letter-spacing:.075em; text-transform:uppercase; }
+    .insights-card-value { margin-top:.5rem; font-size:1.8rem; font-weight:800; line-height:1; }
+    .insights-table-panel { overflow:hidden; }
+    .insights-toolbar { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:1rem 1.15rem; border-bottom:1px solid var(--insights-line); }
+    .insights-toolbar h2 { margin:0; font-size:1rem; font-weight:750; }
+    .insights-count { margin:.25rem 0 0; color:var(--insights-muted); font-size:.78rem; }
+    .insights-search { width:min(330px,42vw); min-height:42px; padding:.55rem .8rem; border:1px solid rgba(148,163,184,.22); border-radius:12px; outline:0; background:#0e1725; color:#eaf1fc; }
+    .insights-search:focus { border-color:#54cbb8; box-shadow:0 0 0 3px rgba(84,203,184,.12); }
+    .insights-table-wrap { overflow-x:auto; }
+    .insights-table { width:100%; min-width:720px; border-collapse:collapse; }
+    .insights-table th { padding:.85rem 1rem; color:#8fa4c0; background:rgba(8,15,26,.48); font-size:.68rem; letter-spacing:.075em; text-align:left; text-transform:uppercase; white-space:nowrap; }
+    .insights-table td { padding:.9rem 1rem; border-top:1px solid rgba(148,163,184,.1); vertical-align:middle; }
+    .insights-table tbody tr:hover { background:rgba(88,135,193,.08); }
+    .insights-risk { display:inline-flex; padding:.3rem .6rem; border:1px solid var(--insights-line); border-radius:999px; color:#dce8f6; font-size:.75rem; white-space:nowrap; }
+    .insights-link { color:#69e4d0; text-decoration:none; }
+    .insights-link:hover { color:white; }
+    .insights-empty { padding:3rem 1rem!important; color:var(--insights-muted); text-align:center; }
+    .insights-disclaimer { margin:.8rem 0 0; color:#8295ae; font-size:.76rem; }
+    @media(max-width:650px) {
+        .insights-hero { align-items:flex-start; flex-direction:column; }
+        .insights-toolbar { align-items:stretch; flex-direction:column; }
+        .insights-search { width:100%; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+{{ rows|json_script:"insights-row-data" }}
+{{ columns|json_script:"insights-column-data" }}
+<main id="insights-app" class="insights-page">
+    <header class="insights-hero">
+        <div>
+            <span class="insights-kicker"><i class="fas fa-chart-line me-1" aria-hidden="true"></i> Centro de información</span>
+            <h1 class="insights-title">{{ page_title }}</h1>
+            <p class="insights-description">{{ page_subtitle }}</p>
+        </div>
+        <a href="{% url 'dashboard' %}" class="btn btn-outline-accent"><i class="fas fa-arrow-left me-2" aria-hidden="true"></i>Volver al panel</a>
+    </header>
+
+    <section class="insights-cards" aria-label="Indicadores">
+        {% for card in summary_cards %}
+        <article class="insights-card" style="--card-color:{{ card.color }}">
+            <i class="insights-card-icon fas {{ card.icon }}" aria-hidden="true"></i>
+            <div class="insights-card-label">{{ card.label }}</div>
+            <div class="insights-card-value">{{ card.value }}</div>
+        </article>
+        {% endfor %}
+    </section>
+
+    <section class="insights-table-panel">
+        <div class="insights-toolbar">
+            <div>
+                <h2>Registros del sistema</h2>
+                <p class="insights-count">[[ visibleRows.length ]] de [[ rows.length ]] registros · filtrado instantáneo</p>
+            </div>
+            <input class="insights-search" type="search" v-model.trim="search" placeholder="Buscar en los registros..." aria-label="Buscar en los registros">
+        </div>
+        <div class="insights-table-wrap">
+            <table class="insights-table">
+                <thead><tr><th v-for="column in columns" :key="column.key">[[ column.label ]]</th><th>Detalle</th></tr></thead>
+                <tbody>
+                    <tr v-for="row in visibleRows" :key="row.id">
+                        <td v-for="column in columns" :key="column.key">
+                            <span v-if="column.key === 'riesgo'" class="insights-risk">[[ row[column.key] ]]</span>
+                            <span v-else>[[ row[column.key] ]]</span>
+                        </td>
+                        <td><a v-if="row.detail_url" class="insights-link" :href="row.detail_url" :aria-label="'Ver detalle de ' + (row.estudiante || row.estado || 'registro')"><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i> Abrir</a><span v-else class="text-white-50">—</span></td>
+                    </tr>
+                    <tr v-if="visibleRows.length === 0"><td class="insights-empty" :colspan="columns.length + 1">{{ empty_message }}</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    {% if 'análisis' in page_title %}
+    <p class="insights-disclaimer"><i class="fas fa-circle-info me-1" aria-hidden="true"></i>Las sesiones faciales se muestran como observaciones técnicas. No son diagnósticos ni evaluaciones emocionales o de riesgo.</p>
+    {% endif %}
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    (() => {
+        const root = document.getElementById('insights-app');
+        const rowsElement = document.getElementById('insights-row-data');
+        const columnsElement = document.getElementById('insights-column-data');
+        if (!root || !rowsElement || !columnsElement || !window.Vue) return;
+
+        Vue.createApp({
+            delimiters: ['[[', ']]'],
+            data: () => ({
+                rows: JSON.parse(rowsElement.textContent),
+                columns: JSON.parse(columnsElement.textContent),
+                search: ''
+            }),
+            computed: {
+                visibleRows() {
+                    const query = this.search.toLocaleLowerCase();
+                    return this.rows.filter((row) =>
+                        Object.values(row).some((value) =>
+                            String(value ?? '').toLocaleLowerCase().includes(query)
+                        )
+                    );
+                }
+            }
+        }).mount(root);
+    })();
+</script>
+{% endblock %}

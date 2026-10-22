@@ -40,3 +40,13 @@ backend/settings_local.py
 # Bases de datos
 *.sqlite3
 *.db
+# Exportaciones locales de bases de datos
+sis_psicoemocional_uepc_v2.sql
+sis_psicoemocional_uepc_v2_no_vector.sql
+
+# Copias de seguridad locales
+*.backup
+*.backup-*
+
+# Respaldo local de la base de datos
+backup_v2_actual.sql

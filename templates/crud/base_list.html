@@ -129,6 +129,50 @@
         background-color: red;
         color: white;
     }
+    .button-toggle {
+        min-height: 34px;
+        padding: 0.35rem 0.7rem;
+        border: 1px solid #00b294;
+        border-radius: 999px;
+        background: transparent;
+        color: #00b294;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.4rem;
+        font: inherit;
+        font-size: 0.8rem;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 0.2s, color 0.2s;
+    }
+    .button-toggle:hover {
+        background: #00b294;
+        color: #0b0f13;
+    }
+    .button-toggle.is-active {
+        border-color: #f59e0b;
+        color: #f59e0b;
+    }
+    .button-toggle.is-active:hover {
+        background: #f59e0b;
+        color: #0b0f13;
+    }
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        border-radius: 999px;
+        padding: 0.25rem 0.55rem;
+        background: rgba(0, 178, 148, 0.15);
+        color: #5eead4;
+        white-space: nowrap;
+        font-size: 0.8rem;
+    }
+    .status-badge.is-inactive {
+        background: rgba(148, 163, 184, 0.16);
+        color: #cbd5e1;
+    }
 
     /* ===== BADGES DE RIESGO (colores) ===== */
     .badge-riesgo {
@@ -234,7 +278,7 @@
                     {% for field in fields_display %}
                         <th>{{ field }}</th>
                     {% endfor %}
-                    <th class="accion">Acción</th>
+                    <th class="accion">{% if toggle_url %}Cambiar estado{% else %}Acción{% endif %}</th>
                 </tr>
             </thead>
             <tbody>
@@ -243,8 +287,13 @@
                     {% for field, value in obj.items %}
                         {% if field != 'pk' %}
                         <td>
-                            {# Si el campo es "Riesgo", aplicar el filtro de badge #}
-                            {% if field == 'Riesgo' %}
+                            {% if field == 'Activo' and toggle_url %}
+                                {% if value %}
+                                    <span class="status-badge"><i class="fas fa-circle-check" aria-hidden="true"></i> Activo</span>
+                                {% else %}
+                                    <span class="status-badge is-inactive"><i class="fas fa-circle-minus" aria-hidden="true"></i> Inactivo</span>
+                                {% endif %}
+                            {% elif field == 'Riesgo' %}
                                 {{ value|risk_badge }}
                             {% else %}
                                 {{ value|default:"—" }}
@@ -253,17 +302,31 @@
                         {% endif %}
                     {% endfor %}
                     <td class="accion">
-                        {% if view_url_detail %}
+                        {% if toggle_url %}
+                        <form method="post" action="{% url toggle_url obj.pk %}" class="d-inline">
+                            {% csrf_token %}
+                            {% if obj.Activo %}
+                            <button type="submit" class="button-toggle is-active" aria-label="Desactivar {{ model_name }} #{{ obj.pk }}">
+                                <i class="fas fa-toggle-on" aria-hidden="true"></i> Desactivar
+                            </button>
+                            {% else %}
+                            <button type="submit" class="button-toggle" aria-label="Activar {{ model_name }} #{{ obj.pk }}">
+                                <i class="fas fa-toggle-off" aria-hidden="true"></i> Activar
+                            </button>
+                            {% endif %}
+                        </form>
+                        {% endif %}
+                        {% if not toggle_url and view_url_detail %}
                         <a href="{% url view_url_detail obj.pk %}" class="button button-ver" title="Ver">
                             <i class="fas fa-file-alt"></i>
                         </a>
                         {% endif %}
-                        {% if view_url_update %}
+                        {% if not toggle_url and view_url_update %}
                         <a href="{% url view_url_update obj.pk %}" class="button button-editar" title="Editar">
                             <i class="fas fa-edit"></i>
                         </a>
                         {% endif %}
-                        {% if view_url_delete %}
+                        {% if not toggle_url and view_url_delete %}
                         <a href="{% url view_url_delete obj.pk %}" class="button button-eliminar" title="Eliminar">
                             <i class="fas fa-trash"></i>
                         </a>

@@ -1,11 +1,14 @@
 # reportes/models.py
 from django.db import models
 from django.contrib.postgres.fields import ArrayField
+from django.db.models import Case, CharField, F, Value, When
+from django.db.models.functions import Cast, Concat
 
 class Nivel(models.Model):
     id_nivel = models.AutoField(primary_key=True)
     nombre_nivel = models.CharField(unique=True, max_length=50)
     descripcion = models.CharField(max_length=255, blank=True, null=True)  # ← campo faltante
+    activo = models.BooleanField(default=True)
     fecha_creacion = models.DateTimeField(auto_now_add=True)
     fecha_modificacion = models.DateTimeField(auto_now=True)
 
@@ -21,7 +24,41 @@ class Curso(models.Model):
     id_nivel = models.ForeignKey(Nivel, on_delete=models.CASCADE, db_column='id_nivel')
     nro_grado = models.IntegerField()
     paralelo = models.CharField(max_length=2)
-    nombre_completo = models.CharField(max_length=50, blank=True, null=True, editable=False)
+    activo = models.BooleanField(default=True)
+    nombre_completo = models.GeneratedField(
+        expression=Case(
+            When(
+                id_nivel=1,
+                then=Concat(
+                    Value('Primaria '),
+                    Cast(F('nro_grado'), output_field=CharField()),
+                    Value('° "'),
+                    F('paralelo'),
+                    Value('"'),
+                ),
+            ),
+            When(
+                id_nivel=2,
+                then=Concat(
+                    Value('Secundaria '),
+                    Cast(F('nro_grado'), output_field=CharField()),
+                    Value('° "'),
+                    F('paralelo'),
+                    Value('"'),
+                ),
+            ),
+            default=Concat(
+                Value('Curso '),
+                Cast(F('nro_grado'), output_field=CharField()),
+                Value('° "'),
+                F('paralelo'),
+                Value('"'),
+            ),
+            output_field=CharField(max_length=50),
+        ),
+        output_field=CharField(max_length=50),
+        db_persist=True,
+    )
 
     class Meta:
         managed = False
@@ -41,7 +78,6 @@ class TipoIncidente(models.Model):
     descripcion = models.TextField(blank=True, null=True)
     nivel_riesgo_base = models.IntegerField(default=0)   # ← campo faltante
     categoria = models.CharField(max_length=50, blank=True, null=True)
-    palabras_clave = models.JSONField(default=list, blank=True)  # array text
     activo = models.BooleanField(default=True)
     fecha_creacion = models.DateTimeField(auto_now_add=True)
     fecha_modificacion = models.DateTimeField(auto_now=True)
@@ -59,6 +95,7 @@ class Frecuencia(models.Model):
     nombre_frecuencia = models.CharField(unique=True, max_length=50)
     descripcion = models.CharField(max_length=100, blank=True, null=True)
     ponderacion = models.IntegerField(default=0)
+    activo = models.BooleanField(default=True)
     fecha_creacion = models.DateTimeField(auto_now_add=True)
     fecha_modificacion = models.DateTimeField(auto_now=True)
 
@@ -74,6 +111,7 @@ class NivelRiesgo(models.Model):
     requiere_accion_inmediata = models.BooleanField(default=False)
     puntaje_minimo = models.IntegerField(default=0)
     puntaje_maximo = models.IntegerField(default=100)
+    activo = models.BooleanField(default=True)
 
     class Meta:
         managed = False

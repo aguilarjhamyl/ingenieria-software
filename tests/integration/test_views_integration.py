@@ -1,6 +1,7 @@
 import pytest
 from django.test import Client
 from django.urls import reverse
+from django.utils import timezone
 from reportes.models import Nivel, Curso, TipoIncidente, Frecuencia, ReporteIncidenteEscolar
 
 @pytest.mark.django_db
@@ -19,7 +20,9 @@ def test_full_report_creation_flow():
         'tipo_incidente': tipo.id_tipo_incidente,
         'frecuencia': frecuencia.nombre_frecuencia,
         'lugar': 'Patio',
-        'fecha_hora': '2025-01-01T10:00',
+        'fecha_hora': timezone.make_aware(
+            __import__('datetime').datetime(2025, 1, 1, 10, 0)
+        ).isoformat(timespec='minutes'),
         'titulo': 'Incidente de prueba',
         'descripcion': 'Descripción previa'
     }

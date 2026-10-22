@@ -425,6 +425,7 @@
         </a>
 
         <!-- Reportes -->
+        {% if user.id_rol.nombre_rol == 'Director' or user.id_rol.nombre_rol == 'Administrador' or user.id_rol.nombre_rol == 'Psicologo' %}
         <div class="accordion-custom">
             <div class="accordion-item-custom">
                 <div class="accordion-header-custom">
@@ -439,16 +440,17 @@
                 <div class="accordion-panel-custom" data-panel="reportes">
                     <div class="accordion-body-custom">
                         <ul class="submenu-list">
-                            <li class="submenu-item"><a class="submenu-link" href="#"><i class="fas fa-list"></i>Listar reportes</a></li>
-                            <li class="submenu-item"><a class="submenu-link" href="#"><i class="fas fa-chart-simple"></i>Reportes por riesgo</a></li>
+                            <li class="submenu-item"><a class="submenu-link" href="{% url 'dashboard_reportes' %}"><i class="fas fa-list"></i>Listar reportes</a></li>
+                            <li class="submenu-item"><a class="submenu-link" href="{% url 'dashboard_reportes_riesgo' %}"><i class="fas fa-chart-simple"></i>Reportes por riesgo</a></li>
                         </ul>
                     </div>
                 </div>
             </div>
         </div>
+        {% endif %}
 
-        <!-- Alertas (Directores y Administradores) -->
-        {% if user.id_rol.nombre_rol == 'Director' or user.id_rol.nombre_rol == 'Administrador' %}
+        <!-- Alertas para el personal autorizado -->
+        {% if user.id_rol.nombre_rol == 'Director' or user.id_rol.nombre_rol == 'Administrador' or user.id_rol.nombre_rol == 'Psicologo' %}
         <div class="accordion-custom">
             <div class="accordion-item-custom">
                 <div class="accordion-header-custom">
@@ -493,7 +495,8 @@
                 <div class="accordion-panel-custom" data-panel="facial">
                     <div class="accordion-body-custom">
                         <ul class="submenu-list">
-                            <li class="submenu-item"><a class="submenu-link" href="#"><i class="fas fa-chart-line"></i>Historial de análisis</a></li>
+                            <li class="submenu-item"><a class="submenu-link" href="{% url 'analisis_facial_ia' %}"><i class="fas fa-video"></i>Nuevo análisis</a></li>
+                            <li class="submenu-item"><a class="submenu-link" href="{% url 'dashboard_historial_analisis' %}"><i class="fas fa-clock-rotate-left"></i>Historial de análisis</a></li>
                         </ul>
                     </div>
                 </div>
@@ -522,8 +525,8 @@
                 <div class="accordion-panel-custom" data-panel="casos">
                     <div class="accordion-body-custom">
                         <ul class="submenu-list">
-                            <li class="submenu-item"><a class="submenu-link" href="#"><i class="fas fa-spinner"></i>Casos activos</a></li>
-                            <li class="submenu-item"><a class="submenu-link" href="#"><i class="fas fa-clock"></i>Historial de seguimiento</a></li>
+                            <li class="submenu-item"><a class="submenu-link" href="{% url 'dashboard_casos_activos' %}"><i class="fas fa-spinner"></i>Casos activos</a></li>
+                            <li class="submenu-item"><a class="submenu-link" href="{% url 'dashboard_historial_seguimientos' %}"><i class="fas fa-clock"></i>Historial de seguimiento</a></li>
                         </ul>
                     </div>
                 </div>
@@ -579,11 +582,13 @@
         <i class="fas fa-tachometer-alt"></i>
         <span>Inicio</span>
     </a>
+    {% if user.id_rol.nombre_rol == 'Director' or user.id_rol.nombre_rol == 'Administrador' or user.id_rol.nombre_rol == 'Psicologo' %}
     <a href="javascript:void(0)" class="bottom-nav-item" data-mobile-menu="reportes">
         <i class="fas fa-file-alt"></i>
         <span>Reportes</span>
     </a>
-    {% if user.id_rol.nombre_rol == 'Director' or user.id_rol.nombre_rol == 'Administrador' %}
+    {% endif %}
+    {% if user.id_rol.nombre_rol == 'Director' or user.id_rol.nombre_rol == 'Administrador' or user.id_rol.nombre_rol == 'Psicologo' %}
     <a href="javascript:void(0)" class="bottom-nav-item" data-mobile-menu="alertas">
         <i class="fas fa-bell"></i>
         <span>Alertas</span>
@@ -689,9 +694,9 @@
         // ========== MENÚ MÓVIL ==========
         const mobileMenus = {
             reportes: [
-                { href: "#", icon: "fas fa-list", text: "Listar reportes" },
+                { href: "{% url 'dashboard_reportes' %}", icon: "fas fa-list", text: "Listar reportes" },
                 { href: "{% url 'reporte_incidente_escolar' %}", icon: "fas fa-plus", text: "Nuevo reporte" },
-                { href: "#", icon: "fas fa-chart-simple", text: "Reportes por riesgo" }
+                { href: "{% url 'dashboard_reportes_riesgo' %}", icon: "fas fa-chart-simple", text: "Reportes por riesgo" }
             ],
             alertas: [
                 { href: "{% url 'alertas:alertas_no_leidas' %}", icon: "fas fa-envelope-open", text: "Alertas no leídas" },
@@ -699,11 +704,11 @@
             ],
             facial: [
                 { href: "{% url 'analisis_facial_ia' %}", icon: "fas fa-video", text: "Nuevo análisis en vivo" },
-                { href: "#", icon: "fas fa-chart-line", text: "Historial de análisis" }
+                { href: "{% url 'dashboard_historial_analisis' %}", icon: "fas fa-chart-line", text: "Historial de análisis" }
             ],
             casos: [
-                { href: "#", icon: "fas fa-spinner", text: "Casos activos" },
-                { href: "#", icon: "fas fa-clock", text: "Historial de seguimiento" }
+                { href: "{% url 'dashboard_casos_activos' %}", icon: "fas fa-spinner", text: "Casos activos" },
+                { href: "{% url 'dashboard_historial_seguimientos' %}", icon: "fas fa-clock", text: "Historial de seguimiento" }
             ],
             admin: [
                 { href: "{% url 'usuarios:rol_list' %}", icon: "fas fa-tags", text: "Roles" },
@@ -726,14 +731,9 @@
             
             items.forEach(item => {
                 const link = document.createElement('a');
-                link.href = item.href === '#' ? 'javascript:void(0)' : item.href;
+                link.href = item.href;
                 link.className = 'list-group-item list-group-item-action';
                 link.innerHTML = `<i class="${item.icon}"></i>${item.text}`;
-                link.addEventListener('click', function(e) {
-                    if (link.href === 'javascript:void(0)' || link.href === '#') {
-                        e.preventDefault();
-                    }
-                });
                 modalBody.appendChild(link);
             });
             

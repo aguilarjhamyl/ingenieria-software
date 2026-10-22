@@ -1,11 +1,14 @@
 # ===================== IMPORTS =====================
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView, DetailView
 from django.shortcuts import render
+import csv
 from django.http import HttpResponse
 from django.db.models import Count
 from django.utils import timezone
 from django.views import View
+from django.contrib import messages
+from django.shortcuts import get_object_or_404, redirect
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from core.mixins import AdminRequiredMixin, DetailViewWithFieldsMixin
 from core.models import EstadoGeneral
@@ -15,7 +18,7 @@ from analisis_facial.models import AnalisisFacialIa as AnalisisFacialIA
 
 from .models import (
     TipoIncidente, Frecuencia, NivelRiesgo, Nivel, Curso,
-    ReporteIncidenteEscolar
+    ReporteIncidenteEscolar, DetalleIncidenteEscolar
 )
 
 # ReportLab para PDF
@@ -54,6 +57,7 @@ class TipoIncidenteListView(AdminRequiredMixin, ListView):
         context['view_url_detail'] = 'reportes:tipoincidente_detail'
         context['view_url_update'] = 'reportes:tipoincidente_update'
         context['view_url_delete'] = 'reportes:tipoincidente_delete'
+        context['toggle_url'] = 'reportes:tipoincidente_toggle'
         objects = []
         for obj in context['object_list']:
             objects.append({
@@ -62,21 +66,21 @@ class TipoIncidenteListView(AdminRequiredMixin, ListView):
                 'Nombre': obj.nombre,
                 'Nivel base': obj.nivel_riesgo_base,
                 'Categoría': obj.categoria or '-',
-                'Activo': 'Sí' if obj.activo else 'No'
+                'Activo': obj.activo
             })
         context['objects_with_fields'] = objects
         return context
 
 class TipoIncidenteCreateView(AdminRequiredMixin, CreateView):
     model = TipoIncidente
-    fields = ['nombre', 'descripcion', 'nivel_riesgo_base', 'categoria', 'palabras_clave', 'activo']
+    fields = ['nombre', 'descripcion', 'nivel_riesgo_base', 'categoria', 'palabras_clave']
     template_name = 'crud/base_form.html'
     success_url = reverse_lazy('reportes:tipoincidente_list')
     extra_context = {'title': 'Nuevo Tipo de Incidente', 'list_url': 'reportes:tipoincidente_list'}
 
 class TipoIncidenteUpdateView(AdminRequiredMixin, UpdateView):
     model = TipoIncidente
-    fields = ['nombre', 'descripcion', 'nivel_riesgo_base', 'categoria', 'palabras_clave', 'activo']
+    fields = ['nombre', 'descripcion', 'nivel_riesgo_base', 'categoria', 'palabras_clave']
     template_name = 'crud/base_form.html'
     success_url = reverse_lazy('reportes:tipoincidente_list')
     extra_context = {'title': 'Editar Tipo de Incidente', 'list_url': 'reportes:tipoincidente_list'}
@@ -96,6 +100,30 @@ class TipoIncidenteDetailView(AdminRequiredMixin, DetailViewWithFieldsMixin, Det
         context['list_url'] = 'reportes:tipoincidente_list'
         return context
 
+class CatalogToggleActiveView(AdminRequiredMixin, View):
+    model = None
+    list_url = None
+    label = 'Registro'
+    protect_last_active = False
+
+    def post(self, request, pk):
+        item = get_object_or_404(self.model, pk=pk)
+        if item.activo and self.protect_last_active:
+            if self.model.objects.filter(activo=True).count() <= 1:
+                messages.error(request, f'Debe permanecer al menos un {self.label} activo.')
+                return redirect(self.list_url)
+
+        item.activo = not item.activo
+        item.save(update_fields=['activo'])
+        estado = 'activado' if item.activo else 'desactivado'
+        messages.success(request, f'{self.label} {estado} correctamente.')
+        return redirect(self.list_url)
+
+class TipoIncidenteToggleActiveView(CatalogToggleActiveView):
+    model = TipoIncidente
+    list_url = 'reportes:tipoincidente_list'
+    label = 'El tipo de incidente'
+
 # ===================== FRECUENCIA =====================
 class FrecuenciaListView(AdminRequiredMixin, ListView):
     model = Frecuencia
@@ -106,16 +134,20 @@ class FrecuenciaListView(AdminRequiredMixin, ListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['model_name'] = 'Frecuencias'
-        context['fields_display'] = ['ID', 'Nombre', 'Ponderación']
-        context['view_url_detail'] = 'reportes:frecuencia_detail'   # solo detalle
-        # NO incluyas url_create, view_url_update, view_url_delete
+        context['fields_display'] = ['ID', 'Nombre', 'Ponderación', 'Activo']
+        context['url_create'] = reverse_lazy('reportes:frecuencia_create')
+        context['view_url_detail'] = 'reportes:frecuencia_detail'
+        context['view_url_update'] = 'reportes:frecuencia_update'
+        context['view_url_delete'] = 'reportes:frecuencia_delete'
+        context['toggle_url'] = 'reportes:frecuencia_toggle'
         objects = []
         for obj in context['object_list']:
             objects.append({
                 'pk': obj.pk,
                 'ID': obj.id_frecuencia,
                 'Nombre': obj.nombre_frecuencia,
-                'Ponderación': obj.ponderacion
+                'Ponderación': obj.ponderacion,
+                'Activo': obj.activo,
             })
         context['objects_with_fields'] = objects
         return context
@@ -148,6 +180,11 @@ class FrecuenciaDetailView(AdminRequiredMixin, DetailViewWithFieldsMixin, Detail
         context = super().get_context_data(**kwargs)
         context['list_url'] = 'reportes:frecuencia_list'
         return context
+
+class FrecuenciaToggleActiveView(CatalogToggleActiveView):
+    model = Frecuencia
+    list_url = 'reportes:frecuencia_list'
+    label = 'La frecuencia'
     
 class DetailViewWithListUrlMixin:
     list_url = None
@@ -161,18 +198,40 @@ class DetailViewWithListUrlMixin:
 # ===================== NIVEL RIESGO =====================
 class NivelRiesgoListView(AdminRequiredMixin, ListView):
     model = NivelRiesgo
-    template_name = 'crud/base_list.html'
+    template_name = 'reportes/nivelriesgo_list.html'
     paginate_by = 10
     ordering = ['id_riesgo']   # ← añade esta línea
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        riesgos = context['object_list']
         context['model_name'] = 'Niveles de Riesgo'
-        context['fields_display'] = ['ID', 'Nombre', 'Color', 'Número', 'Acción Inmediata', 'Puntaje']
-        context['view_url_detail'] = 'reportes:nivelriesgo_detail'   # solo detalle
-        # NO incluyas url_create, view_url_update, view_url_delete
+        context['fields_display'] = ['ID', 'Nombre', 'Color', 'Número', 'Acción Inmediata', 'Puntaje', 'Activo']
+        context['toggle_url'] = 'reportes:nivelriesgo_toggle'
+        context['niveles_riesgo'] = [
+            {
+                'id': riesgo.pk,
+                'nombre': riesgo.nombre_riesgo,
+                'color': riesgo.color_riesgo,
+                'numero': riesgo.nro_riesgo,
+                'puntaje': f'{riesgo.puntaje_minimo}–{riesgo.puntaje_maximo}',
+                'activo': riesgo.activo,
+                'accion_inmediata': riesgo.requiere_accion_inmediata,
+                'toggle_url': reverse(
+                    'reportes:nivelriesgo_toggle',
+                    kwargs={'pk': riesgo.pk},
+                ),
+            }
+            for riesgo in riesgos
+        ]
+        context['total_niveles_riesgo'] = NivelRiesgo.objects.count()
+        context['niveles_riesgo_activos'] = NivelRiesgo.objects.filter(activo=True).count()
+        context['niveles_riesgo_urgentes'] = NivelRiesgo.objects.filter(
+            activo=True,
+            requiere_accion_inmediata=True,
+        ).count()
         objects = []
-        for obj in context['object_list']:
+        for obj in riesgos:
             objects.append({
                 'pk': obj.pk,
                 'ID': obj.id_riesgo,
@@ -180,10 +239,17 @@ class NivelRiesgoListView(AdminRequiredMixin, ListView):
                 'Color': obj.color_riesgo,
                 'Número': obj.nro_riesgo,
                 'Acción Inmediata': 'Sí' if obj.requiere_accion_inmediata else 'No',
-                'Puntaje': f"{obj.puntaje_minimo}-{obj.puntaje_maximo}"
+                'Puntaje': f"{obj.puntaje_minimo}-{obj.puntaje_maximo}",
+                'Activo': obj.activo,
             })
         context['objects_with_fields'] = objects
         return context
+
+class NivelRiesgoToggleActiveView(CatalogToggleActiveView):
+    model = NivelRiesgo
+    list_url = 'reportes:nivelriesgo_list'
+    label = 'el nivel de riesgo'
+    protect_last_active = True
 
 class NivelRiesgoCreateView(AdminRequiredMixin, CreateView):
     model = NivelRiesgo
@@ -224,21 +290,25 @@ class NivelListView(AdminRequiredMixin, ListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['model_name'] = 'Niveles Educativos'
-        context['fields_display'] = ['ID', 'Nombre', 'Descripción']
-        context['url_create'] = reverse_lazy('reportes:nivel_create')
-        context['view_url_detail'] = 'reportes:nivel_detail'
-        context['view_url_update'] = 'reportes:nivel_update'
-        context['view_url_delete'] = 'reportes:nivel_delete'
+        context['fields_display'] = ['ID', 'Nombre', 'Descripción', 'Activo']
+        context['toggle_url'] = 'reportes:nivel_toggle'
         objects = []
         for obj in context['object_list']:
             objects.append({
                 'pk': obj.pk,
                 'ID': obj.id_nivel,
                 'Nombre': obj.nombre_nivel,
-                'Descripción': obj.descripcion or '-'
+                'Descripción': obj.descripcion or '-',
+                'Activo': obj.activo,
             })
         context['objects_with_fields'] = objects
         return context
+
+class NivelToggleActiveView(CatalogToggleActiveView):
+    model = Nivel
+    list_url = 'reportes:nivel_list'
+    label = 'el nivel educativo'
+    protect_last_active = True
 
 class NivelCreateView(AdminRequiredMixin, CreateView):
     model = Nivel
@@ -274,11 +344,9 @@ class CursoListView(AdminRequiredMixin, ListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['model_name'] = 'Cursos'
-        context['fields_display'] = ['ID', 'Nivel', 'Grado', 'Paralelo', 'Nombre completo']
+        context['fields_display'] = ['ID', 'Nivel', 'Grado', 'Paralelo', 'Nombre completo', 'Activo']
         context['url_create'] = reverse_lazy('reportes:curso_create')
-        context['view_url_detail'] = 'reportes:curso_detail'
-        context['view_url_update'] = 'reportes:curso_update'
-        context['view_url_delete'] = 'reportes:curso_delete'
+        context['toggle_url'] = 'reportes:curso_toggle'
         objects = []
         for obj in context['object_list']:
             objects.append({
@@ -287,7 +355,8 @@ class CursoListView(AdminRequiredMixin, ListView):
                 'Nivel': obj.id_nivel.nombre_nivel if obj.id_nivel else '-',
                 'Grado': obj.nro_grado,
                 'Paralelo': obj.paralelo,
-                'Nombre completo': obj.nombre_completo
+                'Nombre completo': obj.nombre_completo,
+                'Activo': obj.activo,
             })
         context['objects_with_fields'] = objects
         return context
@@ -299,12 +368,25 @@ class CursoCreateView(AdminRequiredMixin, CreateView):
     success_url = reverse_lazy('reportes:curso_list')
     extra_context = {'title': 'Nuevo Curso', 'list_url': 'reportes:curso_list'}
 
+    def get_form(self, form_class=None):
+        form = super().get_form(form_class)
+        form.fields['id_nivel'].queryset = Nivel.objects.filter(activo=True)
+        return form
+
 class CursoUpdateView(AdminRequiredMixin, UpdateView):
     model = Curso
     fields = ['id_nivel', 'nro_grado', 'paralelo']
     template_name = 'crud/base_form.html'
     success_url = reverse_lazy('reportes:curso_list')
     extra_context = {'title': 'Editar Curso', 'list_url': 'reportes:curso_list'}
+
+    def get_form(self, form_class=None):
+        form = super().get_form(form_class)
+        niveles = Nivel.objects.filter(activo=True)
+        if self.object and self.object.id_nivel_id:
+            niveles = niveles | Nivel.objects.filter(pk=self.object.id_nivel_id)
+        form.fields['id_nivel'].queryset = niveles.distinct()
+        return form
 
 class CursoDeleteView(AdminRequiredMixin, DeleteView):
     model = Curso
@@ -321,6 +403,11 @@ class CursoDetailView(AdminRequiredMixin, DetailViewWithFieldsMixin, DetailView)
         context['list_url'] = 'reportes:curso_list'
         return context
 
+class CursoToggleActiveView(CatalogToggleActiveView):
+    model = Curso
+    list_url = 'reportes:curso_list'
+    label = 'El curso'
+
 # ===================== ESTADO GENERAL =====================
 class EstadoGeneralListView(AdminRequiredMixin, ListView):
     model = EstadoGeneral
@@ -331,9 +418,9 @@ class EstadoGeneralListView(AdminRequiredMixin, ListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['model_name'] = 'Estados Generales'
-        context['fields_display'] = ['ID', 'Nombre', 'Descripción', 'Color', 'Aplica a reportes']
-        context['view_url_detail'] = 'reportes:estadogeneral_detail'  # Solo detalle
-        # NO incluyas url_create, view_url_update, view_url_delete
+        context['fields_display'] = ['ID', 'Nombre', 'Descripción', 'Color', 'Aplica a reportes', 'Activo']
+        context['url_create'] = reverse_lazy('reportes:estadogeneral_create')
+        context['toggle_url'] = 'reportes:estadogeneral_toggle'
         objects = []
         for obj in context['object_list']:
             objects.append({
@@ -342,12 +429,18 @@ class EstadoGeneralListView(AdminRequiredMixin, ListView):
                 'Nombre': obj.nombre,
                 'Descripción': obj.descripcion or '-',
                 'Color': obj.color or '-',
-                'Aplica a reportes': 'Sí' if obj.aplica_reporte else 'No'
+                'Aplica a reportes': 'Sí' if obj.aplica_reporte else 'No',
+                'Activo': obj.activo,
             })
         from core.models import EstadoGeneral
-        context['estados'] = EstadoGeneral.objects.filter(aplica_reporte=True)
+        context['estados'] = EstadoGeneral.objects.filter(aplica_reporte=True, activo=True)
         context['objects_with_fields'] = objects
         return context
+
+class EstadoGeneralToggleActiveView(CatalogToggleActiveView):
+    model = EstadoGeneral
+    list_url = 'reportes:estadogeneral_list'
+    label = 'El estado general'
 
 class EstadoGeneralCreateView(AdminRequiredMixin, CreateView):
     model = EstadoGeneral
@@ -389,6 +482,7 @@ class ReporteListView(AdminRequiredMixin, ListView):
         context = super().get_context_data(**kwargs)
         context['model_name'] = 'Reportes de incidentes'
         context['fields_display'] = ['ID', 'Estudiante', 'Curso', 'Tipo', 'Riesgo', 'Fecha']
+        context['url_create'] = reverse_lazy('reportes:reporte_create')
         context['view_url_detail'] = 'reportes:reporte_detail'
         # (opcional) si quieres permitir editar/eliminar, agrega:
         context['view_url_update'] = 'reportes:reporte_update'
@@ -407,7 +501,19 @@ class ReporteListView(AdminRequiredMixin, ListView):
         context['objects_with_fields'] = objects
         return context
     
-class ReporteDetailView(AdminRequiredMixin, DetailViewWithFieldsMixin, DetailView):
+class ReporteStaffReadRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
+    def test_func(self):
+        return (
+            self.request.user.id_rol.activo
+            and self.request.user.id_rol.nombre_rol in [
+                'Administrador',
+                'Director',
+                'Psicologo',
+            ]
+        )
+
+
+class ReporteDetailView(ReporteStaffReadRequiredMixin, DetailViewWithFieldsMixin, DetailView):
     model = ReporteIncidenteEscolar
     template_name = 'crud/base_detail.html'
     list_url = 'reportes:reporte_list'
@@ -429,10 +535,11 @@ class ReporteAdministrativoView(LoginRequiredMixin, UserPassesTestMixin, View):
         tipo_id = request.GET.get('tipo')
         curso_id = request.GET.get('curso')
         export_pdf = request.GET.get('export_pdf') == '1'
+        export_csv = request.GET.get('export_csv') == '1'
 
         # Construir queryset base
         reportes = ReporteIncidenteEscolar.objects.select_related(
-            'id_curso', 'id_tipo_incidente', 'nivel_riesgo_fk'
+            'id_curso', 'id_tipo_incidente', 'id_frecuencia', 'nivel_riesgo_fk'
         )
 
         # Aplicar filtros
@@ -448,6 +555,15 @@ class ReporteAdministrativoView(LoginRequiredMixin, UserPassesTestMixin, View):
             reportes = reportes.filter(id_curso_id=curso_id)
 
         total_reportes = reportes.count()
+        export_params = request.GET.copy()
+        export_params.pop('export_pdf', None)
+        export_params.pop('export_csv', None)
+        export_params['export_pdf'] = '1'
+        pdf_url = f'?{export_params.urlencode()}'
+        export_params['export_pdf'] = ''
+        export_params.pop('export_pdf', None)
+        export_params['export_csv'] = '1'
+        csv_url = f'?{export_params.urlencode()}'
 
         # Datos para las tablas
         reportes_por_riesgo = reportes.values('nivel_riesgo_fk__nombre_riesgo', 'nivel_riesgo_fk__color_riesgo') \
@@ -497,7 +613,64 @@ class ReporteAdministrativoView(LoginRequiredMixin, UserPassesTestMixin, View):
             'tipos_incidente': TipoIncidente.objects.filter(activo=True),
             'cursos': Curso.objects.all().order_by('nro_grado', 'paralelo'),
             'hoy': hoy,
+            'pdf_url': pdf_url,
+            'csv_url': csv_url,
         }
+
+        if export_csv:
+            response = HttpResponse(content_type='text/csv; charset=utf-8')
+            response.write('\ufeff')
+            response['Content-Disposition'] = (
+                f'attachment; filename="reporte_administrativo_{hoy:%Y%m%d}.csv"'
+            )
+            writer = csv.writer(response)
+
+            def safe_cell(value):
+                if value is None:
+                    return ''
+                text = str(value)
+                if text.startswith(('=', '+', '-', '@', '\t', '\r')):
+                    return f"'{text}"
+                return text
+
+            writer.writerow([
+                'ID', 'Estudiante', 'Curso', 'Tipo de incidente', 'Frecuencia',
+                'Lugar', 'Fecha del incidente', 'Título', 'Descripción previa',
+                'Puntaje de riesgo', 'Nivel de riesgo', 'Fecha del reporte',
+                'Razón principal', 'Detalle', 'Confirmación de veracidad',
+                'Archivo de evidencia',
+            ])
+            report_ids = reportes.values('id_reporte')
+            detalles = {}
+            for detalle in DetalleIncidenteEscolar.objects.filter(
+                id_reporte__in=report_ids
+            ).order_by('id_detalle'):
+                detalles.setdefault(detalle.id_reporte_id, detalle)
+
+            for reporte in reportes.order_by('-fecha_reporte').iterator(chunk_size=500):
+                detalle = detalles.get(reporte.pk)
+                writer.writerow([
+                    safe_cell(reporte.id_reporte),
+                    safe_cell(reporte.nombres_estudiante),
+                    safe_cell(reporte.id_curso.nombre_completo),
+                    safe_cell(reporte.id_tipo_incidente.nombre),
+                    safe_cell(reporte.id_frecuencia.nombre_frecuencia),
+                    safe_cell(reporte.lugar),
+                    safe_cell(reporte.fecha_hora),
+                    safe_cell(reporte.titulo_reporte),
+                    safe_cell(reporte.descripcion_previa),
+                    safe_cell(reporte.puntaje_riesgo_calculado),
+                    safe_cell(
+                        reporte.nivel_riesgo_fk.nombre_riesgo
+                        if reporte.nivel_riesgo_fk else 'Sin asignar'
+                    ),
+                    safe_cell(reporte.fecha_reporte),
+                    safe_cell(detalle.razon_principal if detalle else ''),
+                    safe_cell(detalle.descripcion_detalle if detalle else ''),
+                    safe_cell(detalle.confirmacion_veracidad if detalle else ''),
+                    safe_cell(detalle.nombre_archivo_evidencia if detalle else ''),
+                ])
+            return response
 
         # Exportar a PDF con ReportLab (sin cambios)
         if export_pdf:
@@ -604,7 +777,7 @@ class ReporteAdministrativoView(LoginRequiredMixin, UserPassesTestMixin, View):
             buffer.seek(0)
 
             response = HttpResponse(buffer, content_type='application/pdf')
-            response['Content-Disposition'] = f'inline; filename=reporte_administrativo_{datetime.now().strftime("%Y%m%d_%H%M%S")}.pdf'
+            response['Content-Disposition'] = f'attachment; filename=reporte_administrativo_{datetime.now().strftime("%Y%m%d_%H%M%S")}.pdf'
             return response
 
         # Vista normal HTML
@@ -623,6 +796,16 @@ class ReporteCreateView(AdminRequiredMixin, CreateView):
     success_url = reverse_lazy('reportes:reporte_list')
     extra_context = {'title': 'Nuevo Reporte', 'list_url': 'reportes:reporte_list'}
 
+    def get_form(self, form_class=None):
+        form = super().get_form(form_class)
+        form.fields['id_curso'].queryset = Curso.objects.filter(
+            activo=True,
+            id_nivel__activo=True,
+        )
+        form.fields['id_tipo_incidente'].queryset = TipoIncidente.objects.filter(activo=True)
+        form.fields['id_frecuencia'].queryset = Frecuencia.objects.filter(activo=True)
+        return form
+
 class ReporteUpdateView(AdminRequiredMixin, UpdateView):
     model = ReporteIncidenteEscolar
     fields = [
@@ -633,6 +816,22 @@ class ReporteUpdateView(AdminRequiredMixin, UpdateView):
     template_name = 'crud/base_form.html'
     success_url = reverse_lazy('reportes:reporte_list')
     extra_context = {'title': 'Editar Reporte', 'list_url': 'reportes:reporte_list'}
+
+    def get_form(self, form_class=None):
+        form = super().get_form(form_class)
+        form.fields['id_curso'].queryset = (
+            Curso.objects.filter(activo=True, id_nivel__activo=True)
+            | Curso.objects.filter(pk=self.object.id_curso_id)
+        )
+        form.fields['id_tipo_incidente'].queryset = (
+            TipoIncidente.objects.filter(activo=True)
+            | TipoIncidente.objects.filter(pk=self.object.id_tipo_incidente_id)
+        )
+        form.fields['id_frecuencia'].queryset = (
+            Frecuencia.objects.filter(activo=True)
+            | Frecuencia.objects.filter(pk=self.object.id_frecuencia_id)
+        )
+        return form
 
 class ReporteDeleteView(AdminRequiredMixin, DeleteView):
     model = ReporteIncidenteEscolar

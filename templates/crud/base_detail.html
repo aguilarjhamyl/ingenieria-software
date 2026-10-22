@@ -103,9 +103,15 @@
             </table>
 
             <div class="form-actions">
-                <a href="{% url 'reportes:reporte_list' %}" class="btn-back">
-                    Volver a la lista
-                </a>
+                {% if user.id_rol.nombre_rol == 'Administrador' %}
+                    <a href="{% url 'reportes:reporte_list' %}" class="btn-back">
+                        Volver a la lista
+                    </a>
+                {% else %}
+                    <a href="{% url 'dashboard' %}" class="btn-back">
+                        Volver al panel
+                    </a>
+                {% endif %}
             </div>
         </div>
     </div>

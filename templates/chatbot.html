@@ -181,53 +181,38 @@
         </div>
     </div>
 
-    <div class="chat-messages" id="chatMessages">
+    <div class="chat-messages" id="chatMessages" aria-live="polite">
+        {% for mensaje in mensajes %}
+        <div class="message {% if mensaje.emisor == 'usuario' %}user-message{% else %}bot-message{% endif %}">
+            <div class="message-bubble">{{ mensaje.texto }}</div>
+            <div class="message-time">Conversación actual</div>
+        </div>
+        {% empty %}
         <div class="message bot-message">
-            <div class="message-bubble">
-                👋 ¡Hola! Soy tu asistente emocional. Cuéntame, ¿cómo te sientes hoy?
-            </div>
+            <div class="message-bubble">{{ mensaje_bienvenida|default:"Hola, soy el asistente virtual. ¿En qué puedo ayudarte?" }}</div>
             <div class="message-time">Justo ahora</div>
         </div>
+        {% endfor %}
     </div>
 
-    <div class="chat-input-area">
-        <input type="text" id="chatInput" class="chat-input" placeholder="Escribe tu mensaje aquí..." autocomplete="off">
-        <button id="sendBtn" class="send-btn">
-            <i class="fas fa-paper-plane"></i>
+    <form class="chat-input-area" id="chatForm" method="post">
+        {% csrf_token %}
+        <input type="text" id="chatInput" name="mensaje" class="chat-input" placeholder="Escribe tu mensaje aquí..." autocomplete="off" maxlength="2000" {% if bloqueado %}disabled{% endif %}>
+        <button id="sendBtn" class="send-btn" type="submit" aria-label="Enviar mensaje" {% if bloqueado %}disabled{% endif %}>
+            <i class="fas fa-paper-plane" aria-hidden="true"></i>
         </button>
-    </div>
+    </form>
+    <div id="chatStatus" class="px-4 pb-3 text-danger small" role="status" aria-live="polite"></div>
 </div>
 {% endblock %}
 
 {% block extra_js %}
 <script>
-    const BOT_RESPONSES = {
-        saludo: "¡Hola! Me alegra que estés aquí. ¿Qué te gustaría compartir hoy?",
-        triste: "Lamento que te sientas así. No estás solo/a. ¿Quieres contarme más?",
-        ansiedad: "La ansiedad puede ser abrumadora. Respira profundo. ¿Hay algo que te preocupa?",
-        enojo: "Entiendo que te sientas enojado. ¿Podrías decirme qué pasó?",
-        bullying: "Lo que estás viviendo no es tu culpa. Has dado un paso importante al hablarlo.",
-        ayuda: "Gracias por buscar ayuda. Recuerda que también puedes hablar con un psicólogo.",
-        despedida: "Cuídate mucho. ¡Hasta pronto!",
-        default: "Gracias por compartir. ¿Puedes darme más detalles para ayudarte mejor?"
-    };
-
-    function detectIntent(message) {
-        const lowerMsg = message.toLowerCase();
-        if (lowerMsg.match(/(hola|buenos días|buenas tardes|hey)/)) return "saludo";
-        if (lowerMsg.match(/(triste|deprimido|llorar|sin ganas|vacío)/)) return "triste";
-        if (lowerMsg.match(/(ansiedad|nervioso|preocupado|miedo|pánico)/)) return "ansiedad";
-        if (lowerMsg.match(/(enojado|furioso|rabia|molesto|odio)/)) return "enojo";
-        if (lowerMsg.match(/(bullying|acoso|molestan|golpean|insultan|excluyen)/)) return "bullying";
-        if (lowerMsg.match(/(ayuda|necesito ayuda|emergencia|urgente)/)) return "ayuda";
-        if (lowerMsg.match(/(adiós|chao|hasta luego|gracias|terminar)/)) return "despedida";
-        return "default";
-    }
-
     const messagesContainer = document.getElementById('chatMessages');
+    const chatForm = document.getElementById('chatForm');
     const chatInput = document.getElementById('chatInput');
     const sendBtn = document.getElementById('sendBtn');
-    let isWaitingResponse = false;
+    const chatStatus = document.getElementById('chatStatus');
 
     function addMessage(text, isUser, timestamp = null) {
         const messageDiv = document.createElement('div');
@@ -245,39 +230,44 @@
         messagesContainer.scrollTop = messagesContainer.scrollHeight;
     }
 
-    function showTyping() {
-        const typingDiv = document.createElement('div');
-        typingDiv.className = 'message bot-message';
-        typingDiv.id = 'typingIndicator';
-        typingDiv.innerHTML = `<div class="typing"><span></span><span></span><span></span></div>`;
-        messagesContainer.appendChild(typingDiv);
-        messagesContainer.scrollTop = messagesContainer.scrollHeight;
-    }
-
-    function removeTyping() {
-        const typing = document.getElementById('typingIndicator');
-        if (typing) typing.remove();
-    }
-
-    async function sendMessage() {
+    chatForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
         const message = chatInput.value.trim();
-        if (message === "" || isWaitingResponse) return;
-        addMessage(message, true);
-        chatInput.value = "";
-        isWaitingResponse = true;
-        showTyping();
+        if (!message || sendBtn.disabled) return;
 
-        setTimeout(() => {
-            removeTyping();
-            const intent = detectIntent(message);
-            const botResponse = BOT_RESPONSES[intent] || BOT_RESPONSES.default;
-            addMessage(botResponse, false);
-            isWaitingResponse = false;
-        }, 800);
-    }
+        chatStatus.textContent = '';
+        sendBtn.disabled = true;
+        chatInput.disabled = true;
+        try {
+            const response = await fetch(window.location.href, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+                    'X-CSRFToken': chatForm.querySelector('[name=csrfmiddlewaretoken]').value
+                },
+                body: new URLSearchParams({ mensaje: message })
+            });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error || 'No se pudo enviar el mensaje.');
 
-    sendBtn.addEventListener('click', sendMessage);
-    chatInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') sendMessage(); });
+            addMessage(data.mensaje_usuario, true);
+            addMessage(data.respuesta_bot, false);
+            chatInput.value = '';
+            if (data.bloqueado) {
+                chatStatus.textContent = 'Se alcanzó el límite de mensajes para esta conversación.';
+            }
+        } catch (error) {
+            console.error('No se pudo enviar el mensaje al chatbot:', error);
+            chatStatus.textContent = error.message || 'No se pudo enviar el mensaje. Inténtalo de nuevo.';
+        } finally {
+            const blocked = chatStatus.textContent.includes('límite de mensajes');
+            sendBtn.disabled = blocked;
+            chatInput.disabled = blocked;
+            if (!blocked) chatInput.focus();
+        }
+    });
+
     chatInput.focus();
 </script>
 {% endblock %}

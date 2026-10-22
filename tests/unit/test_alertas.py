@@ -22,7 +22,8 @@ def reporte_con_alerta(django_db_setup):
 
 @pytest.fixture
 def alerta_activa(reporte_con_alerta):
-    alerta = AlertaRiesgo.objects.get(id_reporte=reporte_con_alerta)
+    alerta = AlertaRiesgo.objects.filter(id_reporte=reporte_con_alerta).first()
+    assert alerta is not None
     alerta.leida = False
     alerta.save()
     return alerta
@@ -36,12 +37,22 @@ def test_lista_alertas(admin_client, reporte_con_alerta):
     assert 'alertas' in response.context
 
 @pytest.mark.django_db
-def test_marcar_alerta_leida(admin_client, alerta_activa):
-    url = reverse('alertas:marcar_leida', args=[alerta_activa.id_alerta])
+def test_marcar_alerta_leida(admin_client, admin_user, reporte_con_alerta):
+    from reportes.models import NivelRiesgo
+
+    riesgo = NivelRiesgo.objects.first()
+    alerta = AlertaRiesgo.objects.create(
+        id_reporte=reporte_con_alerta,
+        id_usuario_destino=admin_user,
+        nivel_riesgo=riesgo.pk,
+        mensaje_alerta='Aviso de prueba',
+        prioridad=4,
+    )
+    url = reverse('alertas:marcar_leida', args=[alerta.id_alerta])
     response = admin_client.post(url)
     assert response.status_code == 302
-    alerta_activa.refresh_from_db()
-    assert alerta_activa.leida is True
+    alerta.refresh_from_db()
+    assert alerta.leida is True
 
 @pytest.mark.django_db
 def test_alertas_no_leidas(admin_client, alerta_activa):
@@ -63,3 +74,50 @@ def test_cambiar_estado_caso_invalido(admin_client, reporte_con_alerta):
     response = admin_client.post(url, {'estado': 9999})
     # La vista redirige a lista de alertas (302) cuando el estado no existe
     assert response.status_code == 302
+
+
+@pytest.mark.django_db
+def test_notifications_count_is_not_limited_to_displayed_items(
+    admin_client, admin_user, reporte_con_alerta
+):
+    from reportes.models import NivelRiesgo
+
+    riesgo = NivelRiesgo.objects.first()
+    assert riesgo is not None
+    for _ in range(35):
+        AlertaRiesgo.objects.create(
+            id_reporte=reporte_con_alerta,
+            id_usuario_destino=admin_user,
+            nivel_riesgo=riesgo.pk,
+            mensaje_alerta='Aviso de prueba',
+            prioridad=4,
+        )
+
+    response = admin_client.get(reverse('api_notificaciones'))
+
+    assert response.status_code == 200
+    assert response.json()['count'] >= 35
+    assert len(response.json()['notificaciones']) == 30
+
+
+@pytest.mark.django_db
+def test_user_cannot_mark_another_users_alerts_read(
+    psicologo_client, director_user, reporte_con_alerta
+):
+    from reportes.models import NivelRiesgo
+
+    riesgo = NivelRiesgo.objects.first()
+    alerta = AlertaRiesgo.objects.create(
+        id_reporte=reporte_con_alerta,
+        id_usuario_destino=director_user,
+        nivel_riesgo=riesgo.pk,
+        mensaje_alerta='Aviso de prueba',
+        prioridad=4,
+    )
+
+    response = psicologo_client.post(reverse('marcar_leidas'))
+
+    assert response.status_code == 200
+    assert response.json()['actualizadas'] == 0
+    alerta.refresh_from_db()
+    assert alerta.leida is False

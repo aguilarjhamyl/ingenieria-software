@@ -1,35 +1,226 @@
-﻿{% extends 'base-dashboard.html' %}
+{% extends 'base-dashboard.html' %}
 {% load static %}
-{% block title %}Lista de Niveles de Riesgo{% endblock %}
+
+{% block title %}Niveles de riesgo | Panel{% endblock %}
+
+{% block extra_css %}
+<style>
+    .risk-page {
+        --risk-border: rgba(148, 163, 184, .15);
+        --risk-muted: #91a4bd;
+        padding: clamp(.25rem, 1.4vw, 1rem);
+        color: #eaf1fc;
+    }
+    .risk-hero, .risk-card, .risk-table-panel {
+        border: 1px solid var(--risk-border);
+        border-radius: 20px;
+        background:
+            radial-gradient(ellipse at 95% 0, rgba(96, 165, 250, .12), transparent 36%),
+            linear-gradient(145deg, #172438, #111a29);
+        box-shadow: 0 16px 42px rgba(0, 0, 0, .2), inset 0 1px rgba(255,255,255,.035);
+    }
+    .risk-hero {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.25rem;
+        padding: clamp(1.25rem, 3vw, 2rem);
+        margin-bottom: 1.2rem;
+    }
+    .risk-kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: .5rem;
+        color: #69e4d0;
+        font-size: .7rem;
+        font-weight: 800;
+        letter-spacing: .14em;
+        text-transform: uppercase;
+    }
+    .risk-title { margin: .45rem 0; font-size: clamp(1.5rem, 3vw, 2.1rem); font-weight: 800; letter-spacing: -.04em; }
+    .risk-subtitle { max-width: 650px; margin: 0; color: var(--risk-muted); line-height: 1.65; }
+    .risk-kpis { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: .85rem; margin-bottom: 1.2rem; }
+    .risk-card { min-height: 120px; padding: 1rem 1.15rem; }
+    .risk-card-label { color: var(--risk-muted); font-size: .68rem; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+    .risk-card-value { margin-top: .45rem; font-size: 1.85rem; font-weight: 800; line-height: 1; }
+    .risk-card-icon { float: right; color: var(--card-accent); font-size: 1.1rem; }
+    .risk-table-panel { overflow: hidden; }
+    .risk-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.15rem; border-bottom: 1px solid var(--risk-border); }
+    .risk-toolbar-title { margin: 0; font-size: 1rem; font-weight: 750; }
+    .risk-toolbar-caption { margin: .2rem 0 0; color: var(--risk-muted); font-size: .78rem; }
+    .risk-controls { display: flex; align-items: center; gap: .55rem; }
+    .risk-search, .risk-select {
+        min-height: 42px;
+        border: 1px solid rgba(148,163,184,.22);
+        border-radius: 12px;
+        background: #0e1725;
+        color: #eaf1fc;
+        outline: none;
+    }
+    .risk-search { width: min(280px, 40vw); padding: .55rem .8rem .55rem 2.25rem; }
+    .risk-select { padding: .55rem .75rem; }
+    .risk-search:focus, .risk-select:focus { border-color: #54cbb8; box-shadow: 0 0 0 3px rgba(84,203,184,.12); }
+    .risk-search-wrap { position: relative; }
+    .risk-search-wrap i { position: absolute; top: 50%; left: .8rem; color: #71849e; transform: translateY(-50%); }
+    .risk-table-wrap { overflow-x: auto; }
+    .risk-table { width: 100%; min-width: 800px; border-collapse: collapse; }
+    .risk-table th { padding: .85rem 1rem; color: #8fa4c0; background: rgba(8,15,26,.48); font-size: .68rem; letter-spacing: .075em; text-align: left; text-transform: uppercase; white-space: nowrap; }
+    .risk-table td { padding: .9rem 1rem; border-top: 1px solid rgba(148,163,184,.1); vertical-align: middle; }
+    .risk-table tbody tr { transition: background .18s ease; }
+    .risk-table tbody tr:hover { background: rgba(88, 135, 193, .08); }
+    .risk-name { display: flex; align-items: center; gap: .75rem; font-weight: 700; }
+    .risk-swatch { width: 11px; height: 34px; border-radius: 8px; box-shadow: 0 0 16px color-mix(in srgb, var(--risk-color) 38%, transparent); }
+    .risk-number { display: inline-grid; width: 34px; height: 34px; place-items: center; border: 1px solid var(--risk-border); border-radius: 11px; background: rgba(255,255,255,.04); font-weight: 800; }
+    .risk-score { color: #c5d3e5; font-variant-numeric: tabular-nums; }
+    .risk-badge { display: inline-flex; align-items: center; gap: .4rem; padding: .33rem .6rem; border-radius: 999px; background: rgba(52,211,153,.12); color: #6ee7b7; font-size: .74rem; font-weight: 700; white-space: nowrap; }
+    .risk-badge.is-off { background: rgba(148,163,184,.12); color: #bdc9d8; }
+    .risk-empty { padding: 3rem 1rem !important; color: var(--risk-muted); text-align: center; }
+    .risk-footer { display: flex; justify-content: space-between; align-items: center; gap: .75rem; padding: .8rem 1.1rem; border-top: 1px solid var(--risk-border); color: var(--risk-muted); font-size: .78rem; }
+    .risk-page-link { color: #69e4d0; text-decoration: none; }
+    .risk-page-link:hover { color: white; }
+    @media(max-width:700px) {
+        .risk-hero { align-items: flex-start; flex-direction: column; }
+        .risk-hero .btn { width: 100%; }
+        .risk-kpis { grid-template-columns: 1fr; }
+        .risk-card { min-height: 95px; }
+        .risk-toolbar { align-items: stretch; flex-direction: column; }
+        .risk-controls { align-items: stretch; flex-direction: column; }
+        .risk-search { width: 100%; }
+        .risk-select { width: 100%; }
+        .risk-footer { align-items: flex-start; flex-direction: column; }
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="container-fluid mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2>Niveles de Riesgo</h2>
-        <a href="{% url 'reportes:nivelriesgo_create' %}" class="btn btn-success">
-            <i class="fas fa-plus"></i> Nuevo nivelriesgo
+{{ niveles_riesgo|json_script:"risk-level-data" }}
+<main id="risk-levels-app" class="risk-page">
+    <header class="risk-hero">
+        <div>
+            <span class="risk-kicker"><i class="fas fa-shield-heart" aria-hidden="true"></i> Gobierno de seguridad</span>
+            <h1 class="risk-title">Niveles de riesgo</h1>
+            <p class="risk-subtitle">Administra las bandas de clasificación, revisa sus rangos y controla cuáles están activas para los reportes.</p>
+        </div>
+        <a href="{% url 'reportes:reporte_administrativo' %}" class="btn btn-outline-accent">
+            <i class="fas fa-chart-line me-2" aria-hidden="true"></i>Ver reportes
         </a>
-    </div>
-    <div class="card shadow">
-        <div class="card-body">
-            <table class="table table-striped table-hover">
-                <thead><tr><th>ID</th><th>Nombre</th><th>Descripción / Detalle</th><th>Acciones</th></tr></thead>
+    </header>
+
+    <section class="risk-kpis" aria-label="Resumen de niveles">
+        <article class="risk-card" style="--card-accent:#60a5fa">
+            <i class="risk-card-icon fas fa-layer-group" aria-hidden="true"></i>
+            <div class="risk-card-label">Niveles configurados</div>
+            <div class="risk-card-value">{{ total_niveles_riesgo }}</div>
+        </article>
+        <article class="risk-card" style="--card-accent:#34d399">
+            <i class="risk-card-icon fas fa-circle-check" aria-hidden="true"></i>
+            <div class="risk-card-label">Niveles activos</div>
+            <div class="risk-card-value">{{ niveles_riesgo_activos }}</div>
+        </article>
+        <article class="risk-card" style="--card-accent:#fb7185">
+            <i class="risk-card-icon fas fa-bell" aria-hidden="true"></i>
+            <div class="risk-card-label">Acción inmediata</div>
+            <div class="risk-card-value">{{ niveles_riesgo_urgentes }}</div>
+        </article>
+    </section>
+
+    <section class="risk-table-panel">
+        <div class="risk-toolbar">
+            <div>
+                <h2 class="risk-toolbar-title">Catálogo de prioridad</h2>
+                <p class="risk-toolbar-caption">[[ filteredLevels.length ]] resultados en esta página</p>
+            </div>
+            <div class="risk-controls">
+                <label class="risk-search-wrap">
+                    <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+                    <input class="risk-search" type="search" v-model.trim="search" placeholder="Buscar nivel..." aria-label="Buscar nivel de riesgo">
+                </label>
+                <select class="risk-select" v-model="statusFilter" aria-label="Filtrar por estado">
+                    <option value="all">Todos los estados</option>
+                    <option value="active">Activos</option>
+                    <option value="inactive">Inactivos</option>
+                </select>
+            </div>
+        </div>
+        <div class="risk-table-wrap">
+            <table class="risk-table">
+                <thead>
+                    <tr><th>Nivel</th><th>Rango de puntaje</th><th>Acción</th><th>Estado</th><th class="text-center">Cambiar estado</th></tr>
+                </thead>
                 <tbody>
-                    {% for obj in nivelriesgos %}
-                    <tr>
-                        <td>{{ obj.id_nivelriesgo }}</td>
-                        <td>{{ obj }}</td>
-                        <td>{% if obj.descripcion %}{{ obj.descripcion|truncatechars:60 }}{% else %}—{% endif %}</td>
+                    <tr v-for="row in filteredLevels" :key="row.id">
                         <td>
-                            <a href="{% url 'reportes:nivelriesgo_update' obj.pk %}" class="btn btn-sm btn-warning"><i class="fas fa-edit"></i></a>
-                            <a href="{% url 'reportes:nivelriesgo_delete' obj.pk %}" class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></a>
+                            <div class="risk-name">
+                                <span class="risk-swatch" :style="{ '--risk-color': row.color, background: row.color }"></span>
+                                <span class="risk-number">[[ row.numero ]]</span>
+                                <span>[[ row.nombre ]]</span>
+                            </div>
+                        </td>
+                        <td><span class="risk-score">[[ row.puntaje ]]</span></td>
+                        <td>
+                            <span v-if="row.accion_inmediata" class="risk-badge"><i class="fas fa-bolt" aria-hidden="true"></i>Requiere revisión</span>
+                            <span v-else class="text-white-50">Estándar</span>
+                        </td>
+                        <td>
+                            <span class="risk-badge" :class="{ 'is-off': !row.activo }">
+                                <i :class="row.activo ? 'fas fa-circle-check' : 'fas fa-circle-minus'" aria-hidden="true"></i>
+                                [[ row.activo ? 'Activo' : 'Inactivo' ]]
+                            </span>
+                        </td>
+                        <td class="text-center">
+                            <form method="post" :action="row.toggle_url" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="button-toggle" :class="{ 'is-active': row.activo }"
+                                        :aria-label="(row.activo ? 'Desactivar ' : 'Activar ') + row.nombre"
+                                        :title="row.activo ? 'Desactivar nivel' : 'Activar nivel'">
+                                    <i :class="row.activo ? 'fas fa-toggle-on' : 'fas fa-toggle-off'" aria-hidden="true"></i>
+                                    [[ row.activo ? 'Desactivar' : 'Activar' ]]
+                                </button>
+                            </form>
                         </td>
                     </tr>
-                    {% empty %}
-                    <tr><td colspan="4" class="text-center">No hay registros de Niveles de Riesgo.</td></tr>
-                    {% endfor %}
+                    <tr v-if="filteredLevels.length === 0"><td colspan="5" class="risk-empty"><i class="fas fa-magnifying-glass me-2"></i>No se encontraron niveles con esos filtros.</td></tr>
                 </tbody>
             </table>
         </div>
-    </div>
-</div>
+        {% if is_paginated %}
+        <footer class="risk-footer">
+            <span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+            <div class="d-flex gap-3">
+                {% if page_obj.has_previous %}<a class="risk-page-link" href="?page={{ page_obj.previous_page_number }}">Anterior</a>{% endif %}
+                {% if page_obj.has_next %}<a class="risk-page-link" href="?page={{ page_obj.next_page_number }}">Siguiente</a>{% endif %}
+            </div>
+        </footer>
+        {% endif %}
+    </section>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    (() => {
+        const source = document.getElementById('risk-level-data');
+        const root = document.getElementById('risk-levels-app');
+        if (!source || !root || !window.Vue) return;
+
+        const levels = JSON.parse(source.textContent);
+        Vue.createApp({
+            delimiters: ['[[', ']]'],
+            data: () => ({ levels, search: '', statusFilter: 'all' }),
+            computed: {
+                filteredLevels() {
+                    const query = this.search.toLocaleLowerCase();
+                    return this.levels.filter((level) => {
+                        const matchesSearch = `${level.nombre} ${level.numero} ${level.puntaje}`
+                            .toLocaleLowerCase().includes(query);
+                        const matchesStatus = this.statusFilter === 'all'
+                            || (this.statusFilter === 'active' && level.activo)
+                            || (this.statusFilter === 'inactive' && !level.activo);
+                        return matchesSearch && matchesStatus;
+                    });
+                }
+            }
+        }).mount(root);
+    })();
+</script>
 {% endblock %}

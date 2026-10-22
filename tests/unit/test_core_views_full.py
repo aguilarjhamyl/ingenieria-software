@@ -45,30 +45,45 @@ class TestReportesCRUD:
         response = admin_client.get(url)
         assert response.status_code == 200
 
-    # ===================== Frecuencia (solo lectura) =====================
-    @pytest.mark.skip(reason="URL 'frecuencia_create' no implementada en urls.py")
+    # ===================== Frecuencia =====================
     def test_frecuencia_create(self, admin_client):
         url = reverse('reportes:frecuencia_create')
         response = admin_client.post(url, {'nombre_frecuencia': 'TestFreq', 'ponderacion': 15})
         assert response.status_code == 302
 
     # ===================== Nivel educativo =====================
-    def test_nivel_create(self, admin_client):
-        url = reverse('reportes:nivel_create')
-        response = admin_client.post(url, {'nombre_nivel': 'TestNivel', 'descripcion': 'Desc'})
+    def test_nivel_toggle_active(self, admin_client):
+        nivel = Nivel.objects.filter(activo=True).order_by('id_nivel').first()
+        response = admin_client.post(reverse('reportes:nivel_toggle', args=[nivel.pk]))
         assert response.status_code == 302
-        assert Nivel.objects.filter(nombre_nivel='TestNivel').exists()
+        nivel.refresh_from_db()
+        assert nivel.activo is False
 
-    # ===================== Curso (skip obligatorio por campo generado) =====================
-    @pytest.mark.skip(reason="Campo 'nombre_completo' es GENERATED ALWAYS; la vista de creación de curso falla al insertar. Corregir modelo o BD.")
+    # ===================== Curso =====================
     def test_curso_create(self, admin_client):
-        nivel = Nivel.objects.first()
+        nivel = Nivel.objects.order_by('id_nivel').first()
+        existentes = set(Curso.objects.values_list('nro_grado', 'paralelo', 'id_nivel'))
+        grado, paralelo = next(
+            (grado, paralelo)
+            for grado in range(1, 7)
+            for paralelo in ('A', 'B', 'C', 'D')
+            if (grado, paralelo, nivel.pk) not in existentes
+        )
         url = reverse('reportes:curso_create')
-        response = admin_client.post(url, {'id_nivel': nivel.pk, 'nro_grado': 1, 'paralelo': 'A'})
-        assert response.status_code == 302
+        response = admin_client.post(url, {
+            'id_nivel': nivel.pk,
+            'nro_grado': grado,
+            'paralelo': paralelo,
+        })
+        assert response.status_code == 302, response.content.decode()
+        assert Curso.objects.get(
+            id_nivel=nivel,
+            nro_grado=grado,
+            paralelo=paralelo,
+        ).nombre_completo
 
-    # ===================== EstadoGeneral (solo lectura) =====================
-    @pytest.mark.skip(reason="URL 'estadogeneral_create' no implementada")
+    # ===================== EstadoGeneral =====================
+    @pytest.mark.django_db
     def test_estadogeneral_create(self, admin_client):
         url = reverse('reportes:estadogeneral_create')
         response = admin_client.post(url, {'nombre': 'TestEstado', 'aplica_reporte': True})
@@ -93,7 +108,6 @@ class TestReportesCRUD:
         response = admin_client.get(url)
         assert response.status_code == 200
 
-    @pytest.mark.skip(reason="URL 'reporteincidenteescolar_list' no existe")
     def test_reporte_detail(self, admin_client, reporte_con_alerta):
         url = reverse('reportes:reporte_detail', args=[reporte_con_alerta.pk])
         response = admin_client.get(url)

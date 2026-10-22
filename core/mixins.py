@@ -7,7 +7,7 @@ class AdminRequiredMixin(LoginRequiredMixin):
     def dispatch(self, request, *args, **kwargs):
         if not request.user.is_authenticated:
             return self.handle_no_permission()
-        if request.user.id_rol.nombre_rol != 'Administrador':
+        if not request.user.id_rol.activo or request.user.id_rol.nombre_rol != 'Administrador':
             raise PermissionDenied("No tienes permisos para acceder a esta sección.")
         return super().dispatch(request, *args, **kwargs)
 
@@ -16,7 +16,7 @@ class DirectorOrAdminRequiredMixin(LoginRequiredMixin):
         if not request.user.is_authenticated:
             return self.handle_no_permission()
         rol = request.user.id_rol.nombre_rol
-        if rol not in ['Administrador', 'Director']:
+        if not request.user.id_rol.activo or rol not in ['Administrador', 'Director']:
             raise PermissionDenied("Acceso restringido a Directores y Administradores.")
         return super().dispatch(request, *args, **kwargs)
 
@@ -25,7 +25,7 @@ class PsicologoOrAdminRequiredMixin(LoginRequiredMixin):
         if not request.user.is_authenticated:
             return self.handle_no_permission()
         rol = request.user.id_rol.nombre_rol
-        if rol not in ['Administrador', 'Psicologo']:
+        if not request.user.id_rol.activo or rol not in ['Administrador', 'Psicologo']:
             raise PermissionDenied("Acceso restringido a Psicólogos y Administradores.")
         return super().dispatch(request, *args, **kwargs)
 

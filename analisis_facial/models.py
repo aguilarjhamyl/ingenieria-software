@@ -11,8 +11,11 @@ class AnalisisFacialIa(models.Model):
     afecto_predominante = models.CharField(max_length=50, blank=True, null=True)
     reactividad_emocional = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True)
     expresion_facial = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True)
-    puntaje_riesgo_emocional = models.IntegerField(default=0)
+    puntaje_riesgo_emocional = models.IntegerField(blank=True, null=True, default=None)
     nivel_riesgo_detectado = models.ForeignKey(NivelRiesgo, on_delete=models.CASCADE, db_column='nivel_riesgo_detectado', blank=True, null=True)
+    frames_analizados = models.IntegerField(blank=True, null=True)
+    duracion_segundos = models.IntegerField(blank=True, null=True)
+    metadata = models.JSONField(blank=True, null=True)
     fecha_analisis = models.DateTimeField(auto_now_add=True)
     class Meta:
         managed = False

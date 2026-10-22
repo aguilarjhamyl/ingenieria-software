@@ -36,7 +36,7 @@ def test_tipoincidente_delete_view(admin_client, tipo_incidente):
     assert response.status_code == 302
     assert not TipoIncidente.objects.filter(pk=tipo_incidente.pk).exists()
 
-@pytest.mark.skip(reason="URL no implementada")
+@pytest.mark.django_db
 def test_frecuencia_create_view(admin_client):
     url = reverse('reportes:frecuencia_create')
     response = admin_client.post(url, {
@@ -47,28 +47,29 @@ def test_frecuencia_create_view(admin_client):
     assert Frecuencia.objects.filter(nombre_frecuencia='TestFreq').exists()
 
 @pytest.mark.django_db
-def test_nivel_create_view(admin_client):
-    url = reverse('reportes:nivel_create')
-    response = admin_client.post(url, {
-        'nombre_nivel': 'TestNivel',
-        'descripcion': 'Desc'
-    })
-    assert response.status_code == 302
-    assert Nivel.objects.filter(nombre_nivel='TestNivel').exists()
-
-@pytest.mark.skip(reason="Campo generado nombre_completo")
 def test_curso_create_view(admin_client):
-    nivel = Nivel.objects.first()
+    nivel = Nivel.objects.order_by('id_nivel').first()
+    existentes = set(Curso.objects.values_list('nro_grado', 'paralelo', 'id_nivel'))
+    grado, paralelo = next(
+        (grado, paralelo)
+        for grado in range(1, 7)
+        for paralelo in ('A', 'B', 'C', 'D')
+        if (grado, paralelo, nivel.pk) not in existentes
+    )
     url = reverse('reportes:curso_create')
     response = admin_client.post(url, {
         'id_nivel': nivel.pk,
-        'nro_grado': 1,
-        'paralelo': 'A'
+        'nro_grado': grado,
+        'paralelo': paralelo
     })
-    assert response.status_code == 302
-    assert Curso.objects.filter(id_nivel=nivel, nro_grado=1, paralelo='A').exists()
+    assert response.status_code == 302, response.content.decode()
+    assert Curso.objects.get(
+        id_nivel=nivel,
+        nro_grado=grado,
+        paralelo=paralelo,
+    ).nombre_completo
 
-@pytest.mark.skip(reason="URL no implementada")
+@pytest.mark.django_db
 def test_estadogeneral_create_view(admin_client):
     url = reverse('reportes:estadogeneral_create')
     response = admin_client.post(url, {

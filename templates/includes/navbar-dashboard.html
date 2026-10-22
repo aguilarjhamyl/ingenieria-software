@@ -103,6 +103,117 @@
         border-top: 1px solid #2d3748;
         margin: 0.25rem 0;
     }
+    .dashboard-notifications {
+        position: relative;
+        z-index: 1100;
+    }
+    .dashboard-notifications-toggle {
+        width: 42px;
+        height: 42px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid transparent;
+        border-radius: 12px;
+        color: #e2e8f0;
+        transition: background 0.2s, border-color 0.2s, color 0.2s;
+    }
+    .dashboard-notifications-toggle:hover,
+    .dashboard-notifications-toggle[aria-expanded="true"] {
+        color: #5eead4;
+        background: rgba(94, 234, 212, 0.1);
+        border-color: rgba(94, 234, 212, 0.25);
+    }
+    .dashboard-notifications .dropdown-menu {
+        z-index: 1101;
+        width: min(370px, calc(100vw - 24px));
+        max-height: min(70vh, 520px);
+        overflow: auto;
+        margin-top: 0.55rem !important;
+        padding: 0.35rem;
+    }
+    .dashboard-notifications .dropdown-menu.show {
+        position: fixed !important;
+        top: 4.5rem !important;
+        right: 1.5rem !important;
+        left: auto !important;
+        transform: none !important;
+        margin: 0 !important;
+    }
+    .notification-menu-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.8rem 0.85rem;
+        color: #5eead4;
+        font-weight: 700;
+        border-bottom: 1px solid rgba(148, 170, 201, 0.14);
+    }
+    .notification-items {
+        padding: 0.35rem 0;
+    }
+    .notification-item {
+        display: block;
+        padding: 0.75rem 0.85rem;
+        color: #d3deed;
+        text-decoration: none;
+        white-space: normal;
+        border-bottom: 1px solid rgba(148, 170, 201, 0.1);
+        border-radius: 9px;
+    }
+    .notification-item:hover {
+        color: #f3f8ff;
+        background: rgba(94, 234, 212, 0.08);
+    }
+    .notification-item strong {
+        color: #f3f8ff;
+    }
+    .notification-item small {
+        display: block;
+        margin: 0.25rem 0;
+        color: #94a3b8;
+    }
+    .notification-empty,
+    .notification-error {
+        padding: 1.1rem 0.85rem;
+        color: #aebed2;
+        text-align: center;
+    }
+    .notification-error {
+        color: #ff9aaa;
+    }
+    .notification-menu-footer {
+        position: sticky;
+        bottom: -0.35rem;
+        display: flex;
+        justify-content: center;
+        padding: 0.65rem;
+        background: #0d192b;
+        border-top: 1px solid rgba(148, 170, 201, 0.14);
+    }
+    .notification-menu-footer button {
+        color: #5eead4;
+        background: none;
+        border: 0;
+        font-size: 0.8rem;
+        font-weight: 650;
+    }
+    .notification-menu-footer button:disabled {
+        opacity: 0.5;
+        cursor: wait;
+    }
+    @media (max-width: 575.98px) {
+        .dashboard-notifications .dropdown-menu {
+            position: fixed !important;
+            top: 4.25rem !important;
+            right: 0.75rem !important;
+            left: auto !important;
+            width: calc(100vw - 1.5rem);
+            max-height: calc(100vh - 6rem);
+            transform: none !important;
+        }
+    }
     /* Responsive */
     @media (max-width: 768px) {
         .topbar {
@@ -135,20 +246,23 @@
 
     <div class="d-flex align-items-center gap-2">
         <!-- Notificaciones de alto riesgo -->
-        <div class="dropdown">
-            <button class="btn btn-link position-relative text-white" type="button" id="notificacionesDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+        <div class="dropdown dashboard-notifications">
+            <button class="btn dashboard-notifications-toggle position-relative" type="button" id="notificacionesDropdown" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false" aria-label="Notificaciones">
                 <i class="fas fa-bell fa-lg"></i>
-                <span id="notificacionesCount" class="position-absolute top-0 start-100 translate-middle badge-danger rounded-pill" style="display: none; font-size: 0.6rem;">0</span>
+                <span id="notificacionesCount" class="position-absolute top-0 start-100 translate-middle badge-danger rounded-pill" style="display: none; font-size: 0.65rem;" aria-live="polite">0</span>
             </button>
-            <ul class="dropdown-menu dropdown-menu-custom dropdown-menu-end" aria-labelledby="notificacionesDropdown" style="width: 320px; max-height: 400px; overflow-y: auto;">
-                <li class="dropdown-header-custom">Notificaciones de Alto Riesgo</li>
-                <li id="listaNotificaciones">
-                    <div class="dropdown-item-custom text-center text-white-50">Sin notificaciones</div>
-                </li>
-                <li class="dropdown-footer-custom">
-                    <a href="#" id="marcarTodasLeidas">Marcar todas como leídas</a>
-                </li>
-            </ul>
+            <div class="dropdown-menu dropdown-menu-custom dropdown-menu-end" aria-labelledby="notificacionesDropdown">
+                <div class="notification-menu-heading">
+                    <span>Alertas prioritarias</span>
+                    <span id="notificacionesResumen" class="small text-white-50">Sin leer</span>
+                </div>
+                <div id="listaNotificaciones" class="notification-items" role="list" aria-live="polite">
+                    <div class="notification-empty">Cargando notificaciones...</div>
+                </div>
+                <div class="notification-menu-footer">
+                    <button type="button" id="marcarTodasLeidas">Marcar todas como leídas</button>
+                </div>
+            </div>
         </div>
 
         <!-- Menú de perfil -->
@@ -183,56 +297,88 @@
         return cookieValue;
     }
 
-    // Cargar notificaciones desde el API
+    const listaNotificaciones = document.getElementById('listaNotificaciones');
+    const countNotificaciones = document.getElementById('notificacionesCount');
+    const resumenNotificaciones = document.getElementById('notificacionesResumen');
+    const marcarTodasButton = document.getElementById('marcarTodasLeidas');
+
     async function cargarNotificaciones() {
         try {
-            const response = await fetch('/api/notificaciones/');
+            const response = await fetch('/api/notificaciones/', { credentials: 'same-origin' });
             if (!response.ok) throw new Error('Error al cargar notificaciones');
             const data = await response.json();
 
-            const countSpan = document.getElementById('notificacionesCount');
-            const lista = document.getElementById('listaNotificaciones');
+            const notificaciones = Array.isArray(data.notificaciones) ? data.notificaciones : [];
+            const cantidad = Number.isInteger(data.count) ? data.count : notificaciones.length;
+            countNotificaciones.textContent = cantidad > 99 ? '99+' : String(cantidad);
+            countNotificaciones.style.display = cantidad > 0 ? 'inline-block' : 'none';
+            resumenNotificaciones.textContent = cantidad === 1 ? '1 sin leer' : `${cantidad} sin leer`;
+            marcarTodasButton.disabled = cantidad === 0;
+            listaNotificaciones.replaceChildren();
 
-            if (data.count > 0) {
-                countSpan.style.display = 'inline-block';
-                countSpan.textContent = data.count;
-                lista.innerHTML = '';
-                data.notificaciones.forEach(noti => {
-                    const item = document.createElement('li');
-                    item.className = 'dropdown-item-custom';
-                    item.style.whiteSpace = 'normal';
-                    item.innerHTML = `
-                        <div>
-                            <strong>Prioridad ${noti.prioridad}</strong><br>
-                            <small>${noti.fecha}</small><br>
-                            ${noti.mensaje}
-                        </div>
-                    `;
-                    lista.appendChild(item);
-                });
-            } else {
-                countSpan.style.display = 'none';
-                lista.innerHTML = '<div class="dropdown-item-custom text-center text-white-50">Sin notificaciones de alto riesgo</div>';
+            if (notificaciones.length === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'notification-empty';
+                empty.textContent = 'No tienes alertas prioritarias pendientes.';
+                listaNotificaciones.appendChild(empty);
+                return;
             }
+
+            notificaciones.forEach(noti => {
+                const item = document.createElement('a');
+                item.className = 'notification-item';
+                item.href = '/alertas/no-leidas/';
+                item.setAttribute('role', 'listitem');
+                const title = document.createElement('strong');
+                title.textContent = `Prioridad ${noti.prioridad}`;
+                const date = document.createElement('small');
+                date.textContent = noti.fecha;
+                const message = document.createElement('span');
+                message.textContent = noti.mensaje;
+                item.append(title, date, message);
+                listaNotificaciones.appendChild(item);
+            });
         } catch (error) {
-            console.error('Error:', error);
+            console.error('No se pudieron cargar las notificaciones:', error);
+            listaNotificaciones.replaceChildren();
+            const failure = document.createElement('div');
+            failure.className = 'notification-error';
+            failure.textContent = 'No se pudieron cargar las alertas. Vuelve a intentarlo.';
+            listaNotificaciones.appendChild(failure);
         }
     }
 
-    // Marcar todas las notificaciones como leídas
-    document.getElementById('marcarTodasLeidas')?.addEventListener('click', async (e) => {
-        e.preventDefault();
-        await fetch('/api/marcar-leidas/', { 
-            method: 'POST', 
-            headers: { 'X-CSRFToken': getCookie('csrftoken') } 
-        });
-        cargarNotificaciones();
+    marcarTodasButton.addEventListener('click', async () => {
+        marcarTodasButton.disabled = true;
+        const originalText = marcarTodasButton.textContent;
+        marcarTodasButton.textContent = 'Actualizando...';
+        try {
+            const response = await fetch('/api/marcar-leidas/', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'X-CSRFToken': getCookie('csrftoken') }
+            });
+            const data = await response.json();
+            if (!response.ok || !data.success) {
+                throw new Error(data.error || 'No se pudieron actualizar las alertas.');
+            }
+            await cargarNotificaciones();
+        } catch (error) {
+            console.error('No se pudieron marcar las alertas como leídas:', error);
+            listaNotificaciones.replaceChildren();
+            const failure = document.createElement('div');
+            failure.className = 'notification-error';
+            failure.textContent = 'No se pudieron actualizar las alertas. Vuelve a intentarlo.';
+            listaNotificaciones.appendChild(failure);
+        } finally {
+            marcarTodasButton.textContent = originalText;
+            marcarTodasButton.disabled = Number(resumenNotificaciones.textContent.match(/\d+/)?.[0] || 0) === 0;
+        }
     });
 
-    // Cargar notificaciones al inicio y cada 30 segundos
     document.addEventListener('DOMContentLoaded', () => {
         cargarNotificaciones();
-        setInterval(cargarNotificaciones, 30000);
+        window.setInterval(cargarNotificaciones, 30000);
     });
 
     // Sincronizar título de página con la sección activa

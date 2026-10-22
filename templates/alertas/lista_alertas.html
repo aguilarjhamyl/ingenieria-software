@@ -340,17 +340,22 @@
                     </td>
                     <td class="accion-col">
                         {% if not alerta.leida %}
-                            <a href="{% url 'alertas:marcar_leida' alerta.pk %}" class="btn-circle btn-leer" title="Marcar como leída">
-                                <i class="fas fa-check"></i>
-                            </a>
+                            <form method="post" action="{% url 'alertas:marcar_leida' alerta.pk %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-circle btn-leer" title="Marcar como leída" aria-label="Marcar alerta como leída">
+                                    <i class="fas fa-check" aria-hidden="true"></i>
+                                </button>
+                            </form>
                         {% endif %}
                         {% if alerta.id_reporte %}
                             <a href="{% url 'reportes:reporte_detail' alerta.id_reporte.pk %}" class="btn-circle btn-ver" title="Ver detalles del reporte">
                                 <i class="fas fa-file-alt"></i>
                             </a>
+                            {% if user.id_rol.nombre_rol != 'Psicologo' %}
                             <button type="button" class="btn-circle btn-gestionar" data-bs-toggle="modal" data-bs-target="#modalEstado{{ alerta.id_reporte.pk }}" title="Gestionar caso">
                                 <i class="fas fa-edit"></i>
                             </button>
+                            {% endif %}
                         {% else %}
                             <button class="btn-circle" disabled style="opacity:0.5; cursor:not-allowed;" title="Sin reporte asociado">
                                 <i class="fas fa-file-alt"></i>
@@ -360,7 +365,7 @@
                 </tr>
 
                 <!-- Modal para cambiar estado del caso (solo si tiene reporte) -->
-                {% if alerta.id_reporte %}
+                {% if alerta.id_reporte and user.id_rol.nombre_rol != 'Psicologo' %}
                 <div class="modal fade" id="modalEstado{{ alerta.id_reporte.pk }}" tabindex="-1" aria-hidden="true">
                     <div class="modal-dialog">
                         <div class="modal-content-custom">

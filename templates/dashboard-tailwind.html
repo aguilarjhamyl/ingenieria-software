@@ -3,139 +3,450 @@
 
 {% block extra_css %}
 <style>
-    /* Estilos adicionales para la tabla estilo CRUD */
-    .crud-table {
+    .dashboard-page {
+        --overview-blue: #60a5fa;
+        --overview-amber: #fbbf24;
+        --overview-red: #fb7185;
+        --overview-mint: #5eead4;
+    }
+    .dashboard-page .dashboard-hero {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+        padding: clamp(1.35rem, 3vw, 2.2rem);
+        border: 1px solid rgba(105, 169, 255, 0.23);
+        border-radius: 22px;
+        background:
+            radial-gradient(ellipse at 88% 12%, rgba(105, 169, 255, 0.2), transparent 35%),
+            radial-gradient(ellipse at 58% 100%, rgba(57, 214, 176, 0.12), transparent 42%),
+            linear-gradient(120deg, #14243a, #111c2e 68%, #15233a);
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+    .dashboard-page .dashboard-hero::after {
+        position: absolute;
+        z-index: -1;
+        top: -90px;
+        right: -30px;
+        width: 280px;
+        height: 280px;
+        border: 1px solid rgba(105, 169, 255, 0.14);
+        border-radius: 50%;
+        box-shadow: 0 0 0 28px rgba(105, 169, 255, 0.035), 0 0 0 58px rgba(57, 214, 176, 0.025);
+        content: "";
+        pointer-events: none;
+    }
+    .dashboard-page .dashboard-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.7rem;
+        color: var(--overview-mint);
+        font-size: 0.7rem;
+        font-weight: 800;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+    }
+    .dashboard-page .dashboard-eyebrow i {
+        font-size: 0.62rem;
+    }
+    .dashboard-page .dashboard-heading {
+        margin: 0;
+        color: #f3f7ff;
+        font-size: clamp(1.55rem, 3vw, 2.2rem);
+        font-weight: 800;
+        letter-spacing: -0.045em;
+    }
+    .dashboard-page .dashboard-description {
+        max-width: 650px;
+        margin: 0.55rem 0 0;
+        color: #aabbd2;
+        font-size: 0.92rem;
+        line-height: 1.7;
+    }
+    .dashboard-page .dashboard-hero .btn {
+        flex: 0 0 auto;
+        padding: 0.75rem 1.05rem;
+        border-radius: 12px;
+    }
+    .dashboard-page .dashboard-kpis {
+        margin-bottom: 1.5rem;
+    }
+    .dashboard-page .dashboard-kpi {
+        position: relative;
+        height: 100%;
+        min-height: 152px;
+        overflow: hidden;
+        padding: 1.1rem 1.1rem 1rem;
+        text-align: left;
+    }
+    .dashboard-page .dashboard-kpi::before {
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 3px;
+        background: var(--kpi-accent, var(--overview-mint));
+        content: "";
+        opacity: 0.9;
+    }
+    .dashboard-page .dashboard-kpi-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+    }
+    .dashboard-page .dashboard-kpi-label {
+        margin: 0;
+        color: #a6b7ce;
+        font-size: 0.69rem;
+        font-weight: 750;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+    .dashboard-page .dashboard-kpi-icon {
+        display: inline-flex;
+        width: 38px;
+        height: 38px;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 auto;
+        color: var(--kpi-accent, var(--overview-mint));
+        background: color-mix(in srgb, var(--kpi-accent, var(--overview-mint)) 13%, transparent);
+        border: 1px solid color-mix(in srgb, var(--kpi-accent, var(--overview-mint)) 25%, transparent);
+        border-radius: 12px;
+        font-size: 0.92rem;
+    }
+    .dashboard-page .dashboard-kpi-value {
+        margin: 0.65rem 0 0;
+        color: #f2f7ff;
+        font-size: clamp(1.9rem, 3vw, 2.45rem);
+        font-weight: 800;
+        letter-spacing: -0.05em;
+        line-height: 1;
+    }
+    .dashboard-page .dashboard-kpi-note {
+        display: block;
+        margin-top: 0.5rem;
+        color: #8295ae;
+        font-size: 0.76rem;
+    }
+    .dashboard-page .dashboard-chart-card,
+    .dashboard-page .dashboard-reports-card {
+        height: 100%;
+        padding: clamp(1rem, 2vw, 1.35rem) !important;
+    }
+    .dashboard-page .dashboard-panel-heading {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+    }
+    .dashboard-page .dashboard-panel-icon {
+        display: inline-flex;
+        width: 38px;
+        height: 38px;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 auto;
+        color: var(--panel-accent, var(--overview-mint));
+        background: color-mix(in srgb, var(--panel-accent, var(--overview-mint)) 12%, transparent);
+        border: 1px solid color-mix(in srgb, var(--panel-accent, var(--overview-mint)) 24%, transparent);
+        border-radius: 12px;
+    }
+    .dashboard-page .dashboard-panel-heading .section-title {
+        line-height: 1.35;
+    }
+    .dashboard-page .dashboard-panel-caption {
+        margin: 0.2rem 0 0;
+        color: #8295ae;
+        font-size: 0.75rem;
+    }
+    .dashboard-page .dashboard-panel-rule {
+        height: 1px;
+        margin: 1rem 0;
+        background: linear-gradient(90deg, rgba(148, 170, 201, 0.2), transparent);
+    }
+    .dashboard-page .dashboard-chart-card .chart-wrap {
+        min-height: 230px;
+    }
+    .dashboard-page .dashboard-rank-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+    .dashboard-page .dashboard-rank-list li {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.55rem 0.65rem;
+        border-bottom: 1px solid rgba(148, 170, 201, 0.09);
+        color: #c5d3e5;
+    }
+    .dashboard-page .dashboard-rank-list li:last-child {
+        border-bottom: 0;
+    }
+    .dashboard-page .dashboard-risk-legend > div {
+        padding: 0.45rem 0.1rem;
+        border-bottom: 1px solid rgba(148, 170, 201, 0.08);
+    }
+    .dashboard-page .dashboard-risk-legend > div:last-child {
+        border-bottom: 0;
+    }
+    .dashboard-page .dashboard-reports-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+    .dashboard-page .dashboard-reports-heading .section-title {
+        font-size: 1rem;
+    }
+    .dashboard-page .dashboard-report-search {
+        width: min(260px, 24vw);
+        min-height: 36px;
+        border-color: rgba(148, 170, 201, 0.2);
+        border-radius: 10px;
+        background: #101a2a;
+        color: #e2e8f0;
+    }
+    .dashboard-page .dashboard-report-search:focus {
+        border-color: #5eead4;
+        box-shadow: 0 0 0 3px rgba(94, 234, 212, 0.12);
+    }
+    .dashboard-page .table-responsive {
+        border: 1px solid rgba(148, 170, 201, 0.16);
+        border-radius: 14px;
+    }
+    .dashboard-page .crud-table {
         width: 100%;
+        min-width: 760px;
         border-collapse: collapse;
         background-color: var(--bg-surface, #1f2937);
     }
-    .crud-table th, .crud-table td {
+    .dashboard-page .crud-table th,
+    .dashboard-page .crud-table td {
         border: 1px solid var(--border, #374151);
         padding: 10px 12px;
         text-align: left;
         vertical-align: middle;
     }
-    .crud-table th {
+    .dashboard-page .crud-table th {
         background-color: #111827;
-        color: #00b294;              /* ← CAMBIO: color acento para los títulos */
+        color: #a9bdd7;
         font-weight: 600;
     }
-    .crud-table td {
+    .dashboard-page .crud-table td {
         background-color: var(--bg-surface, #1f2937);
         color: var(--text-primary, #e2e8f0);
     }
-    .crud-table th.accion-col,
-    .crud-table td.accion-col {
+    .dashboard-page .crud-table th.accion-col,
+    .dashboard-page .crud-table td.accion-col {
         width: 1%;
         white-space: nowrap;
         text-align: center;
     }
-    /* Botones circulares */
-    .btn-circle {
+    .dashboard-page .dashboard-actions {
+        display: flex;
+        justify-content: center;
+        gap: 0.45rem;
+    }
+    .dashboard-page .dashboard-actions .btn-circle {
         width: 30px;
+        min-width: 30px;
         height: 30px;
-        border-radius: 50%;
+        min-height: 30px;
+        padding: 0;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        font-size: 14px;
-        margin: 2px;
-        transition: 0.3s;
-        cursor: pointer;
-        background-color: transparent;
-        border: 2px solid;
+        border-width: 2px;
+        border-radius: 50%;
+        font-size: 0.9rem;
         text-decoration: none;
+        transition: transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
     }
-    .btn-ver {
-        border-color: DodgerBlue;
-        color: DodgerBlue;
+    .dashboard-page .dashboard-actions .btn-circle:hover {
+        transform: translateY(-2px);
     }
-    .btn-ver:hover {
-        background-color: DodgerBlue;
-        color: white;
+    .dashboard-page .dashboard-actions .btn-ver {
+        color: #1e90ff;
+        background: transparent;
+        border: 2px solid #1e90ff;
     }
-    .btn-editar {
-        border-color: gold;
-        color: gold;
+    .dashboard-page .dashboard-actions .btn-ver:hover {
+        color: #fff;
+        background: #1e90ff;
+        border-color: #1e90ff;
+        box-shadow: 0 6px 18px rgba(96, 165, 250, 0.25);
     }
-    .btn-editar:hover {
-        background-color: gold;
-        color: black;
+    .dashboard-page .dashboard-actions .btn-editar {
+        color: #ffd700;
+        background: transparent;
+        border: 2px solid #ffd700;
     }
-    .btn-eliminar {
-        border-color: red;
-        color: red;
+    .dashboard-page .dashboard-actions .btn-editar:hover {
+        color: #0b0f13;
+        background: #ffd700;
+        border-color: #ffd700;
+        box-shadow: 0 6px 18px rgba(251, 191, 36, 0.22);
     }
-    .btn-eliminar:hover {
-        background-color: red;
-        color: white;
+    .dashboard-page .dashboard-actions .btn-eliminar {
+        color: #ff0000;
+        background: transparent;
+        border: 2px solid #ff0000;
     }
-    /* Badges de riesgo */
-    .badge-riesgo {
+    .dashboard-page .dashboard-actions .btn-eliminar:hover {
+        color: #fff;
+        background: #ff0000;
+        border-color: #ff0000;
+        box-shadow: 0 6px 18px rgba(251, 113, 133, 0.23);
+    }
+    .dashboard-page .chart-wrap {
+        position: relative;
+        width: 100%;
+        height: 230px;
+    }
+    .dashboard-page .chart-wrap.chart-tall {
+        height: 280px;
+    }
+    @media (max-width: 575.98px) {
+        .dashboard-page .dashboard-hero {
+            align-items: flex-start;
+            flex-direction: column;
+            gap: 1.1rem;
+            border-radius: 17px;
+        }
+        .dashboard-page .dashboard-hero .btn {
+            width: 100%;
+        }
+        .dashboard-page .dashboard-kpi {
+            min-height: 136px;
+            padding: 0.9rem;
+        }
+        .dashboard-page .dashboard-kpi-icon {
+            width: 33px;
+            height: 33px;
+        }
+        .dashboard-page .dashboard-chart-card .chart-wrap,
+        .dashboard-page .chart-wrap {
+            height: 210px;
+        }
+        .dashboard-page .chart-wrap.chart-tall {
+            height: 260px;
+        }
+        .dashboard-page .dashboard-reports-heading {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+        .dashboard-page .dashboard-reports-heading .btn {
+            width: 100%;
+        }
+        .dashboard-page .dashboard-reports-heading > div:last-child {
+            width: 100%;
+            align-items: stretch !important;
+            flex-direction: column;
+        }
+        .dashboard-page .dashboard-report-search {
+            width: 100%;
+            min-height: 42px;
+        }
+    }
+    .dashboard-page .badge-riesgo {
         display: inline-block;
         padding: 4px 8px;
-        border-radius: 12px;
+        border-radius: 999px;
         font-size: 0.75rem;
         font-weight: 500;
     }
-    .badge-bajo { background-color: #2ECC71; color: #0b0f13; }
-    .badge-moderado { background-color: #F1C40F; color: #0b0f13; }
-    .badge-medio-alto { background-color: #F39C12; color: #0b0f13; }
-    .badge-alto { background-color: #E67E22; color: white; }
-    .badge-critico { background-color: #E74C3C; color: white; }
-    .badge-otros { background-color: #6c757d; color: white; }
+    .dashboard-page .badge-bajo { background-color: #2ECC71; color: #0b0f13; }
+    .dashboard-page .badge-moderado { background-color: #F1C40F; color: #0b0f13; }
+    .dashboard-page .badge-medio-alto { background-color: #F39C12; color: #0b0f13; }
+    .dashboard-page .badge-alto { background-color: #E67E22; color: white; }
+    .dashboard-page .badge-critico { background-color: #E74C3C; color: white; }
+    .dashboard-page .badge-otros { background-color: #6c757d; color: white; }
 </style>
 {% endblock %}
 
 {% block content %}
 <div class="dashboard-page">
+    <header class="dashboard-hero">
+        <div>
+            <span class="dashboard-eyebrow"><i class="fas fa-circle" aria-hidden="true"></i> Centro de bienestar estudiantil</span>
+            <h1 class="dashboard-heading">Resumen de bienestar</h1>
+            <p class="dashboard-description">
+                Hola, {{ user.nombres }}. {% if user.id_rol.nombre_rol == 'Administrador' %}Supervisa la actividad del sistema, las alertas y el seguimiento institucional.{% elif user.id_rol.nombre_rol == 'Director' %}Consulta indicadores y coordina el seguimiento de los casos prioritarios.{% elif user.id_rol.nombre_rol == 'Psicologo' %}Revisa los indicadores y prioriza el acompañamiento psicoemocional de los estudiantes.{% else %}Consulta los indicadores y reportes recientes de la comunidad educativa.{% endif %}
+            </p>
+        </div>
+        <a href="{% url 'reporte_incidente_escolar' %}" class="btn btn-primary">
+            <i class="fas fa-plus me-2" aria-hidden="true"></i>Nuevo reporte
+        </a>
+    </header>
 
     <!-- Tarjetas de KPIs -->
-    <div class="row g-3 mb-4">
+    <section class="row g-3 dashboard-kpis" aria-label="Indicadores principales">
         <div class="col-6 col-md-3">
-            <div class="card-dashboard stats-card p-3 text-center">
-                <p class="text-white-50 text-uppercase small mb-1">Estudiantes</p>
-                <h2 class="display-6 mb-0 text-white">{{ total_estudiantes|default:0 }}</h2>
-                <small class="text-white-50">reportados</small>
+            <div class="card-dashboard stats-card dashboard-kpi" style="--kpi-accent: #60a5fa;">
+                <div class="dashboard-kpi-top">
+                    <p class="dashboard-kpi-label">Estudiantes</p>
+                    <span class="dashboard-kpi-icon"><i class="fas fa-user-graduate" aria-hidden="true"></i></span>
+                </div>
+                <p class="dashboard-kpi-value">{{ total_estudiantes|default:0 }}</p>
+                <small class="dashboard-kpi-note">registrados en el sistema</small>
             </div>
         </div>
         <div class="col-6 col-md-3">
-            <div class="card-dashboard stats-card p-3 text-center">
-                <p class="text-white-50 text-uppercase small mb-1">Total reportes</p>
-                <h2 class="display-6 mb-0 text-white">{{ total_reportes|default:0 }}</h2>
-                <small class="text-white-50">incidentes</small>
+            <div class="card-dashboard stats-card dashboard-kpi" style="--kpi-accent: #5eead4;">
+                <div class="dashboard-kpi-top">
+                    <p class="dashboard-kpi-label">Total reportes</p>
+                    <span class="dashboard-kpi-icon"><i class="fas fa-file-lines" aria-hidden="true"></i></span>
+                </div>
+                <p class="dashboard-kpi-value">{{ total_reportes|default:0 }}</p>
+                <small class="dashboard-kpi-note">incidentes registrados</small>
             </div>
         </div>
         <div class="col-6 col-md-3">
-            <div class="card-dashboard stats-card p-3 text-center">
-                <p class="text-white-50 text-uppercase small mb-1">Alto / Crítico</p>
-                <h2 class="display-6 mb-0 text-white">{{ total_alto_critico|default:0 }}</h2>
-                <small class="text-white-50">requieren atención</small>
+            <div class="card-dashboard stats-card dashboard-kpi" style="--kpi-accent: #fb7185;">
+                <div class="dashboard-kpi-top">
+                    <p class="dashboard-kpi-label">Alto / Crítico</p>
+                    <span class="dashboard-kpi-icon"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i></span>
+                </div>
+                <p class="dashboard-kpi-value">{{ total_alto_critico|default:0 }}</p>
+                <small class="dashboard-kpi-note">requieren atención prioritaria</small>
             </div>
         </div>
         <div class="col-6 col-md-3">
-            <div class="card-dashboard stats-card p-3 text-center">
-                <p class="text-white-50 text-uppercase small mb-1">Alertas no leídas</p>
-                <h2 class="display-6 mb-0 text-white">{{ total_alertas|default:0 }}</h2>
-                <small class="text-white-50">prioridad</small>
+            <div class="card-dashboard stats-card dashboard-kpi" style="--kpi-accent: #c4a2ff;">
+                <div class="dashboard-kpi-top">
+                    <p class="dashboard-kpi-label">Alertas no leídas</p>
+                    <span class="dashboard-kpi-icon"><i class="fas fa-bell" aria-hidden="true"></i></span>
+                </div>
+                <p class="dashboard-kpi-value">{{ total_alertas|default:0 }}</p>
+                <small class="dashboard-kpi-note">casos por revisar</small>
             </div>
         </div>
-    </div>
+    </section>
 
     <!-- Fila 1: Incidentes por tipo + Riesgo circular -->
     <div class="row g-4 mb-4">
         <div class="col-12 col-md-6">
-            <div class="card-dashboard p-3 h-100">
+            <section class="card-dashboard dashboard-chart-card">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h6 class="section-title text-white mb-0">Ranking de incidentes</h6>
-                    <i class="fas fa-chart-bar text-accent fs-5"></i>
+                    <div class="dashboard-panel-heading">
+                        <span class="dashboard-panel-icon" style="--panel-accent: #60a5fa;"><i class="fas fa-chart-bar" aria-hidden="true"></i></span>
+                        <div><h2 class="section-title text-white mb-0">Ranking de incidentes</h2><p class="dashboard-panel-caption">Distribución por tipo de reporte</p></div>
+                    </div>
                 </div>
-                <canvas id="incidentesChart" height="180" style="max-height: 180px;"></canvas>
+                <div class="dashboard-panel-rule"></div>
+                <div class="chart-wrap chart-tall"><canvas id="incidentesChart"></canvas></div>
                 <div class="mt-3">
-                    <ol class="list-group list-group-numbered bg-transparent text-white-50 small">
+                    <ol class="dashboard-rank-list small">
                         {% for label, data in incidentes_zip %}
-                        <li class="d-flex justify-content-between align-items-start bg-transparent border-0 px-0 py-1">
-                            <span class="text-light-emphasis">{{ label }}</span>
+                        <li>
+                            <span>{{ label }}</span>
                             <span class="badge bg-accent-teal rounded-pill">{{ data }}</span>
                         </li>
                         {% empty %}
@@ -143,16 +454,19 @@
                         {% endfor %}
                     </ol>
                 </div>
-            </div>
+            </section>
         </div>
         <div class="col-12 col-md-6">
-            <div class="card-dashboard p-3 h-100">
+            <section class="card-dashboard dashboard-chart-card">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h6 class="section-title text-white mb-0">Distribución por nivel de riesgo</h6>
-                    <i class="fas fa-chart-pie text-accent fs-5"></i>
+                    <div class="dashboard-panel-heading">
+                        <span class="dashboard-panel-icon" style="--panel-accent: #c4a2ff;"><i class="fas fa-chart-pie" aria-hidden="true"></i></span>
+                        <div><h2 class="section-title text-white mb-0">Distribución por riesgo</h2><p class="dashboard-panel-caption">Casos agrupados por nivel de prioridad</p></div>
+                    </div>
                 </div>
-                <canvas id="riesgoDistChart" height="180" style="max-height: 180px;"></canvas>
-                <div class="mt-3 small">
+                <div class="dashboard-panel-rule"></div>
+                <div class="chart-wrap"><canvas id="riesgoDistChart"></canvas></div>
+                <div class="dashboard-risk-legend mt-3 small">
                     {% for label, data, color in riesgo_zip %}
                     <div class="d-flex justify-content-between align-items-center text-white-50">
                         <span><i class="fas fa-circle" style="color: {{ color }};"></i> {{ label }}</span>
@@ -162,28 +476,34 @@
                     <div class="text-center text-white-50">Sin datos</div>
                     {% endfor %}
                 </div>
-            </div>
+            </section>
         </div>
     </div>
 
     <!-- Fila 2: Evolución de riesgo + Emociones IA -->
     <div class="row g-4 mb-4">
         <div class="col-12 col-md-6">
-            <div class="card-dashboard p-3 h-100">
+            <section class="card-dashboard dashboard-chart-card">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h6 class="section-title text-white mb-0">Evolución de riesgo alto/crítico</h6>
-                    <i class="fas fa-chart-line text-accent fs-5"></i>
+                    <div class="dashboard-panel-heading">
+                        <span class="dashboard-panel-icon" style="--panel-accent: #fb7185;"><i class="fas fa-chart-line" aria-hidden="true"></i></span>
+                        <div><h2 class="section-title text-white mb-0">Evolución del riesgo</h2><p class="dashboard-panel-caption">Tendencia de casos altos y críticos</p></div>
+                    </div>
                 </div>
-                <canvas id="evolucionChart" height="180" style="max-height: 180px;"></canvas>
-            </div>
+                <div class="dashboard-panel-rule"></div>
+                <div class="chart-wrap"><canvas id="evolucionChart"></canvas></div>
+            </section>
         </div>
         <div class="col-12 col-md-6">
-            <div class="card-dashboard p-3 h-100">
+            <section class="card-dashboard dashboard-chart-card">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h6 class="section-title text-white mb-0">Emociones predominantes (IA)</h6>
-                    <i class="fas fa-face-smile text-accent fs-5"></i>
+                    <div class="dashboard-panel-heading">
+                        <span class="dashboard-panel-icon" style="--panel-accent: #5eead4;"><i class="fas fa-face-smile" aria-hidden="true"></i></span>
+                        <div><h2 class="section-title text-white mb-0">Sesiones observacionales</h2><p class="dashboard-panel-caption">Conteo de detecciones técnicas; sin inferencia emocional</p></div>
+                    </div>
                 </div>
-                <canvas id="emocionesChart" height="180" style="max-height: 180px;"></canvas>
+                <div class="dashboard-panel-rule"></div>
+                <div class="chart-wrap"><canvas id="emocionesChart"></canvas></div>
                 <div class="mt-3 small">
                     {% for label, data in emociones_zip %}
                     <div class="d-flex justify-content-between text-white-50">
@@ -194,24 +514,27 @@
                     <div class="text-center text-white-50">No hay análisis faciales recientes</div>
                     {% endfor %}
                 </div>
-            </div>
+            </section>
         </div>
     </div>
 
     <!-- Fila 3: Ranking de cursos + Barras de riesgo -->
     <div class="row g-4 mb-4">
         <div class="col-12 col-md-6">
-            <div class="card-dashboard p-3 h-100">
+            <section class="card-dashboard dashboard-chart-card">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h6 class="section-title text-white mb-0">Ranking de cursos con más incidentes</h6>
-                    <i class="fas fa-school text-accent fs-5"></i>
+                    <div class="dashboard-panel-heading">
+                        <span class="dashboard-panel-icon" style="--panel-accent: #ffc56b;"><i class="fas fa-school" aria-hidden="true"></i></span>
+                        <div><h2 class="section-title text-white mb-0">Incidentes por curso</h2><p class="dashboard-panel-caption">Cursos con mayor cantidad de reportes</p></div>
+                    </div>
                 </div>
-                <canvas id="cursoChart" height="200" style="max-height: 200px;"></canvas>
+                <div class="dashboard-panel-rule"></div>
+                <div class="chart-wrap chart-tall"><canvas id="cursoChart"></canvas></div>
                 <div class="mt-3">
-                    <ol class="list-group list-group-numbered bg-transparent text-white-50 small">
+                    <ol class="dashboard-rank-list small">
                         {% for label, data in curso_zip %}
-                        <li class="d-flex justify-content-between align-items-start bg-transparent border-0 px-0 py-1">
-                            <span class="text-light-emphasis">{{ label }}</span>
+                        <li>
+                            <span>{{ label }}</span>
                             <span class="badge bg-info rounded-pill">{{ data }}</span>
                         </li>
                         {% empty %}
@@ -219,26 +542,38 @@
                         {% endfor %}
                     </ol>
                 </div>
-            </div>
+            </section>
         </div>
         <div class="col-12 col-md-6">
-            <div class="card-dashboard p-3 h-100">
+            <section class="card-dashboard dashboard-chart-card">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h6 class="section-title text-white mb-0">Nivel de riesgo (barras)</h6>
-                    <i class="fas fa-chart-simple text-accent fs-5"></i>
+                    <div class="dashboard-panel-heading">
+                        <span class="dashboard-panel-icon" style="--panel-accent: #60a5fa;"><i class="fas fa-chart-simple" aria-hidden="true"></i></span>
+                        <div><h2 class="section-title text-white mb-0">Volumen por nivel de riesgo</h2><p class="dashboard-panel-caption">Comparación entre categorías de riesgo</p></div>
+                    </div>
                 </div>
-                <canvas id="riesgoBarChart" height="200" style="max-height: 200px;"></canvas>
-            </div>
+                <div class="dashboard-panel-rule"></div>
+                <div class="chart-wrap"><canvas id="riesgoBarChart"></canvas></div>
+            </section>
         </div>
     </div>
 
-    <!-- TABLA DE ÚLTIMOS REPORTES (estilo CRUD) -->
+    <!-- TABLA DE ÚLTIMOS REPORTES -->
     <div class="row">
         <div class="col-12">
-            <div class="card-dashboard p-3">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h6 class="section-title text-white mb-0">Últimos reportes registrados</h6>
-                    <a href="#" class="btn btn-outline-accent btn-sm">Ver todos</a>
+            {{ dashboard_recent_reports|json_script:"dashboard-recent-reports" }}
+            <section id="dashboard-reports-app" class="card-dashboard dashboard-reports-card">
+                <div class="dashboard-reports-heading">
+                    <div class="dashboard-panel-heading">
+                        <span class="dashboard-panel-icon" style="--panel-accent: #5eead4;"><i class="fas fa-clipboard-list" aria-hidden="true"></i></span>
+                        <div><h2 class="section-title text-white mb-0">Reportes recientes</h2><p class="dashboard-panel-caption">[[ filteredReports.length ]] casos · búsqueda instantánea</p></div>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                    <input v-model.trim="search" class="form-control form-control-sm dashboard-report-search" type="search" placeholder="Buscar estudiante, curso..." aria-label="Buscar reportes recientes">
+                    <a href="{% url 'dashboard_reportes' %}" class="btn btn-outline-accent btn-sm">
+                        <i class="fas fa-arrow-right me-1" aria-hidden="true"></i>Ver todos los reportes
+                    </a>
+                    </div>
                 </div>
                 <div class="table-responsive">
                     <table class="crud-table">
@@ -254,49 +589,36 @@
                             </tr>
                         </thead>
                         <tbody>
-                            {% for rep in ultimos_reportes %}
-                            <tr>
-                                <td>{{ rep.estudiante }}</td>
-                                <td>{{ rep.curso }}</td>
-                                <td>{{ rep.tipo }}</td>
+                            <tr v-for="rep in filteredReports" :key="rep.id">
+                                <td>[[ rep.estudiante ]]</td>
+                                <td>[[ rep.curso ]]</td>
+                                <td>[[ rep.tipo ]]</td>
                                 <td>
-                                    {% if rep.riesgo_texto == 'Bajo' %}
-                                        <span class="badge-riesgo badge-bajo">Bajo</span>
-                                    {% elif rep.riesgo_texto == 'Moderado' %}
-                                        <span class="badge-riesgo badge-moderado">Moderado</span>
-                                    {% elif rep.riesgo_texto == 'Medio-Alto' %}
-                                        <span class="badge-riesgo badge-medio-alto">Medio-Alto</span>
-                                    {% elif rep.riesgo_texto == 'Alto' %}
-                                        <span class="badge-riesgo badge-alto">Alto</span>
-                                    {% elif rep.riesgo_texto == 'Critico' %}
-                                        <span class="badge-riesgo badge-critico">Crítico</span>
-                                    {% else %}
-                                        <span class="badge-riesgo badge-otros">{{ rep.riesgo_texto }}</span>
-                                    {% endif %}
+                                    <span class="badge-riesgo" :class="'badge-' + rep.riesgo_clase">[[ rep.riesgo_texto ]]</span>
                                 </td>
-                                <td>{{ rep.fecha }}</td>
-                                <td>{{ rep.estado }}</td>
+                                <td>[[ rep.fecha ]]</td>
+                                <td>[[ rep.estado ]]</td>
                                 <td class="accion-col">
-                                    <a href="{% url 'reportes:reporte_detail' rep.id %}" class="btn-circle btn-ver" title="Ver detalle">
-                                        <i class="fas fa-file-alt"></i>
-                                    </a>
-                                    <a href="{% url 'reportes:reporte_update' rep.id %}" class="btn-circle btn-editar" title="Editar reporte">
-                                        <i class="fas fa-edit"></i>
-                                    </a>
-                                    <a href="{% url 'reportes:reporte_delete' rep.id %}" class="btn-circle btn-eliminar" title="Eliminar reporte">
-                                        <i class="fas fa-trash"></i>
-                                    </a>
+                                    <div class="dashboard-actions">
+                                        <a :href="rep.detail_url" class="btn-circle btn-ver" title="Ver detalle" aria-label="Ver detalle del reporte">
+                                            <i class="fas fa-eye" aria-hidden="true"></i>
+                                        </a>
+                                        <a v-if="canManageReports" :href="rep.edit_url" class="btn-circle btn-editar" title="Editar reporte" aria-label="Editar reporte">
+                                            <i class="fas fa-edit" aria-hidden="true"></i>
+                                        </a>
+                                        <a v-if="canManageReports" :href="rep.delete_url" class="btn-circle btn-eliminar" title="Eliminar reporte" aria-label="Eliminar reporte">
+                                            <i class="fas fa-trash" aria-hidden="true"></i>
+                                        </a>
+                                    </div>
                                 </td>
                             </tr>
-                            {% empty %}
-                            <tr>
-                                <td colspan="7" class="text-center">No hay reportes registrados.</td>
+                            <tr v-if="filteredReports.length === 0">
+                                <td colspan="7" class="text-center">[[ search ? 'No se encontraron coincidencias.' : 'No hay reportes registrados.' ]]</td>
                             </tr>
-                            {% endfor %}
                         </tbody>
                     </table>
                 </div>
-            </div>
+            </section>
         </div>
     </div>
 </div>
@@ -317,6 +639,9 @@
     const cursoData = {{ curso_data|safe }};
 
     const chartTextColor = '#e2e8f0';
+    const chartGridColor = 'rgba(148, 163, 184, 0.16)';
+    Chart.defaults.color = chartTextColor;
+    Chart.defaults.font.family = 'system-ui, -apple-system, "Segoe UI", sans-serif';
 
     // Gráfico de incidentes por tipo
     new Chart(document.getElementById('incidentesChart'), {
@@ -327,16 +652,18 @@
                 label: 'Cantidad de reportes',
                 data: incidentesData,
                 backgroundColor: '#00b294',
-                borderRadius: 6
+                borderRadius: 6,
+                maxBarThickness: 28
             }]
         },
         options: {
+            indexAxis: 'y',
             responsive: true,
-            maintainAspectRatio: true,
-            plugins: { legend: { labels: { color: chartTextColor, font: { size: 10 } } } },
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
             scales: {
-                y: { ticks: { color: chartTextColor } },
-                x: { ticks: { color: chartTextColor, maxRotation: 45, minRotation: 45 } }
+                x: { beginAtZero: true, grid: { color: chartGridColor }, ticks: { color: chartTextColor, precision: 0 } },
+                y: { grid: { display: false }, ticks: { color: chartTextColor, autoSkip: false } }
             }
         }
     });
@@ -349,14 +676,18 @@
             datasets: [{
                 data: riesgoData,
                 backgroundColor: riesgoColores,
-                borderWidth: 0
+                borderColor: '#1f2937',
+                borderWidth: 3,
+                hoverOffset: 6
             }]
         },
         options: {
             responsive: true,
-            maintainAspectRatio: true,
+            maintainAspectRatio: false,
+            cutout: '62%',
             plugins: {
-                legend: { position: 'right', labels: { color: chartTextColor, font: { size: 9 } } }
+                legend: { display: false },
+                tooltip: { callbacks: { label: (context) => `${context.label}: ${context.formattedValue}` } }
             }
         }
     });
@@ -370,15 +701,22 @@
                 label: 'Casos Alto / Crítico',
                 data: evolucionAlto,
                 borderColor: '#E74C3C',
+                backgroundColor: 'rgba(231, 76, 60, 0.12)',
                 tension: 0.2,
-                fill: false,
-                pointBackgroundColor: '#E74C3C'
+                fill: true,
+                pointBackgroundColor: '#E74C3C',
+                pointRadius: 3,
+                pointHoverRadius: 5
             }]
         },
         options: {
             responsive: true,
-            plugins: { legend: { labels: { color: chartTextColor } } },
-            scales: { y: { ticks: { color: chartTextColor } }, x: { ticks: { color: chartTextColor } } }
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { beginAtZero: true, grid: { color: chartGridColor }, ticks: { color: chartTextColor, precision: 0 } },
+                x: { grid: { display: false }, ticks: { color: chartTextColor, maxRotation: 0, autoSkip: true } }
+            }
         }
     });
 
@@ -391,15 +729,18 @@
                 label: 'Frecuencia',
                 data: emocionesData,
                 backgroundColor: '#F39C12',
-                borderRadius: 6
+                borderRadius: 6,
+                maxBarThickness: 28
             }]
         },
         options: {
+            indexAxis: 'y',
             responsive: true,
-            plugins: { legend: { labels: { color: chartTextColor } } },
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
             scales: {
-                y: { ticks: { color: chartTextColor } },
-                x: { ticks: { color: chartTextColor, maxRotation: 45, minRotation: 45 } }
+                x: { beginAtZero: true, grid: { color: chartGridColor }, ticks: { color: chartTextColor, precision: 0 } },
+                y: { grid: { display: false }, ticks: { color: chartTextColor, autoSkip: false } }
             }
         }
     });
@@ -413,14 +754,19 @@
                 label: 'Incidentes',
                 data: cursoData,
                 backgroundColor: '#3498DB',
-                borderRadius: 6
+                borderRadius: 6,
+                maxBarThickness: 24
             }]
         },
         options: {
             responsive: true,
+            maintainAspectRatio: false,
             indexAxis: 'y',
-            plugins: { legend: { labels: { color: chartTextColor } } },
-            scales: { y: { ticks: { color: chartTextColor } }, x: { ticks: { color: chartTextColor } } }
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { beginAtZero: true, grid: { color: chartGridColor }, ticks: { color: chartTextColor, precision: 0 } },
+                y: { grid: { display: false }, ticks: { color: chartTextColor, autoSkip: false } }
+            }
         }
     });
 
@@ -433,17 +779,46 @@
                 label: 'Cantidad de reportes',
                 data: riesgoData,
                 backgroundColor: riesgoColores,
-                borderRadius: 6
+                borderRadius: 6,
+                maxBarThickness: 34
             }]
         },
         options: {
             responsive: true,
-            plugins: { legend: { labels: { color: chartTextColor } } },
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
             scales: {
-                y: { ticks: { color: chartTextColor } },
-                x: { ticks: { color: chartTextColor, maxRotation: 45, minRotation: 45 } }
+                y: { beginAtZero: true, grid: { color: chartGridColor }, ticks: { color: chartTextColor, precision: 0 } },
+                x: { grid: { display: false }, ticks: { color: chartTextColor, maxRotation: 0 } }
             }
         }
     });
+</script>
+<script>
+    (() => {
+        const root = document.getElementById('dashboard-reports-app');
+        const source = document.getElementById('dashboard-recent-reports');
+        if (!root || !source || !window.Vue) return;
+
+        Vue.createApp({
+            delimiters: ['[[', ']]'],
+            data: () => ({
+                reports: JSON.parse(source.textContent),
+                search: '',
+                canManageReports: {% if user.id_rol.nombre_rol == 'Administrador' %}true{% else %}false{% endif %}
+            }),
+            computed: {
+                filteredReports() {
+                    const query = this.search.toLocaleLowerCase();
+                    return this.reports.filter((report) =>
+                        [report.estudiante, report.curso, report.tipo, report.riesgo_texto, report.estado]
+                            .join(' ')
+                            .toLocaleLowerCase()
+                            .includes(query)
+                    );
+                }
+            }
+        }).mount(root);
+    })();
 </script>
 {% endblock %}

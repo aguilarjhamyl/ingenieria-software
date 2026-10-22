@@ -1,10 +1,16 @@
 from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
 from django.db import connection
+from django.db.models import OuterRef, Subquery
 from django.http import JsonResponse
+from django.urls import reverse
+from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
 import json
 from datetime import datetime, timedelta
+from collections import Counter
+import unicodedata
 
 @login_required
 def dashboard(request):
@@ -95,14 +101,17 @@ def dashboard(request):
         ultimos_reportes = []
         for row in cursor.fetchall():
             riesgo_texto = row[4] or 'No asignado'
-            # Mapeo a clases CSS: bajo, moderado, alto, critico
+            riesgo_normalizado = ''.join(
+                character for character in unicodedata.normalize('NFKD', riesgo_texto.casefold())
+                if not unicodedata.combining(character)
+            )
             riesgo_clase = {
-                'Bajo': 'bajo',
-                'Moderado': 'moderado',
-                'Medio-Alto': 'alto',
-                'Alto': 'alto',
-                'Critico': 'critico'
-            }.get(riesgo_texto, 'bajo')
+                'bajo': 'bajo',
+                'moderado': 'moderado',
+                'medio-alto': 'medio-alto',
+                'alto': 'alto',
+                'critico': 'critico',
+            }.get(riesgo_normalizado, 'otros')
             ultimos_reportes.append({
                 'id': row[0],
                 'estudiante': row[1],
@@ -242,21 +251,16 @@ def dashboard(request):
             riesgo_data.append(row[2])
             riesgo_colors.append(row[1])  # color HTML desde la tabla nivel_riesgo
 
-        # ---- Emociones predominantes detectadas por IA (últimos 30 días) ----
+        # ---- Sesiones observacionales no clínicas (últimos 30 días) ----
         cursor.execute("""
-            SELECT afecto_predominante, COUNT(*) as total
+            SELECT COUNT(*) as total
             FROM analisis_facial_ia
             WHERE fecha_analisis >= CURRENT_DATE - INTERVAL '30 days'
-            AND afecto_predominante IS NOT NULL
-            GROUP BY afecto_predominante
-            ORDER BY total DESC
-            LIMIT 5
+              AND metadata->>'tipo_resultado' = 'observacion_landmarks_sin_inferencia'
         """)
-        emociones_labels = []
-        emociones_data = []
-        for row in cursor.fetchall():
-            emociones_labels.append(row[0])
-            emociones_data.append(row[1])
+        sesiones_faciales = cursor.fetchone()[0] or 0
+        emociones_labels = ['Sesiones observacionales'] if sesiones_faciales else []
+        emociones_data = [sesiones_faciales] if sesiones_faciales else []
 
         # ---- Incidentes por curso (top 10) ----
         cursor.execute("""
@@ -306,6 +310,15 @@ def dashboard(request):
         'evolucion_alto': evolucion_alto,
         'evolucion_total': evolucion_total,
         'ultimos_reportes': ultimos_reportes,
+        'dashboard_recent_reports': [
+            {
+                **report,
+                'detail_url': reverse('reportes:reporte_detail', kwargs={'pk': report['id']}),
+                'edit_url': reverse('reportes:reporte_update', kwargs={'pk': report['id']}),
+                'delete_url': reverse('reportes:reporte_delete', kwargs={'pk': report['id']}),
+            }
+            for report in ultimos_reportes
+        ],
         'casos_json': json.dumps(casos_list),
         'alertas_json': json.dumps(alertas_list),
         'usuarios_json': json.dumps(usuarios_list),
@@ -372,3 +385,220 @@ def generar_alerta(request):
             """, [id_reporte, riesgo_id, f'Alerta manual generada para {estudiante}', 3])
             return JsonResponse({'success': True})
     return JsonResponse({'success': False, 'error': 'Método no permitido'})
+
+
+def _require_staff_roles(request, allowed_roles):
+    user = request.user
+    if (
+        not user.is_authenticated
+        or not user.id_rol.activo
+        or user.id_rol.nombre_rol not in allowed_roles
+    ):
+        raise PermissionDenied
+
+
+def _render_insights(request, *, title, subtitle, columns, rows, cards, empty_message):
+    return render(request, 'dashboard/insights.html', {
+        'page_title': title,
+        'page_subtitle': subtitle,
+        'columns': columns,
+        'rows': rows,
+        'summary_cards': cards,
+        'empty_message': empty_message,
+    })
+
+
+def _report_rows(queryset):
+    rows = []
+    for report in queryset:
+        rows.append({
+            'id': report.pk,
+            'estudiante': report.nombres_estudiante,
+            'curso': report.id_curso.nombre_completo,
+            'tipo': report.id_tipo_incidente.nombre,
+            'riesgo': report.nivel_riesgo_fk.nombre_riesgo if report.nivel_riesgo_fk else 'Sin asignar',
+            'fecha': report.fecha_reporte.strftime('%d/%m/%Y') if report.fecha_reporte else '—',
+            'detail_url': reverse('reportes:reporte_detail', kwargs={'pk': report.pk}),
+        })
+    return rows
+
+
+@login_required
+def panel_reportes(request):
+    allowed_roles = ['Administrador', 'Director', 'Psicologo']
+    _require_staff_roles(request, allowed_roles)
+    from reportes.models import ReporteIncidenteEscolar
+
+    reports = ReporteIncidenteEscolar.objects.select_related(
+        'id_curso', 'id_tipo_incidente', 'nivel_riesgo_fk',
+    ).order_by('-fecha_reporte')
+    risks = Counter(
+        report.nivel_riesgo_fk.nombre_riesgo if report.nivel_riesgo_fk else 'Sin asignar'
+        for report in reports
+    )
+    return _render_insights(
+        request,
+        title='Reportes de incidentes',
+        subtitle='Explora los reportes registrados y abre el detalle con permisos de solo lectura.',
+        columns=[
+            {'key': 'estudiante', 'label': 'Estudiante'},
+            {'key': 'curso', 'label': 'Curso'},
+            {'key': 'tipo', 'label': 'Incidente'},
+            {'key': 'riesgo', 'label': 'Nivel de riesgo'},
+            {'key': 'fecha', 'label': 'Fecha'},
+        ],
+        rows=_report_rows(reports),
+        cards=[
+            {'label': 'Reportes registrados', 'value': reports.count(), 'icon': 'fa-file-lines', 'color': '#60a5fa'},
+            {'label': 'Niveles con casos', 'value': len(risks), 'icon': 'fa-chart-pie', 'color': '#c4a2ff'},
+            {'label': 'Últimos 30 días', 'value': reports.filter(fecha_reporte__gte=timezone.now() - timedelta(days=30)).count(), 'icon': 'fa-calendar-days', 'color': '#5eead4'},
+        ],
+        empty_message='Todavía no hay reportes para mostrar.',
+    )
+
+
+@login_required
+def panel_reportes_riesgo(request):
+    allowed_roles = ['Administrador', 'Director', 'Psicologo']
+    _require_staff_roles(request, allowed_roles)
+    from reportes.models import ReporteIncidenteEscolar
+
+    reports = ReporteIncidenteEscolar.objects.select_related(
+        'id_curso', 'id_tipo_incidente', 'nivel_riesgo_fk',
+    ).order_by('-nivel_riesgo_fk__nro_riesgo', '-fecha_reporte')
+    risk_counts = Counter(
+        report.nivel_riesgo_fk.nombre_riesgo if report.nivel_riesgo_fk else 'Sin asignar'
+        for report in reports
+    )
+    priority_count = sum(
+        count for level, count in risk_counts.items()
+        if level.casefold() in {'alto', 'crítico', 'critico', 'medio-alto'}
+    )
+    return _render_insights(
+        request,
+        title='Reportes por nivel de riesgo',
+        subtitle='Vista de lectura para comparar los casos por nivel y encontrar reportes prioritarios.',
+        columns=[
+            {'key': 'estudiante', 'label': 'Estudiante'},
+            {'key': 'curso', 'label': 'Curso'},
+            {'key': 'tipo', 'label': 'Incidente'},
+            {'key': 'riesgo', 'label': 'Nivel de riesgo'},
+            {'key': 'fecha', 'label': 'Fecha'},
+        ],
+        rows=_report_rows(reports),
+        cards=[
+            {'label': 'Niveles registrados', 'value': len(risk_counts), 'icon': 'fa-layer-group', 'color': '#60a5fa'},
+            {'label': 'Alto / crítico', 'value': priority_count, 'icon': 'fa-triangle-exclamation', 'color': '#fb7185'},
+            {'label': 'Total de reportes', 'value': reports.count(), 'icon': 'fa-clipboard-list', 'color': '#5eead4'},
+        ],
+        empty_message='No hay reportes asociados a niveles de riesgo.',
+    )
+
+
+@login_required
+def panel_casos_activos(request):
+    allowed_roles = ['Administrador', 'Director']
+    _require_staff_roles(request, allowed_roles)
+    from core.models import SeguimientoCaso
+    from reportes.models import ReporteIncidenteEscolar
+
+    latest_status = SeguimientoCaso.objects.filter(
+        id_reporte_id=OuterRef('pk'),
+    ).order_by('-fecha_estado').values('id_estado__nombre')[:1]
+    reports = ReporteIncidenteEscolar.objects.annotate(
+        estado_actual=Subquery(latest_status),
+    ).filter(
+        estado_actual__in=['Pendiente', 'En seguimiento'],
+    ).select_related(
+        'id_curso', 'id_tipo_incidente', 'nivel_riesgo_fk',
+    ).order_by('-fecha_reporte')
+    rows = _report_rows(reports)
+    for row, report in zip(rows, reports):
+        row['estado'] = report.estado_actual
+    return _render_insights(
+        request,
+        title='Casos activos',
+        subtitle='Casos cuyo último movimiento está pendiente o en seguimiento.',
+        columns=[
+            {'key': 'estudiante', 'label': 'Estudiante'},
+            {'key': 'curso', 'label': 'Curso'},
+            {'key': 'tipo', 'label': 'Incidente'},
+            {'key': 'riesgo', 'label': 'Riesgo'},
+            {'key': 'estado', 'label': 'Estado actual'},
+            {'key': 'fecha', 'label': 'Fecha'},
+        ],
+        rows=rows,
+        cards=[
+            {'label': 'Casos activos', 'value': reports.count(), 'icon': 'fa-folder-open', 'color': '#60a5fa'},
+        ],
+        empty_message='No hay casos activos en seguimiento.',
+    )
+
+
+@login_required
+def panel_historial_seguimientos(request):
+    allowed_roles = ['Administrador', 'Director']
+    _require_staff_roles(request, allowed_roles)
+    from core.models import SeguimientoCaso
+
+    events = SeguimientoCaso.objects.select_related(
+        'id_reporte', 'id_reporte__id_curso', 'id_estado', 'id_usuario_responsable',
+    ).order_by('-fecha_estado')
+    rows = [{
+        'id': event.pk,
+        'estudiante': event.id_reporte.nombres_estudiante,
+        'curso': event.id_reporte.id_curso.nombre_completo,
+        'estado': event.id_estado.nombre if event.id_estado else 'Sin estado',
+        'responsable': str(event.id_usuario_responsable),
+        'fecha': event.fecha_estado.strftime('%d/%m/%Y %H:%M') if event.fecha_estado else '—',
+        'comentario': event.comentario or 'Sin comentario',
+        'detail_url': reverse('reportes:reporte_detail', kwargs={'pk': event.id_reporte_id}),
+    } for event in events]
+    return _render_insights(
+        request,
+        title='Historial de seguimiento',
+        subtitle='Movimientos registrados por el equipo responsable de los casos.',
+        columns=[
+            {'key': 'estudiante', 'label': 'Estudiante'},
+            {'key': 'curso', 'label': 'Curso'},
+            {'key': 'estado', 'label': 'Estado'},
+            {'key': 'responsable', 'label': 'Responsable'},
+            {'key': 'fecha', 'label': 'Fecha'},
+            {'key': 'comentario', 'label': 'Nota de seguimiento'},
+        ],
+        rows=rows,
+        cards=[{'label': 'Movimientos', 'value': len(rows), 'icon': 'fa-clock-rotate-left', 'color': '#c4a2ff'}],
+        empty_message='Todavía no se registraron movimientos de seguimiento.',
+    )
+
+
+@login_required
+def panel_historial_analisis(request):
+    allowed_roles = ['Administrador', 'Psicologo']
+    _require_staff_roles(request, allowed_roles)
+    from analisis_facial.models import AnalisisFacialIa
+
+    analyses = AnalisisFacialIa.objects.select_related('id_curso').order_by('-fecha_analisis')
+    rows = [{
+        'id': analysis.pk,
+        'curso': analysis.id_curso.nombre_completo,
+        'fotogramas': analysis.frames_analizados or 0,
+        'duracion': f'{analysis.duracion_segundos or 0} s',
+        'resultado': 'Observación técnica; sin inferencia emocional',
+        'fecha': analysis.fecha_analisis.strftime('%d/%m/%Y %H:%M') if analysis.fecha_analisis else '—',
+    } for analysis in analyses]
+    return _render_insights(
+        request,
+        title='Historial de análisis observacionales',
+        subtitle='Sesiones técnicas de detección facial. No representan diagnóstico, emoción ni evaluación de riesgo.',
+        columns=[
+            {'key': 'curso', 'label': 'Curso'},
+            {'key': 'fotogramas', 'label': 'Fotogramas procesados'},
+            {'key': 'duracion', 'label': 'Duración'},
+            {'key': 'resultado', 'label': 'Alcance'},
+            {'key': 'fecha', 'label': 'Fecha'},
+        ],
+        rows=rows,
+        cards=[{'label': 'Sesiones registradas', 'value': len(rows), 'icon': 'fa-camera', 'color': '#5eead4'}],
+        empty_message='No hay sesiones observacionales registradas.',
+    )

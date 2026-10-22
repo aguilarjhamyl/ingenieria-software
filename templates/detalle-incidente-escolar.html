@@ -582,7 +582,7 @@
     <div class="success-modal-content">
         <div class="success-icon"><i class="fas fa-check-circle"></i></div>
         <h3 class="fw-bold">¡Reporte enviado exitosamente!</h3>
-        <p>Tu declaración ha sido registrada. Será revisada por el Comité de Ética.</p>
+        <p id="reporteConfirmacionTexto">Tu declaración ha sido registrada para revisión.</p>
         <p id="countdownTexto" class="countdown">Redirigiendo al chatbot en <span id="contador">5</span> segundos...</p>
         <div class="d-flex justify-content-center gap-3 mt-3">
             <button id="skipChatbotBtn" class="btn btn-secondary">Ir al inicio</button>
@@ -816,6 +816,9 @@
             }
 
             if (response.ok && data.success) {
+                document.getElementById('reporteConfirmacionTexto').textContent = (
+                    data.warning || 'Tu declaración ha sido registrada para revisión.'
+                );
                 mostrarExitoYRedirigir();
             } else {
                 const mensajeError = data.error || 'Error desconocido. Intente de nuevo.';

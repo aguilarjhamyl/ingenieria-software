@@ -7,10 +7,7 @@ app_name = 'usuarios'
 urlpatterns = [
     # CRUD Roles
     path('roles/', views.RolListView.as_view(), name='rol_list'),
-    path('roles/<int:pk>/', views.RolDetailView.as_view(), name='rol_detail'),
-    path('roles/nuevo/', views.RolCreateView.as_view(), name='rol_create'), 
-    # path('roles/<int:pk>/editar/', views.RolUpdateView.as_view(), name='rol_update'),
-    # path('roles/<int:pk>/eliminar/', views.RolDeleteView.as_view(), name='rol_delete'),
+    path('roles/<int:pk>/estado/', views.RolToggleActiveView.as_view(), name='rol_toggle'),
 
     # CRUD Usuarios
     path('usuarios/', views.UsuarioListView.as_view(), name='usuario_list'),

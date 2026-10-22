@@ -20,6 +20,7 @@ class Rol(models.Model):
     id_rol = models.AutoField(primary_key=True)
     nombre_rol = models.CharField(unique=True, max_length=50)
     descripcion = models.CharField(max_length=255, blank=True, null=True)
+    activo = models.BooleanField(default=True)
     class Meta:
         managed = False
         db_table = 'rol'

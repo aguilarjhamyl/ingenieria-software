@@ -1,11 +1,11 @@
 ﻿# usuarios/views.py
 import re
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import render, redirect
+from django.shortcuts import get_object_or_404, render, redirect
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.urls import reverse_lazy
-from django.views.generic import ListView, CreateView, UpdateView, DeleteView, DetailView
+from django.views.generic import ListView, CreateView, UpdateView, DeleteView, DetailView, View
 from django.contrib.auth.hashers import make_password
 from core.mixins import AdminRequiredMixin
 from django.contrib import messages
@@ -61,7 +61,7 @@ def login_view(request):
         # ... validación de SQL injection ...
 
         user = authenticate(request, username=correo, password=password)
-        if user is not None:
+        if user is not None and user.estado and user.id_rol.activo:
             login(request, user)
             # Actualizar último acceso (usa last_login, no ultimo_acceso)
             user.last_login = timezone.now()
@@ -93,50 +93,39 @@ class RolListView(AdminRequiredMixin, ListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['model_name'] = 'Roles'
-        context['fields_display'] = ['ID', 'Nombre', 'Descripción']
-        context['view_url_detail'] = 'usuarios:rol_detail'
-        # No se pasan url_create, view_url_update, view_url_delete
+        context['fields_display'] = ['ID', 'Nombre', 'Descripción', 'Activo']
+        context['toggle_url'] = 'usuarios:rol_toggle'
         objects = []
         for r in context['object_list']:
             objects.append({
                 'pk': r.pk,
                 'ID': r.id_rol,
                 'Nombre': r.nombre_rol,
-                'Descripción': r.descripcion or '-'
+                'Descripción': r.descripcion or '-',
+                'Activo': r.activo,
             })
         context['objects_with_fields'] = objects
         return context
 
-class RolCreateView(AdminRequiredMixin, CreateView):
-    model = Rol
-    fields = ['nombre_rol', 'descripcion']
-    template_name = 'crud/base_form.html'
-    success_url = reverse_lazy('usuarios:rol_list')
-    extra_context = {'title': 'Nuevo Rol', 'list_url': 'usuarios:rol_list'}
+class RolToggleActiveView(AdminRequiredMixin, View):
+    def post(self, request, pk):
+        rol = get_object_or_404(Rol, pk=pk)
+        if rol.activo and rol.nombre_rol == 'Administrador':
+            messages.error(request, 'El rol Administrador debe permanecer activo.')
+            return redirect('usuarios:rol_list')
 
-class RolUpdateView(AdminRequiredMixin, UpdateView):
-    model = Rol
-    fields = ['nombre_rol', 'descripcion']
-    template_name = 'crud/base_form.html'
-    success_url = reverse_lazy('usuarios:rol_list')
-    extra_context = {'title': 'Editar Rol', 'list_url': 'usuarios:rol_list'}
-
-class RolDeleteView(AdminRequiredMixin, DeleteView):
-    model = Rol
-    template_name = 'crud/base_confirm_delete.html'
-    success_url = reverse_lazy('usuarios:rol_list')
-    extra_context = {'list_url': 'usuarios:rol_list'}
-
-class RolDetailView(AdminRequiredMixin, DetailViewWithFieldsMixin, DetailView):
-    model = Rol
-    template_name = 'crud/base_detail.html'
-    list_url = 'usuarios:rol_list'
+        rol.activo = not rol.activo
+        rol.save(update_fields=['activo'])
+        estado = 'activado' if rol.activo else 'desactivado'
+        messages.success(request, f'El rol {rol.nombre_rol} fue {estado}.')
+        return redirect('usuarios:rol_list')
 
 # ---------- CRUD para Usuario ----------
 class UsuarioListView(AdminRequiredMixin, ListView):
     model = Usuario
     template_name = 'crud/base_list.html'
     paginate_by = 10
+    ordering = ['id_usuario']
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -167,6 +156,11 @@ class UsuarioCreateView(AdminRequiredMixin, CreateView):
     success_url = reverse_lazy('usuarios:usuario_list')
     extra_context = {'title': 'Nuevo Usuario', 'list_url': 'usuarios:usuario_list'}
 
+    def get_form(self, form_class=None):
+        form = super().get_form(form_class)
+        form.fields['id_rol'].queryset = Rol.objects.filter(activo=True)
+        return form
+
     def form_valid(self, form):
         # Asignar contraseña temporal (deberías enviar un correo para cambiarla)
         form.instance.password = make_password('123456')
@@ -178,6 +172,14 @@ class UsuarioUpdateView(AdminRequiredMixin, UpdateView):
     template_name = 'crud/base_form.html'
     success_url = reverse_lazy('usuarios:usuario_list')
     extra_context = {'title': 'Editar Usuario', 'list_url': 'usuarios:usuario_list'}
+
+    def get_form(self, form_class=None):
+        form = super().get_form(form_class)
+        role_choices = Rol.objects.filter(activo=True)
+        if self.object and self.object.id_rol_id:
+            role_choices = role_choices | Rol.objects.filter(pk=self.object.id_rol_id)
+        form.fields['id_rol'].queryset = role_choices.distinct()
+        return form
 
 class UsuarioDeleteView(AdminRequiredMixin, DeleteView):
     model = Usuario

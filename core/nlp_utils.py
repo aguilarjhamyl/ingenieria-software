@@ -1,10 +1,23 @@
-from transformers import pipeline
+from threading import Lock
 
-sentiment_pipeline = pipeline(
-    "sentiment-analysis",
-    model="nlptown/bert-base-multilingual-uncased-sentiment",
-    device=-1  # -1 para CPU, 0 para GPU si tienes
-)
+_sentiment_pipeline = None
+_pipeline_lock = Lock()
+
+
+def _get_sentiment_pipeline():
+    global _sentiment_pipeline
+    if _sentiment_pipeline is None:
+        with _pipeline_lock:
+            if _sentiment_pipeline is None:
+                from transformers import pipeline
+
+                _sentiment_pipeline = pipeline(
+                    "sentiment-analysis",
+                    model="nlptown/bert-base-multilingual-uncased-sentiment",
+                    device=-1,
+                )
+    return _sentiment_pipeline
+
 
 def analizar_sentimiento(texto):
     """
@@ -13,18 +26,27 @@ def analizar_sentimiento(texto):
     - score: confianza (0-1)
     - puntaje_estrellas: si usas el modelo de estrellas
     """
-    if not texto or len(texto.strip()) < 3:
+    if not isinstance(texto, str):
+        raise TypeError("El texto debe ser una cadena.")
+
+    texto = texto.strip()
+    if len(texto) < 3:
         return {'label': 'NEUTRAL', 'score': 0.5, 'stars': 3}
     
-    resultado = sentiment_pipeline(texto[:512])[0]  # limitar a 512 tokens
+    resultado = _get_sentiment_pipeline()(texto, truncation=True, max_length=512)[0]
     # El modelo devuelve etiquetas como '1 star', '2 stars', etc.
-    label = resultado['label']
-    score = resultado['score']
+    label = str(resultado['label'])
+    score = float(resultado['score'])
     
     # Convertir a categoría simple
-    if '1' in label or '2' in label:
+    try:
+        stars = int(label.split()[0])
+    except (ValueError, IndexError):
+        stars = 3
+
+    if stars in (1, 2):
         categoria = 'NEGATIVE'
-    elif '4' in label or '5' in label:
+    elif stars in (4, 5):
         categoria = 'POSITIVE'
     else:
         categoria = 'NEUTRAL'
@@ -32,5 +54,5 @@ def analizar_sentimiento(texto):
     return {
         'label': categoria,
         'score': score,
-        'stars': int(label.split()[0]) if label[0].isdigit() else 3
+        'stars': stars
     }

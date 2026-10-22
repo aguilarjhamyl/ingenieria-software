@@ -25,10 +25,20 @@
     .btn-primary {
         background-color: #00b294;
         border-color: #00b294;
+        color: #0b0f13;
     }
     .btn-primary:hover {
         background-color: #009c7a;
         border-color: #009c7a;
+    }
+    .btn-outline-primary {
+        color: #00b294;
+        border-color: #00b294;
+    }
+    .btn-outline-primary:hover {
+        color: #0b0f13;
+        background-color: #00b294;
+        border-color: #00b294;
     }
     .btn-danger {
         background-color: #e74c3c;
@@ -79,18 +89,61 @@
     .card.text-white .card-title, .card.text-white h2 {
         color: #ffffff;
     }
+    .report-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+    .report-subtitle {
+        margin: 0;
+        text-align: center;
+        flex: 1 1 24rem;
+    }
+    .report-actions {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+    .report-actions .btn {
+        border-radius: 0.6rem;
+        font-weight: 600;
+    }
+    .report-table th {
+        white-space: nowrap;
+    }
+    @media (max-width: 767px) {
+        .report-header {
+            flex-direction: column;
+        }
+        .report-subtitle {
+            text-align: left;
+        }
+        .report-actions {
+            width: 100%;
+        }
+        .report-actions .btn {
+            flex: 1 1 9rem;
+        }
+    }
 </style>
 {% endblock %}
 
 {% block content %}
 <div class="container-fluid mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="report-header mb-3">
         <h2>Reporte Administrativo</h2>
-        <p class="text-muted">Sistema Web Inteligente de Detección y Gestión Temprana de Riesgo Psicoemocional en Estudiantes mediante IA<br>
+        <p class="text-muted report-subtitle">Sistema Web Inteligente de Detección y Gestión Temprana de Riesgo Psicoemocional en Estudiantes mediante IA<br>
         <strong>UNIDAD EDUCATIVA PATACAMAYA DE CONVENIO</strong></p>
-        <a href="?{% if filtros.fecha_desde %}fecha_desde={{ filtros.fecha_desde }}&{% endif %}{% if filtros.fecha_hasta %}fecha_hasta={{ filtros.fecha_hasta }}&{% endif %}{% if filtros.riesgo_id %}riesgo={{ filtros.riesgo_id }}&{% endif %}{% if filtros.tipo_id %}tipo={{ filtros.tipo_id }}&{% endif %}{% if filtros.curso_id %}curso={{ filtros.curso_id }}&{% endif %}export_pdf=1" class="btn btn-danger">
-            <i class="fas fa-file-pdf"></i> Exportar
-        </a>
+        <div class="report-actions">
+            <a href="{{ pdf_url }}" class="btn btn-primary">
+                <i class="fas fa-file-pdf" aria-hidden="true"></i> Exportar PDF
+            </a>
+            <a href="{{ csv_url }}" class="btn btn-outline-primary">
+                <i class="fas fa-file-csv" aria-hidden="true"></i> Exportar CSV
+            </a>
+        </div>
     </div>
 
     <!-- Filtros -->
@@ -136,8 +189,8 @@
                     </select>
                 </div>
                 <div class="col-12">
-                    <button type="submit" class="btn btn-primary">Filtrar</button>
-                    <a href="{% url 'reportes:reporte_administrativo' %}" class="btn btn-secondary">Limpiar filtros</a>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-filter" aria-hidden="true"></i> Filtrar</button>
+                    <a href="{% url 'reportes:reporte_administrativo' %}" class="btn btn-secondary"><i class="fas fa-rotate-left" aria-hidden="true"></i> Limpiar filtros</a>
                 </div>
             </form>
         </div>
@@ -187,7 +240,7 @@
                     <h5 class="mb-0">Reportes por nivel de riesgo</h5>
                 </div>
                 <div class="card-body">
-                    <table class="table table-sm">
+                    <table class="table table-sm report-table">
                         <thead>
                             <tr><th>Nivel</th><th>Cantidad</th><th>%</th><th></th></tr>
                         </thead>
@@ -214,7 +267,7 @@
                     <h5 class="mb-0">Tipos de incidente más frecuentes</h5>
                 </div>
                 <div class="card-body">
-                    <table class="table table-sm">
+                    <table class="table table-sm report-table">
                         <thead><tr><th>Tipo</th><th>Cantidad</th></tr></thead>
                         <tbody>
                             {% for item in reportes_por_tipo %}
@@ -234,7 +287,7 @@
                     <h5 class="mb-0">Cursos con más incidentes</h5>
                 </div>
                 <div class="card-body">
-                    <table class="table table-sm">
+                    <table class="table table-sm report-table">
                         <thead><tr><th>Curso</th><th>Cantidad</th></tr></thead>
                         <tbody>
                             {% for item in reportes_por_curso %}
@@ -255,7 +308,7 @@
                 </div>
                 <div class="card-body">
                     <div class="table-responsive">
-                        <table class="table table-striped">
+                        <table class="table table-striped report-table">
                             <thead>
                                 <tr><th>Estudiante</th><th>Curso</th><th>Tipo</th><th>Riesgo</th><th>Fecha</th><th>Detalle</th></tr>
                             </thead>
