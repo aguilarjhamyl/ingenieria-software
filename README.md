@@ -1,904 +1,464 @@
-﻿Sistema Web de Detección y Gestión Temprana de Riesgo Psicoemocional en Estudiantes
+# Sistema Web de Detección y Gestión Temprana de Riesgo Psicoemocional en Estudiantes
 
-<p align="center">
-  <strong>Una herramienta tecnológica para apoyar la detección temprana, la gestión de alertas y el seguimiento de situaciones de riesgo psicoemocional en el entorno educativo.</strong>
-</p>
+**Caso de estudio: Unidad Educativa Patacamaya de Convenio**
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Python-3.12%2B-blue?logo=python" alt="Python">
-  <img src="https://img.shields.io/badge/Django-6.0-092E20?logo=django" alt="Django">
-  <img src="https://img.shields.io/badge/PostgreSQL-Database-4169E1?logo=postgresql" alt="PostgreSQL">
-  <img src="https://img.shields.io/badge/Estado-En%20desarrollo-orange" alt="Estado del proyecto">
-  <img src="https://img.shields.io/badge/Versi%C3%B3n-1.0-informational" alt="Versión">
-</p>
+![Estado del proyecto](https://img.shields.io/badge/Estado-En%20desarrollo-blue)
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![Django](https://img.shields.io/badge/Framework-Django-092E20?logo=django&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/Base%20de%20datos-PostgreSQL-4169E1?logo=postgresql&logoColor=white)
+![Licencia](https://img.shields.io/badge/Uso-Acad%C3%A9mico-lightgrey)
 
-📌 1. Descripción general
+## 1. Información general
 
-ALZA TU VOZ es un sistema web orientado al ámbito educativo, diseñado para facilitar la identificación temprana, el registro, la clasificación, la gestión y el seguimiento de situaciones relacionadas con el riesgo psicoemocional de los estudiantes.
+| Campo | Descripción |
+|---|---|
+| Nombre del proyecto | Sistema Web de Detección y Gestión Temprana de Riesgo Psicoemocional en Estudiantes |
+| Institución beneficiaria | Unidad Educativa Patacamaya de Convenio |
+| Estudiante | Jhamyl Sergio Aguilar Tambo |
+| Universidad | Universidad Privada Franz Tamayo (UNIFRANZ) |
+| Carrera | Ingeniería de Sistemas |
+| Asignatura | Proyecto Integrador Intermedio II |
+| Docente | Lic. Patricia Fernández Quisbert |
+| Gestión académica | 2026 |
+| Versión documental | 1.0 |
+| Estado | En desarrollo |
 
-El sistema busca proporcionar un medio accesible para comunicar situaciones preocupantes y una plataforma centralizada para que el personal autorizado pueda revisar los reportes, evaluar su nivel de riesgo y organizar las acciones de seguimiento correspondientes.
+## 2. Descripción del proyecto
 
-La solución integra una aplicación web desarrollada con Django, una base de datos relacional PostgreSQL y módulos de análisis asistido por tecnologías de inteligencia artificial, cuyo funcionamiento y alcance deben validarse de acuerdo con la implementación de cada módulo.
+El proyecto consiste en el desarrollo de un sistema web orientado a apoyar la detección temprana, el registro, la clasificación y la gestión de situaciones de riesgo psicoemocional en estudiantes de la Unidad Educativa Patacamaya de Convenio.
 
-El proyecto se orienta a fortalecer la atención oportuna dentro de la comunidad educativa, facilitar la organización de la información y mejorar la trazabilidad de las actuaciones realizadas ante una situación reportada.
+La plataforma busca contribuir a la identificación oportuna de situaciones relacionadas con el acoso escolar (*bullying*), la violencia psicológica, la discriminación y otras dificultades emocionales que pueden afectar el bienestar y la convivencia escolar.
 
-Importante: ALZA TU VOZ es una herramienta de apoyo a la gestión educativa. Sus resultados automatizados no constituyen diagnósticos psicológicos ni sustituyen la evaluación de profesionales cualificados.
+Para ello, se plantea una solución que centraliza los reportes estudiantiles en una base de datos y proporciona herramientas de administración y análisis que faciliten la revisión de los casos por parte de las autoridades autorizadas.
 
-🎯 2. Objetivos del sistema
+El sistema contempla la incorporación de técnicas de inteligencia artificial, procesamiento de lenguaje natural y visión artificial como mecanismos de apoyo para identificar posibles indicadores de riesgo.
 
-2.1. Objetivo general
+**Importante:** la clasificación automatizada constituye una herramienta de apoyo y no un diagnóstico psicológico. Los casos deben ser revisados por personal autorizado, especialmente cuando presentan indicadores de riesgo elevado.
 
-Desarrollar un sistema web para la detección y gestión temprana de situaciones de riesgo psicoemocional en estudiantes, mediante el registro estructurado de reportes, el análisis asistido por tecnologías inteligentes, la generación de alertas y el seguimiento de los casos por parte del personal autorizado.
+## 3. Problemática identificada
 
-2.2. Objetivos específicos
+En el entorno educativo pueden presentarse situaciones de acoso escolar, discriminación, violencia psicológica y malestar emocional que no siempre son comunicadas oportunamente a las autoridades.
 
-Facilitar el registro de situaciones que puedan afectar el bienestar psicoemocional de los estudiantes.
+Entre los principales problemas que motivan el proyecto se encuentran:
 
-Centralizar la información de los reportes en una base de datos relacional.
+- Dificultad para comunicar situaciones de acoso por temor a represalias.
+- Registro disperso o insuficiente de incidentes escolares.
+- Demoras en la identificación y revisión de casos que requieren atención.
+- Limitaciones para organizar y consultar los reportes recibidos.
+- Necesidad de contar con información estructurada para apoyar la toma de decisiones.
+- Falta de herramientas centralizadas para realizar el seguimiento de los incidentes.
 
-Organizar los casos según su nivel de riesgo y sus características.
+La propuesta busca ofrecer un canal de comunicación accesible y una herramienta de gestión que facilite el registro, la consulta y la futura atención sistemática de los casos.
 
-Incorporar mecanismos de análisis de texto y, cuando estén habilitados y validados, análisis de información visual.
+## 4. Objetivos del proyecto
 
-Generar alertas que permitan priorizar la revisión de los casos.
+### 4.1. Objetivo general
 
-Facilitar el seguimiento de las situaciones registradas.
+Desarrollar un sistema web para la detección y gestión temprana de situaciones de riesgo psicoemocional en estudiantes de la Unidad Educativa Patacamaya de Convenio, mediante el registro estructurado de reportes y la incorporación progresiva de herramientas de análisis automatizado que apoyen la identificación y atención oportuna de posibles casos de riesgo.
 
-Proporcionar un panel de control para consultar información relevante.
+### 4.2. Objetivos específicos
 
-Generar reportes que apoyen la revisión y la toma de decisiones.
+- Implementar un formulario web para el registro de situaciones de acoso escolar y problemas emocionales.
+- Centralizar los reportes en una base de datos relacional.
+- Proporcionar una interfaz de administración para consultar y revisar los reportes.
+- Gestionar el acceso mediante cuentas y roles autorizados.
+- Incorporar progresivamente mecanismos de clasificación de riesgo mediante análisis de texto.
+- Desarrollar alertas para facilitar la identificación de reportes prioritarios.
+- Integrar herramientas de apoyo emocional y análisis de expresiones faciales, según el alcance técnico definido.
+- Planificar e implementar módulos de seguimiento y estadísticas para futuras iteraciones.
+- Aplicar buenas prácticas de seguridad, privacidad y organización del código fuente.
 
-Proteger la información mediante controles de acceso y medidas de seguridad.
+## 5. Alcance del sistema
 
-Mantener un historial de las acciones administrativas relevantes.
+El sistema contempla los siguientes componentes:
 
-🏫 3. Contexto y problemática
+1. **Registro de reportes:** recepción de información sobre posibles situaciones de acoso o malestar emocional.
+2. **Administración de usuarios:** gestión del acceso al sistema para personal autorizado.
+3. **Consulta de reportes:** visualización de los incidentes registrados y acceso a sus detalles.
+4. **Clasificación de riesgo:** análisis automatizado en desarrollo para identificar indicadores presentes en los reportes.
+5. **Alertas de riesgo:** notificación visual de los casos que requieren revisión prioritaria.
+6. **Chatbot de apoyo emocional:** orientación inicial mediante respuestas automatizadas.
+7. **Análisis facial:** módulo complementario en desarrollo para explorar expresiones faciales.
+8. **Seguimiento de casos:** módulo previsto para registrar acciones y cambios de estado.
+9. **Estadísticas:** módulo previsto para resumir la información y visualizar tendencias institucionales.
 
-En el entorno educativo pueden presentarse situaciones de tristeza persistente, ansiedad, estrés, frustración, conflictos interpersonales, acoso escolar y otras circunstancias que requieren atención.
+El alcance se encuentra sujeto al avance de la implementación. La presencia de un módulo en esta descripción no significa que todas sus funciones estén terminadas.
 
-Cuando la información se encuentra dispersa o no existe un procedimiento organizado para registrar y dar seguimiento a los casos, puede resultar difícil identificar situaciones recurrentes, establecer prioridades y conocer las acciones que se han realizado.
+## 6. Tecnologías utilizadas
 
-ALZA TU VOZ propone una solución tecnológica para apoyar este proceso mediante un mecanismo de registro accesible y una plataforma de gestión centralizada.
+Las siguientes tecnologías forman parte del stack técnico descrito para el proyecto. Su utilización efectiva debe verificarse en las dependencias y el código fuente del repositorio.
 
-El sistema busca contribuir a:
+### 6.1. Backend
 
-Mejorar la organización de los reportes.
+- **Python:** lenguaje principal para la lógica de la aplicación.
+- **Django:** framework web para estructurar el sistema, gestionar las vistas, las rutas, los modelos y la administración.
+- **Django REST Framework:** herramienta prevista para la construcción de servicios API cuando corresponda.
 
-Reducir la pérdida de información relevante.
+### 6.2. Frontend
 
-Facilitar la identificación de situaciones que requieren revisión prioritaria.
-
-Mantener registros de seguimiento.
-
-Apoyar la coordinación entre los responsables autorizados.
-
-Disponer de información organizada para la elaboración de reportes institucionales.
-
-👥 4. Usuarios y roles
-
-El acceso al sistema se organiza de acuerdo con las responsabilidades de cada usuario.
-
-Rol
-
-Responsabilidades principales
-
-Administrador
-
-Gestionar el acceso administrativo, supervisar los registros y mantener la configuración del sistema de acuerdo con los permisos establecidos.
-
-Director
-
-Revisar y validar reportes, evaluar las alertas, supervisar los casos y coordinar las acciones de seguimiento que correspondan.
-
-Comunidad educativa
-
-Utilizar el formulario habilitado para comunicar una situación, sin necesidad de disponer de una cuenta administrativa.
-
-El formulario público está orientado al registro de información esencial, como el nombre del estudiante, el curso o grado y la descripción de la situación.
-
-El diseño evita solicitar datos de contacto personales innecesarios en dicho formulario.
-
-Los permisos definitivos deben aplicarse en las vistas, formularios y operaciones de base de datos, y no únicamente ocultando elementos de la interfaz.
-
-🧩 5. Módulos principales
-
-5.1. Registro de reportes
-
-Permite documentar situaciones que requieren atención dentro del entorno educativo.
-
-Entre sus responsabilidades se encuentran:
-
-Registrar la información básica del caso.
-
-Asociar el reporte con el nivel y curso correspondientes.
-
-Almacenar la descripción de la situación.
-
-Registrar la fecha y los datos de control necesarios.
-
-Facilitar la consulta posterior del caso.
-
-Mantener la relación entre el reporte y sus registros de seguimiento.
-
-La información recopilada debe limitarse a lo necesario para atender el propósito educativo del sistema.
-
-5.2. Gestión y clasificación del riesgo
-
-Organiza los casos según criterios de prioridad y las reglas configuradas en el sistema.
-
-La clasificación puede contemplar los siguientes niveles:
-
-Nivel
-
-Interpretación operativa
-
-Bajo
-
-Caso que requiere registro y revisión según el procedimiento establecido.
-
-Moderado
-
-Situación que requiere atención y valoración adicional.
-
-Medio-Alto
-
-Caso que requiere priorización y seguimiento más cercano.
-
-Alto
-
-Situación que requiere revisión prioritaria por el personal responsable.
-
-Crítico
-
-Caso que requiere evaluación inmediata y aplicación del protocolo institucional correspondiente.
-
-Los niveles representan categorías operativas de priorización, no diagnósticos clínicos.
-
-La clasificación definitiva debe basarse en reglas documentadas, pruebas y criterios de revisión humana. Si el proyecto utiliza puntuaciones de recurrencia, estas deben interpretarse junto con el contenido del reporte y el contexto del caso.
-
-5.3. Análisis de texto
-
-Este módulo está orientado a examinar el contenido de los reportes para identificar expresiones, patrones lingüísticos o señales que puedan requerir una revisión adicional.
-
-Entre las tareas que pueden formar parte de este proceso se encuentran:
-
-Procesamiento del texto ingresado.
-
-Identificación de términos y expresiones relevantes.
-
-Análisis del contexto de las expresiones.
-
-Identificación de posibles indicadores de malestar emocional.
-
-Generación de resultados para apoyar la revisión humana.
-
-El rendimiento del análisis depende de los modelos utilizados, los datos de evaluación, el contexto lingüístico y la configuración del sistema.
-
-Los resultados automatizados deben tratarse como indicadores de apoyo y no como conclusiones definitivas.
-
-5.4. Análisis facial
-
-El proyecto contempla un módulo de análisis facial orientado a explorar características visuales asociadas a expresiones emocionales.
-
-Su funcionamiento debe documentarse según el modelo, la biblioteca y el procedimiento realmente implementados.
-
-Este tipo de análisis presenta limitaciones importantes: una expresión facial no permite determinar por sí sola el estado psicológico de una persona. La iluminación, el ángulo de la cámara, la calidad de la imagen y las diferencias individuales pueden afectar los resultados.
-
-Por ello, cualquier resultado visual debe considerarse experimental y complementario. Su uso requiere una justificación adecuada, medidas de protección de imágenes, revisión de sesgos y las autorizaciones que correspondan.
-
-5.5. Chatbot de orientación
-
-El sistema incluye una estructura de módulo para un chatbot que puede utilizarse como interfaz conversacional de orientación inicial.
-
-Su propósito puede incluir:
-
-Facilitar la interacción con el usuario.
-
-Recopilar información relevante mediante preguntas guiadas.
-
-Proporcionar mensajes de orientación previamente definidos.
-
-Indicar cuándo una situación requiere atención de una persona responsable.
-
-El chatbot no debe presentarse como sustituto de un psicólogo, terapeuta o servicio de emergencia. Las respuestas, las rutas de atención y los límites del asistente deben estar documentados y probados antes de su puesta en producción.
-
-5.6. Sistema de alertas
-
-Permite organizar las situaciones que requieren atención de acuerdo con las reglas de priorización configuradas.
-
-Las alertas pueden utilizar información como:
-
-Nivel de riesgo asignado.
-
-Fecha del reporte.
-
-Estado de revisión.
-
-Recurrencia de situaciones registradas.
-
-Historial de seguimiento.
-
-Una alerta debe facilitar la identificación del caso, mostrar la información estrictamente necesaria y permitir que el responsable autorizado consulte el reporte correspondiente.
-
-Las notificaciones automáticas, los avisos externos y la actualización en tiempo real dependerán de las funciones implementadas.
-
-5.7. Seguimiento de casos
-
-Facilita el registro de las actuaciones realizadas después de recibir un reporte.
-
-Este módulo puede contemplar:
-
-Fecha de seguimiento.
-
-Responsable de la actuación.
-
-Observaciones pertinentes.
-
-Acciones realizadas.
-
-Estado actual del caso.
-
-Próximos pasos, cuando corresponda.
-
-El seguimiento permite mantener la continuidad de la atención y consultar las actuaciones registradas durante la gestión del caso.
-
-5.8. Panel de control
-
-Proporciona una vista general de la información administrativa y de los reportes registrados.
-
-Puede incorporar indicadores como:
-
-Número total de reportes.
-
-Casos pendientes de revisión.
-
-Distribución de casos por nivel de riesgo.
-
-Casos con seguimiento registrado.
-
-Evolución temporal de los reportes.
-
-Resúmenes estadísticos por curso o nivel, cuando sea pertinente.
-
-Los indicadores deben calcularse a partir de los datos reales de la base de datos y respetar las restricciones de acceso.
-
-5.9. Generación de reportes
-
-El sistema incorpora una estructura destinada a la generación de informes para apoyar la supervisión y el análisis de la información registrada.
-
-Los reportes pueden incluir:
-
-Resúmenes de casos.
-
-Estadísticas agregadas.
-
-Distribución de niveles de riesgo.
-
-Información de seguimiento.
-
-Resultados de consultas administrativas.
-
-La exportación a PDF puede implementarse mediante ReportLab. Los documentos deben evitar exponer información identificable a personas que no estén autorizadas para consultarla.
-
-5.10. Gestión de usuarios y permisos
-
-El módulo de usuarios permite organizar el acceso administrativo de acuerdo con los roles definidos.
-
-Sus responsabilidades incluyen:
-
-Controlar la autenticación.
-
-Restringir el acceso a las vistas administrativas.
-
-Aplicar permisos según el rol.
-
-Proteger las operaciones de consulta, creación, modificación y eliminación.
-
-Evitar el acceso no autorizado a información sensible.
-
-5.11. Registro de auditoría
-
-La arquitectura contempla la necesidad de mantener trazabilidad de las operaciones relevantes.
-
-Un registro de auditoría adecuadamente implementado puede documentar quién realizó una operación, cuándo ocurrió y qué acción se ejecutó, evitando almacenar información sensible innecesaria.
-
-La existencia de archivos o módulos relacionados no garantiza por sí sola que todas las operaciones estén siendo auditadas. La cobertura debe comprobarse mediante pruebas.
-
-🏗️ 6. Arquitectura tecnológica
-
-ALZA TU VOZ utiliza una arquitectura web basada en Django y PostgreSQL, con módulos organizados por responsabilidades.
-
-6.1. Tecnologías principales
-
-Tecnología
-
-Función
-
-Python
-
-Lenguaje principal de desarrollo.
-
-Django
-
-Framework para gestionar las vistas, rutas, lógica de negocio y componentes web.
-
-PostgreSQL
-
-Sistema gestor de base de datos relacional.
-
-HTML
-
-Estructura de las páginas web.
-
-CSS
-
-Presentación visual de la interfaz.
-
-JavaScript
-
-Interacciones del lado del cliente, cuando corresponda.
-
-Bootstrap 5
-
-Herramientas de diseño responsivo, mediante la integración de Crispy Forms y su paquete de Bootstrap 5.
-
-PyTorch
-
-Infraestructura para ejecutar modelos de aprendizaje profundo.
-
-Transformers
-
-Herramientas para trabajar con modelos de procesamiento del lenguaje natural.
-
-Pillow
-
-Procesamiento de imágenes.
-
-NumPy
-
-Operaciones numéricas y manipulación de matrices.
-
-ReportLab
-
-Generación de documentos PDF.
-
-Gunicorn
-
-Servidor de aplicaciones Python para despliegues compatibles.
-
-WhiteNoise
-
-Servicio de archivos estáticos en despliegues compatibles.
-
-python-dotenv
-
-Carga de variables de entorno desde archivos de configuración.
-
-La lista describe las dependencias declaradas en el proyecto. La utilización efectiva de cada tecnología debe verificarse en el código de los módulos correspondientes.
-
-6.2. Flujo general de funcionamiento
-
-USUARIO
-   |
-   v
-INTERFAZ WEB
-   |
-   v
-VISTAS Y RUTAS DE DJANGO
-   |
-   +---------------------------+
-   |                           |
-   v                           v
-VALIDACIÓN DEL REPORTE     AUTENTICACIÓN
-   |                           |
-   v                           v
-LÓGICA DE NEGOCIO          CONTROL DE PERMISOS
-   |
-   +---------------------------+
-   |             |             |
-   v             v             v
-ANÁLISIS       ALERTAS       SEGUIMIENTO
-   |
-   v
-POSTGRESQL
-   |
-   v
-DASHBOARD Y REPORTES
-
-Este esquema representa la organización conceptual del sistema. El orden exacto de las operaciones depende de las vistas, servicios y modelos que estén implementados.
-
-6.3. Organización del código
-
-La estructura publicada del repositorio incluye los siguientes directorios y archivos principales:
-
-ingenieria-software/
-├── alertas/
-├── analisis_facial/
-├── backend/
-├── chatbot/
-├── core/
-├── dashboard/
-├── reportes/
-├── static/
-├── templates/
-├── tests/
-├── usuarios/
-├── manage.py
-├── requirements.txt
-├── Procfile
-├── pytest.ini
-├── .coveragerc
-├── conftest.py
-├── run.py
-└── README.md
-
-Descripción de los componentes:
-
-Directorio o archivo
-
-Responsabilidad prevista
-
-alertas/
-
-Funcionalidades relacionadas con la gestión de alertas.
-
-analisis_facial/
-
-Componentes relacionados con el procesamiento y análisis facial.
-
-backend/
-
-Configuración y componentes principales del backend, según la organización del proyecto.
-
-chatbot/
-
-Funcionalidades de interacción conversacional.
-
-core/
-
-Componentes centrales y lógica compartida.
-
-dashboard/
-
-Panel de control e indicadores administrativos.
-
-reportes/
-
-Consultas e informes.
-
-usuarios/
-
-Funcionalidades relacionadas con los usuarios y sus permisos.
-
-templates/
-
-Plantillas HTML.
-
-static/
-
-Archivos estáticos, como CSS, JavaScript e imágenes.
-
-tests/
-
-Pruebas automatizadas.
-
-manage.py
-
-Herramienta de administración del proyecto Django.
-
-requirements.txt
-
-Dependencias de Python.
-
-Procfile
-
-Declaración de procesos para plataformas de despliegue compatibles.
-
-pytest.ini
-
-Configuración de pytest.
-
-.coveragerc
-
-Configuración de medición de cobertura de pruebas.
-
-conftest.py
-
-Configuración y recursos compartidos de pruebas.
-
-run.py
-
-Archivo auxiliar de ejecución, según su implementación.
-
-Esta estructura es una descripción de alto nivel. Los modelos, las relaciones, los servicios y las vistas deben consultarse directamente en el código fuente para conocer su comportamiento exacto.
-
-🗄️ 7. Base de datos
-
-PostgreSQL se utiliza como sistema gestor de base de datos relacional.
-
-El diseño de datos debe permitir relacionar los reportes, los cursos, los niveles educativos, los análisis, las alertas y los registros de seguimiento.
-
-Entre las entidades funcionales contempladas en el diseño se encuentran:
-
-Entidad
-
-Propósito
-
-Nivel educativo
-
-Organizar los niveles o etapas educativas.
-
-Curso
-
-Identificar los cursos asociados a los estudiantes.
-
-Reporte de incidente escolar
-
-Almacenar la información principal de cada situación reportada.
-
-Detalle del reporte
-
-Organizar información complementaria del caso, si se utiliza esta separación.
-
-Análisis facial
-
-Registrar los resultados asociados al módulo visual, cuando corresponda.
-
-Alerta de riesgo
-
-Mantener las alertas generadas durante el procesamiento de un caso.
-
-Seguimiento
-
-Documentar las actuaciones posteriores al registro del reporte.
-
-Registro de auditoría
-
-Facilitar la trazabilidad de las operaciones relevantes.
-
-Los nombres físicos de las tablas, las claves primarias, las claves foráneas y las restricciones deben verificarse en las migraciones y los modelos reales de Django.
-
-Recomendaciones para la integridad de los datos
-
-Utilizar claves primarias y relaciones explícitas.
-
-Definir restricciones de integridad en la base de datos.
-
-Evitar registros duplicados cuando no correspondan.
-
-Validar los datos antes de almacenarlos.
-
-Utilizar transacciones en operaciones que modifiquen varias entidades.
-
-Establecer procedimientos de respaldo y recuperación.
-
-Restringir el acceso a la base de datos mediante credenciales protegidas.
-
-🔐 8. Seguridad y protección de datos
-
-Debido a que el sistema puede gestionar información sensible de estudiantes, la seguridad debe considerarse un requisito fundamental.
-
-Las medidas recomendadas incluyen:
-
-Autenticación para las áreas administrativas.
-
-Control de acceso basado en roles y permisos.
-
-Protección CSRF en los formularios que modifican datos.
-
-Validación de entradas tanto en el servidor como en el cliente.
-
-Uso del ORM de Django para reducir los riesgos de inyección SQL.
-
-Almacenamiento de contraseñas mediante los mecanismos seguros de Django.
-
-Uso de HTTPS en producción.
-
-Protección de SECRET_KEY y de las credenciales de PostgreSQL.
-
-Restricción del acceso a archivos e imágenes.
-
-Configuración adecuada de DEBUG, ALLOWED_HOSTS y cookies seguras.
-
-Registro de operaciones relevantes sin exponer datos personales innecesarios.
-
-Copias de seguridad periódicas y pruebas de restauración.
-
-Gestión de permisos sobre archivos, registros y documentos generados.
-
-Política de conservación y eliminación de datos.
-
-Los archivos .env, las contraseñas, las claves privadas y las credenciales de producción no deben publicarse en GitHub.
-
-El uso de imágenes faciales requiere especial precaución. Antes de emplearlo en un entorno educativo real, deben definirse las condiciones de autorización, finalidad, conservación, acceso y eliminación, de acuerdo con las normas aplicables.
-
-⚙️ 9. Requisitos previos
-
-Para ejecutar el proyecto localmente se necesita:
-
-Python en una versión compatible con las dependencias instaladas.
-
-PostgreSQL.
-
-Git.
-
-pip.
-
-Un entorno virtual de Python.
-
-Un navegador web moderno.
-
-Acceso a internet para descargar dependencias y, si corresponde, modelos de IA.
-
-El archivo requirements.txt declara Django 6.0.6 y otras dependencias. Debe utilizarse una versión de Python compatible con Django y con las versiones concretas de PyTorch, NumPy y Transformers seleccionadas para el proyecto.
-
-La instalación de las bibliotecas de aprendizaje profundo puede requerir más espacio en disco, memoria y tiempo que una aplicación Django convencional.
-
-🚀 10. Instalación y ejecución local
-
-Paso 1. Clonar el repositorio
-
+- **HTML5:** estructura de las páginas.
+- **CSS3:** estilos y presentación de la interfaz.
+- **JavaScript:** interactividad del lado del cliente.
+- **Bootstrap 5:** componentes y recursos para interfaces adaptables, si está integrado en la versión actual.
+
+### 6.3. Base de datos
+
+- **PostgreSQL:** sistema de gestión de bases de datos relacional destinado al almacenamiento de usuarios, reportes, alertas y registros asociados.
+
+### 6.4. Herramientas de análisis e inteligencia artificial
+
+Según la arquitectura planteada, se consideran las siguientes tecnologías:
+
+| Tecnología | Aplicación prevista |
+|---|---|
+| scikit-learn | Modelos de aprendizaje automático y clasificación |
+| spaCy | Procesamiento de lenguaje natural |
+| NLTK | Procesamiento y análisis de texto |
+| OpenCV | Procesamiento de imágenes y visión artificial |
+| TensorFlow | Desarrollo o ejecución de modelos de aprendizaje automático |
+| Pandas | Manipulación y análisis de datos |
+| NumPy | Operaciones numéricas |
+| Rasa | Desarrollo de asistentes conversacionales |
+| Hugging Face Transformers | Exploración de modelos de lenguaje preentrenados |
+
+La inclusión de estas herramientas en la arquitectura no implica que todas estén instaladas o integradas en la versión actual.
+
+### 6.5. Herramientas de desarrollo y gestión
+
+- **Visual Studio Code:** entorno de desarrollo.
+- **Git:** control de versiones.
+- **GitHub:** almacenamiento y publicación del código fuente.
+- **Asana:** organización del cronograma de actividades.
+- **Jira:** planificación y seguimiento de tareas.
+- **Postman:** pruebas de API, cuando existan endpoints disponibles.
+
+## 7. Arquitectura general
+
+La solución se organiza conceptualmente en tres capas principales.
+
+```text
+┌──────────────────────────────────────────┐
+│          CAPA DE PRESENTACIÓN             │
+│         HTML · CSS · JavaScript            │
+│ Formulario público y panel administrativo  │
+└────────────────────┬─────────────────────┘
+                     │
+                     ▼
+┌──────────────────────────────────────────┐
+│          CAPA DE APLICACIÓN               │
+│                 Django                    │
+│ Usuarios · Reportes · Validaciones        │
+│ Gestión · Alertas · Servicios             │
+└──────────────┬───────────────┬───────────┘
+               │               │
+               ▼               ▼
+┌──────────────────────┐ ┌─────────────────┐
+│     PostgreSQL       │ │ Módulos de       │
+│ Usuarios y reportes  │ │ análisis         │
+│ Datos y seguimiento  │ │ NLP · IA · Visión│
+└──────────────────────┘ └─────────────────┘
+```
+
+Este diagrama representa la arquitectura conceptual del proyecto. La conexión efectiva entre Django, PostgreSQL y los módulos de inteligencia artificial depende de la implementación disponible en el código.
+
+## 8. Funcionalidades y estado de desarrollo
+
+El estado de avance documentado para el proyecto es el siguiente:
+
+| N.º | Módulo | Descripción | Estado |
+|---:|---|---|---|
+| 1 | Gestión de usuarios y acceso | Inicio de sesión y administración de usuarios con roles autorizados. | Completo |
+| 2 | Registro de reportes | Formulario para comunicar situaciones de acoso o problemas emocionales. | Completo |
+| 3 | Panel de visualización | Consulta de reportes recibidos y acceso a sus detalles. | Completo |
+| 4 | Base de datos de reportes | Almacenamiento estructurado de los reportes en PostgreSQL. | Completo |
+| 5 | Clasificación de riesgo mediante NLP | Análisis textual e identificación de indicadores de riesgo. | Parcial |
+| 6 | Alertas automáticas | Identificación visual de reportes que requieren atención prioritaria. | Parcial |
+| 7 | Chatbot de apoyo emocional | Respuestas automatizadas y orientación inicial. | Parcial |
+| 8 | Detección de emociones mediante cámara | Análisis complementario de expresiones faciales. | Parcial |
+| 9 | Seguimiento de casos | Registro de acciones, notas y estados de atención. | No implementado |
+| 10 | Reportes y estadísticas | Gráficos y resúmenes sobre la incidencia de casos. | No implementado |
+
+**Definición de estados:**
+
+- **Completo:** funcionalidad indicada como terminada en el informe de avance.
+- **Parcial:** existe un desarrollo inicial o prototipo, pero requiere completar o integrar componentes.
+- **No implementado:** funcionalidad pendiente de desarrollo.
+
+Estos estados deben actualizarse cuando se produzcan cambios importantes en el sistema.
+
+## 9. Flujo general de funcionamiento
+
+El flujo de trabajo previsto para el sistema es:
+
+1. El estudiante accede al formulario de reportes.
+2. Introduce la información solicitada sobre la situación que desea comunicar.
+3. El sistema valida y registra los datos recibidos.
+4. El reporte se almacena en la base de datos.
+5. Los módulos automatizados disponibles pueden analizar el contenido y proponer una clasificación de riesgo.
+6. El personal autorizado consulta los reportes y revisa las alertas disponibles.
+7. Los casos que requieren atención se derivan al procedimiento institucional correspondiente.
+8. En futuras versiones, el módulo de seguimiento permitirá registrar acciones y actualizar el estado de los casos.
+
+Los pasos de análisis automatizado y seguimiento dependen de la disponibilidad real de los módulos correspondientes.
+
+## 10. Requisitos previos
+
+Para preparar un entorno local de desarrollo se consideran los siguientes requisitos:
+
+- Python compatible con las dependencias instaladas en el proyecto.
+- PostgreSQL instalado y en funcionamiento.
+- Git instalado.
+- Un editor de código, como Visual Studio Code.
+- Un navegador web actualizado.
+- Las dependencias Python definidas por el proyecto.
+- Variables de configuración y credenciales de la base de datos.
+
+Las versiones exactas deben confirmarse en los archivos de configuración y dependencias del repositorio.
+
+## 11. Instalación y ejecución local
+
+Los siguientes pasos son una guía para una aplicación Django convencional. Deben adaptarse si la estructura actual del repositorio utiliza otra configuración.
+
+### 11.1. Clonar el repositorio
+
+```bash
 git clone https://github.com/aguilarjhamyl/ingenieria-software.git
 cd ingenieria-software
+```
 
-Paso 2. Crear un entorno virtual
+### 11.2. Crear un entorno virtual
 
 En Windows:
 
+```bash
 py -m venv .venv
 .venv\Scripts\activate
+```
 
 En Linux o macOS:
 
+```bash
 python3 -m venv .venv
 source .venv/bin/activate
+```
 
-Paso 3. Actualizar pip
+### 11.3. Instalar las dependencias
 
-python -m pip install --upgrade pip
+Si el repositorio contiene un archivo `requirements.txt`:
 
-Paso 4. Instalar las dependencias
+```bash
+py -m pip install --upgrade pip
+py -m pip install -r requirements.txt
+```
 
-python -m pip install -r requirements.txt
+Si el proyecto utiliza otro archivo de dependencias, sigue el procedimiento definido en ese archivo.
 
-Si alguna dependencia de aprendizaje profundo presenta incompatibilidades, comprueba primero las versiones de Python y del sistema operativo. No conviene cambiar versiones arbitrariamente sin revisar la compatibilidad del proyecto.
+### 11.4. Configurar PostgreSQL
 
-Paso 5. Configurar PostgreSQL
+Crea una base de datos para el entorno local y configura la conexión con Django mediante las variables de entorno o el archivo de configuración que utilice el proyecto.
 
-Crea una base de datos para el entorno de desarrollo utilizando PostgreSQL.
+Ejemplo de variables de configuración:
 
-Ejemplo:
+```dotenv
+DB_NAME=nombre_de_la_base
+DB_USER=usuario_de_postgres
+DB_PASSWORD=tu_contrasena_local
+DB_HOST=localhost
+DB_PORT=5432
+```
 
-CREATE DATABASE sis_psicoemocional_uepc_v2;
+Los nombres anteriores son ilustrativos. Deben coincidir con los que lea realmente la aplicación.
 
-El nombre es ilustrativo para esta configuración: utiliza el nombre que corresponda a la configuración real del proyecto.
+No publiques contraseñas reales, claves secretas ni credenciales en GitHub.
 
-Paso 6. Configurar las variables de entorno
+### 11.5. Aplicar las migraciones
 
-Crea un archivo .env en el directorio que espera la configuración de Django.
+Una vez configurada la base de datos y desde la carpeta que contiene `manage.py`, ejecuta:
 
-Ejemplo orientativo:
+```bash
+py manage.py migrate
+```
 
-DJANGO_SECRET_KEY=REEMPLAZAR_POR_UNA_CLAVE_SEGURA
-DJANGO_DEBUG=True
-DJANGO_ALLOWED_HOSTS=127.0.0.1,localhost
+### 11.6. Crear un usuario administrador
 
-DATABASE_URL=postgresql://USUARIO:CONTRASENA@localhost:5432/sis_psicoemocional_uepc_v2
+```bash
+py manage.py createsuperuser
+```
 
-Importante: estos nombres son una plantilla de ejemplo. Antes de utilizarlos, comprueba que settings.py lea esas variables. Si el proyecto utiliza variables como SECRET_KEY, DEBUG, DB_NAME, DB_USER o DB_PASSWORD, debes adaptar la configuración a los nombres y al mecanismo de conexión existentes.
+Introduce los datos solicitados por Django.
 
-No subas el archivo .env a GitHub.
+### 11.7. Iniciar el servidor de desarrollo
 
-Paso 7. Aplicar las migraciones
+```bash
+py manage.py runserver
+```
 
-python manage.py migrate
+Si la configuración y las dependencias están completas, la aplicación estará disponible normalmente en:
 
-Este comando aplica las migraciones disponibles. Si la base de datos necesita una estructura nueva y todavía no existen migraciones para los modelos correspondientes, revisa el estado del proyecto antes de generarlas.
+`http://127.0.0.1:8000/`
 
-Paso 8. Crear un usuario administrador
+La ruta exacta de acceso y las páginas disponibles dependen de las URLs configuradas en el proyecto.
 
-python manage.py createsuperuser
+## 12. Seguridad y protección de la información
 
-Sigue las instrucciones de Django para configurar las credenciales administrativas.
+Debido a que el sistema gestiona información relacionada con estudiantes y posibles situaciones sensibles, la seguridad debe considerarse un requisito fundamental.
 
-Paso 9. Recopilar archivos estáticos
+Se plantean las siguientes medidas:
 
-Cuando la configuración del proyecto lo requiera:
+- Restringir el acceso al panel administrativo a usuarios autorizados.
+- Validar los datos recibidos desde los formularios.
+- Proteger las credenciales y las claves secretas mediante variables de entorno.
+- Evitar almacenar contraseñas en texto plano; utilizar los mecanismos seguros de autenticación de Django.
+- Limitar el acceso a los reportes según los permisos correspondientes.
+- Evitar la publicación de información personal en repositorios, capturas o archivos de prueba.
+- Utilizar datos anonimizados para las pruebas y el entrenamiento de modelos.
+- Establecer políticas de conservación y eliminación de información.
+- Revisar las implicaciones de privacidad antes de incorporar cámaras o procesamiento de imágenes.
+- Mantener copias de seguridad y procedimientos de recuperación.
 
-python manage.py collectstatic
+Las medidas anteriores constituyen recomendaciones de diseño y deben verificarse en la implementación real.
 
-En desarrollo, Django puede servir los archivos estáticos mediante su configuración de desarrollo. Para producción, deben utilizarse los mecanismos previstos por el despliegue.
+## 13. Limitaciones identificadas y mejoras propuestas
 
-Paso 10. Iniciar el servidor
+| Limitación | Mejora propuesta |
+|---|---|
+| El modelo de análisis textual puede depender de palabras clave y no interpretar correctamente ciertos contextos. | Evaluar modelos de NLP con datos representativos y anonimizados, midiendo falsos positivos y falsos negativos. |
+| La detección facial puede verse afectada por la iluminación y la calidad de la cámara. | Mejorar el preprocesamiento, probar diferentes condiciones y permitir que el módulo sea opcional. |
+| El chatbot dispone de respuestas limitadas. | Ampliar los diálogos, evaluar herramientas conversacionales y utilizar recursos de orientación validados. |
+| No existe un módulo completo de seguimiento de casos. | Implementar notas, responsables, estados de atención e historial de acciones. |
+| No se dispone de estadísticas consolidadas. | Desarrollar gráficos por nivel de riesgo, curso, tipo de incidente y periodo. |
+| La disponibilidad depende de la infraestructura donde se ejecute el sistema. | Mejorar el monitoreo, las copias de seguridad y la estrategia de despliegue. |
 
-python manage.py runserver
+La clasificación automática debe apoyar la revisión humana y no sustituir la valoración profesional ni los protocolos de protección escolar.
 
-Abre en el navegador:
+## 14. Gestión del proyecto
 
-Aplicación local: http://127.0.0.1:8000/
+Para organizar el desarrollo y mantener evidencias verificables del avance académico, se utilizan las siguientes herramientas:
 
-Administración de Django: http://127.0.0.1:8000/admin/
+### Asana — Cronograma de actividades
 
-Las rutas disponibles dependerán de la configuración de URLs del proyecto.
+Permite organizar las actividades, establecer fechas, definir responsables cuando corresponda y visualizar el cronograma del proyecto.
 
-🧪 11. Pruebas y calidad del software
+**Enlace:** [Abrir proyecto en Asana](https://app.asana.com/1/1190875799539250/project/1219802718003101/list/1219803005113928)
 
-El repositorio incluye un directorio de pruebas y archivos de configuración asociados a pytest y cobertura.
+### Jira — Planificación y seguimiento
 
-Para ejecutar las pruebas con pytest, si el entorno está configurado para ello:
+Permite registrar tareas, organizar el trabajo pendiente, dar seguimiento al desarrollo de módulos y controlar el progreso mediante un tablero.
 
-python -m pytest
+**Enlace:** [Abrir proyecto en Jira](https://mi-proyecto-2026.atlassian.net/jira/software/projects/SCRUM/boards/1?filter=&groupBy=none&atlOrigin=eyJpIjoiYmIwOTVlNTdiM2I4NDJlZGIyZDc4YTllY2RkOTI3M2UiLCJwIjoiaiJ9)
 
-Para ejecutar las pruebas integradas de Django:
+### GitHub — Control de versiones
 
-python manage.py test
+Permite almacenar el código fuente, mantener un historial de cambios mediante commits y facilitar la revisión del trabajo desarrollado.
 
-Para medir la cobertura, si Coverage.py está instalado:
+**Enlace:** [Abrir repositorio de GitHub](https://github.com/aguilarjhamyl/ingenieria-software)
 
-python -m coverage run -m pytest
-python -m coverage report -m
+## 15. Estructura del repositorio
 
-La cobertura indica qué partes del código se ejecutan durante las pruebas; no garantiza por sí sola la ausencia de errores.
+La estructura definitiva debe documentarse de acuerdo con las carpetas y archivos que existan realmente en el repositorio.
 
-Áreas recomendadas de validación
+Una estructura orientativa para una aplicación Django podría ser:
 
-Registro correcto de reportes.
+```text
+ingenieria-software/
+├── manage.py
+├── requirements.txt
+├── README.md
+├── .gitignore
+├── .env.example
+├── config/
+│   ├── settings.py
+│   ├── urls.py
+│   └── wsgi.py
+├── aplicaciones/
+│   ├── usuarios/
+│   ├── reportes/
+│   ├── alertas/
+│   └── seguimiento/
+├── templates/
+├── static/
+└── tests/
+```
 
-Validación de campos obligatorios.
+Esta estructura es ilustrativa y no implica que todos esos directorios existan actualmente. No deben documentarse carpetas inexistentes como si ya formaran parte del sistema.
 
-Restricciones de acceso por rol.
+## 16. Pruebas y validación
 
-Consultas y relaciones de PostgreSQL.
+Las siguientes actividades forman parte de la validación recomendada para el proyecto:
 
-Generación y actualización de alertas.
+- Comprobar el acceso de usuarios autorizados.
+- Verificar la validación de los campos del formulario.
+- Confirmar que los reportes se guarden y puedan consultarse correctamente.
+- Comprobar que los permisos impidan el acceso no autorizado.
+- Probar los escenarios de clasificación de riesgo con datos de prueba.
+- Verificar la generación y visualización de alertas.
+- Evaluar el comportamiento del chatbot en diferentes situaciones.
+- Probar el módulo de cámara en distintas condiciones, si está habilitado.
+- Revisar los errores de conexión con PostgreSQL.
+- Comprobar que la instalación pueda reproducirse en un entorno limpio.
 
-Seguimiento de casos.
+Estas pruebas deben ejecutarse y documentarse antes de declarar los módulos como validados.
 
-Manejo de errores en el análisis automatizado.
+## 17. Contribución y control de versiones
 
-Generación de documentos PDF.
+Este repositorio corresponde a un proyecto académico individual.
 
-Protección de vistas administrativas.
+Los cambios pueden organizarse mediante commits descriptivos que permitan identificar las modificaciones realizadas.
 
-Comportamiento frente a entradas inválidas.
+Ejemplos de mensajes de commit:
 
-Recuperación ante fallos de la base de datos.
+```text
+feat: implementar registro de reportes escolares
+feat: agregar panel de administración de reportes
+fix: corregir validación del formulario
+docs: ampliar documentación del proyecto
+refactor: mejorar organización del código
+```
 
-Los resultados de las pruebas deben documentarse con los comandos ejecutados, los casos evaluados y los errores encontrados. No se deben declarar pruebas exitosas sin haberlas ejecutado.
+Los ejemplos anteriores son propuestas de nomenclatura, no un historial de cambios ya realizado.
 
-🌐 12. Despliegue
+## 18. Privacidad y uso responsable
 
-El repositorio contiene un Procfile y dependencias que pueden utilizarse en un entorno de despliegue compatible con Django.
+El sistema aborda situaciones potencialmente sensibles que involucran a estudiantes. Por ello:
 
-Un despliegue de producción debe contemplar:
+- Los reportes deben ser tratados de forma confidencial.
+- El acceso a la información debe limitarse a las personas autorizadas.
+- Los resultados de los modelos automatizados deben revisarse antes de tomar decisiones.
+- Las imágenes y los datos emocionales requieren especial cuidado y una justificación clara de su utilización.
+- Los modelos no deben utilizarse para etiquetar definitivamente a un estudiante ni para emitir diagnósticos psicológicos.
+- Las situaciones urgentes deben gestionarse mediante los protocolos institucionales y la intervención humana correspondiente.
 
-Preparar el entorno de ejecución.
+## 19. Estado actual y trabajo futuro
 
-Configurar las variables de entorno.
+De acuerdo con el avance documentado, el sistema cuenta con componentes funcionales para la administración de usuarios, el registro y la consulta de reportes y su almacenamiento en PostgreSQL.
 
-Configurar la conexión segura con PostgreSQL.
+Los módulos de clasificación de riesgo, alertas, chatbot y análisis facial se encuentran en desarrollo parcial. El seguimiento formal de casos y la generación de estadísticas se identifican como funcionalidades pendientes.
 
-Aplicar las migraciones de base de datos.
+Las siguientes iteraciones deberían priorizar:
 
-Recopilar y servir los archivos estáticos.
+1. Consolidar la integración de los módulos existentes.
+2. Validar la clasificación de riesgo con casos de prueba representativos.
+3. Completar el flujo de alertas y revisión humana.
+4. Desarrollar el seguimiento de casos.
+5. Implementar estadísticas útiles para la gestión institucional.
+6. Fortalecer las pruebas, la seguridad y la documentación técnica.
 
-Configurar el servidor de aplicaciones.
+## 20. Autor
 
-Habilitar HTTPS.
+**Jhamyl Sergio Aguilar Tambo**
 
-Configurar dominios permitidos y cookies seguras.
+Estudiante de Ingeniería de Sistemas  
+Universidad Privada Franz Tamayo (UNIFRANZ)  
+El Alto – Bolivia  
+Gestión académica 2026
 
-Comprobar los registros de errores.
+## 21. Enlaces oficiales del proyecto
 
-Configurar copias de seguridad y recuperación.
+- **Repositorio de GitHub:** https://github.com/aguilarjhamyl/ingenieria-software
+- **Planificación en Asana:** https://app.asana.com/1/1190875799539250/project/1219802718003101/list/1219803005113928
+- **Planificación en Jira:** https://mi-proyecto-2026.atlassian.net/jira/software/projects/SCRUM/boards/1
 
-Verificar los permisos y las rutas administrativas.
+---
 
-Validar el funcionamiento de los módulos de análisis.
 
-Antes de desplegar, ejecuta las comprobaciones de Django:
-
-python manage.py check --deploy
-
-Este comando ayuda a detectar problemas habituales de configuración para producción. Sus resultados deben revisarse y corregirse según el entorno utilizado.
-
-No se recomienda desplegar con DEBUG=True, credenciales de desarrollo o permisos administrativos sin restricciones.
-
-📁 13. Gestión del proyecto y mantenimiento
-
-Para mantener el proyecto organizado, se recomienda:
-
-Separar las configuraciones de desarrollo y producción.
-
-Mantener actualizadas las dependencias compatibles.
-
-Revisar los registros de errores periódicamente.
-
-Documentar los cambios importantes.
-
-Crear pruebas para nuevas funcionalidades.
-
-Revisar las migraciones antes de aplicarlas en producción.
-
-Mantener copias de seguridad verificadas.
-
-No almacenar datos reales de estudiantes en los entornos de prueba.
-
-Documentar los modelos utilizados para el análisis automatizado.
-
-Registrar las limitaciones conocidas de cada módulo.
-
-Los cambios en la estructura de la base de datos deben gestionarse mediante migraciones versionadas, evitando modificaciones manuales que generen diferencias entre los entornos.
-
-⚠️ 14. Limitaciones y consideraciones éticas
-
-ALZA TU VOZ aborda información especialmente delicada. Por ello, es necesario reconocer que:
-
-Un reporte no demuestra por sí mismo que exista una situación clínica.
-
-Los modelos de procesamiento del lenguaje pueden interpretar incorrectamente expresiones, ironías o contextos.
-
-Una expresión facial no permite conocer con certeza las emociones o el estado psicológico de una persona.
-
-Los falsos positivos pueden provocar revisiones innecesarias.
-
-Los falsos negativos pueden hacer que una situación importante no sea identificada por el sistema.
-
-La calidad de los resultados depende de los datos, los modelos y las pruebas realizadas.
-
-Los menores requieren medidas reforzadas de protección y supervisión.
-
-La revisión humana es indispensable para las decisiones relacionadas con la atención de los estudiantes.
-
-La aplicación debe seguir los protocolos institucionales correspondientes y contar con procedimientos claros para situaciones urgentes.
-
-🗺️ 15. Mejoras futuras
-
-Entre las líneas de evolución que pueden evaluarse se encuentran:
-
-Mejorar la validación de los modelos de análisis de texto.
-
-Incorporar métricas de evaluación y pruebas con datos representativos.
-
-Fortalecer el control de permisos y la auditoría.
-
-Ampliar los indicadores estadísticos del panel de control.
-
-Mejorar la accesibilidad y la experiencia de usuario.
-
-Implementar mecanismos de respaldo automatizado.
-
-Documentar formalmente los procedimientos de atención.
-
-Evaluar la equidad y los posibles sesgos de los modelos.
-
-Mejorar la gestión de errores y la observabilidad.
-
-Incorporar pruebas de seguridad y rendimiento.
-
-Estas mejoras deben considerarse propuestas hasta que su implementación haya sido completada y verificada.
-
-👨‍💻 16. Autor y desarrollo académico
-
-Autor: Jhamyl Sergio Aguilar Tambo
-
-Institución: Universidad Privada Franz Tamayo (UNIFRANZ)
-
-Área: Ingeniería de Sistemas
-
-Proyecto: ALZA TU VOZ — Sistema Web de Detección y Gestión Temprana de Riesgo Psicoemocional en Estudiantes
-
-Repositorio: github.com/aguilarjhamyl/ingenieria-software
-
-El proyecto forma parte de un trabajo de desarrollo de software orientado a aplicar conocimientos de ingeniería, desarrollo web, gestión de bases de datos, pruebas y tecnologías de análisis automatizado a una problemática del contexto educativo.
-
-📄 17. Licencia
-
-No se debe asumir una licencia de código abierto sin que el repositorio incluya una declaración explícita.
-
-Antes de distribuir el software o permitir su reutilización, se recomienda incorporar un archivo LICENSE con la licencia elegida y revisar los derechos aplicables al proyecto y a sus dependencias.
-
-<p align="center">
-  <strong>ALZA TU VOZ</strong><br>
-  Tecnología al servicio del bienestar y la atención oportuna en el entorno educativo.
-</p>
+*Documento de referencia del proyecto académico. La documentación debe mantenerse sincronizada con el código fuente y el estado real de las funcionalidades implementadas.*
